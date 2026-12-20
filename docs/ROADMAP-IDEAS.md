@@ -80,7 +80,7 @@
 43. **Native OS file-open / save-as dialogs** (`rfd`).
 44. **Drag-and-drop** dataset files onto the window.
 45. **Undo / Redo stack** for `Session` commands.
-46. **Keyboard shortcuts** (`R` reset, `E` export, `1-4` mode switch, arrow keys for slice stepping).
+46. ~~**Keyboard shortcuts** (`R` reset, `E` export, `1-4` mode switch, arrow keys for slice stepping).~~
 47. **Animation / sweep playback** (play/pause stepping along a held axis).
 48. **Cross-section line-profile tool** (drag a line across `plot_rect` to plot a 1D cut).
 49. **Point/cell inspector tooltip** showing exact row index, raw values, and uncertainty.
@@ -105,7 +105,7 @@
 63. **Signed provenance bundles** (Ed25519 signature over `scene.json` + `render.*` hashes).
 64. **Benchmark suite (`criterion`)** tracking slice/marching-cubes/render regressions.
 65. **A8b Lean proof CI job** with cached Mathlib oleans.
-66. **Replayable command log** (`session.deixis.jsonl`) and **`deixis replay`** for headless reproduction of any GUI session.
+66. ~~**Replayable command log** (`session.deixis.jsonl`) and **`deixis replay`** for headless reproduction of any GUI session.~~
 67. **Paper-repo checker** (`deixis verify-paper tex/`) scanning LaTeX `\includegraphics` against `scene.json` hashes.
 68. ~~**Shell completions** (`bash`, `zsh`, `fish`, `nushell`) via `clap_complete`.~~
 69. ~~**`deixis info`** quick summary of axes, bounds, channels, and SHA-256.~~

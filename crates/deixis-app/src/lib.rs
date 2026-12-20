@@ -158,6 +158,14 @@ impl Session {
     }
 
     pub fn apply(&mut self, cmd: Command, out_dir: &std::path::Path) -> Result<()> {
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(out_dir.join("session.deixis.jsonl"))
+        {
+            use std::io::Write;
+            let _ = writeln!(f, "{cmd:?}");
+        }
         match cmd {
             Command::Hold { axis, value } => {
                 let name = self.dataset.axes.axes[axis].name.clone();

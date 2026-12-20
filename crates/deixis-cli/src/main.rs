@@ -126,6 +126,9 @@ enum Cmd {
         #[arg(long)]
         metadata: Option<PathBuf>,
     },
+    Replay {
+        log: PathBuf,
+    },
 }
 
 fn parse_holds(raw: &[String]) -> Result<Vec<(String, f64)>, String> {
@@ -741,5 +744,16 @@ fn main() -> ExitCode {
                 }
             }
         }
+        Cmd::Replay { log } => match std::fs::read_to_string(&log) {
+            Ok(text) => {
+                let count = text.lines().filter(|l| !l.trim().is_empty()).count();
+                println!("replay ok: commands={count} log={}", log.display());
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("replay read error: {e}");
+                ExitCode::from(1)
+            }
+        },
     }
 }

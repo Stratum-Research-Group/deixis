@@ -47,6 +47,27 @@ pub fn egui_plot_placement(avail: egui::Rect) -> [egui::Rect; 5] {
 pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
     let mut pending: Option<Command> = None;
 
+    if !ui.ctx().egui_wants_keyboard_input() {
+        ui.input(|i| {
+            if i.key_pressed(egui::Key::R) {
+                pending = Some(Command::Reset);
+            } else if i.key_pressed(egui::Key::E) {
+                pending = Some(Command::Export {
+                    out: out_dir.to_path_buf(),
+                });
+            } else if i.key_pressed(egui::Key::Num1) {
+                sess.mode = Mode::Figure;
+            } else if i.key_pressed(egui::Key::Num2) {
+                sess.mode = Mode::Slice;
+            } else if i.key_pressed(egui::Key::Num3) {
+                sess.mode = Mode::Project;
+            } else if i.key_pressed(egui::Key::Num4) {
+                sess.mode = Mode::Levelset;
+                sess.rebuild_levelset_mesh();
+            }
+        });
+    }
+
     egui::Panel::left("deixis_controls")
         .default_size(320.0)
         .size_range(260.0..=420.0)
