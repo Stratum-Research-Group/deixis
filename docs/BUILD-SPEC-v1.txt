@@ -9,30 +9,18 @@ commands, capitalised in prose.
 Repo: new and standalone.
 
 --------------------------------------------------------------------------------
-0. WHAT IS BEING REPLACED
+0. PRIOR ART
 --------------------------------------------------------------------------------
-Reference: github.com/MaxRobinsonTheGreat/hyperdimensions (MIT), a browser toy for
-"high-dimensional functions". What it actually does, read from the source at main,
-commit f65a12c5 (index.html and visualizer.js):
+Reference point: github.com/MaxRobinsonTheGreat/hyperdimensions (MIT), a browser tool for
+drawing a surface from a JavaScript expression, read at f65a12c5. It grids u and v,
+evaluates the expression per vertex and returns a position and a colour, and every other
+named input is a single scalar shared by the whole surface, moved by a slider. It calls
+its inputs and outputs dimensions. A slider is a constant and a colour is not a
+coordinate, so what it draws is always a slice, and it never says which.
 
-- The surface is JavaScript source typed into a textarea, compiled with new Function.
-  It receives {u, v, plus any named extra parameters} and returns {x, y, z, r, g, b, a}.
-- u and v are gridded over [uMin,uMax] x [vMin,vMax] at uSegs x vSegs segments. Every
-  other named input is ONE scalar shared by the whole surface, driven by a slider or an
-  animation loop. That is the entire mechanism behind "extra dimensions".
-- Output is three position numbers and four colour numbers per vertex, drawn with
-  three.js MeshPhongMaterial (vertex colours, alpha blending) plus a line-segment
-  wireframe of the same buffer. Vertices are evaluated on the CPU in a nested loop each
-  time anything moves.
-- Two post-hoc reinterpretations only: the xyz triple can be re-read as spherical or
-  cylindrical, and the rgb triple can be re-read as HSV. Nothing else is computed.
-- No data ingestion, no level sets, no projection, no uncertainty, no README. The
-  sidebar paragraph is the documentation.
-
-Its own framing calls (inputs + outputs) a dimension count. That count is not a
-dimension count: a slider is a constant, and a colour is not a coordinate. Every picture
-it makes is a slice, and it never says so. That is the defect this build exists to fix,
-and section 2 is where it gets fixed.
+Deixis keeps what is good about that: a grid you can manipulate directly and a live view
+of the result. It drops the claim. Every figure states which coordinates are held fixed,
+which axis was reduced and by what operator, and which numbers became colour.
 
 --------------------------------------------------------------------------------
 1. SCOPE
