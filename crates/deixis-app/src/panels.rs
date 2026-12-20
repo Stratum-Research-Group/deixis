@@ -121,6 +121,181 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
             });
     }
 
+    if sess.settings_open {
+        egui::Window::new("Settings")
+            .default_width(380.0)
+            .show(ui.ctx(), |ui| {
+                egui::ScrollArea::vertical()
+                    .max_height(480.0)
+                    .show(ui, |ui| {
+                        egui::CollapsingHeader::new("Display & Color Range")
+                            .default_open(true)
+                            .show(ui, |ui| {
+                                ui.horizontal(|ui| {
+                                    ui.label("vmin:");
+                                    ui.add(egui::DragValue::new(&mut sess.vmin).speed(0.05));
+                                    ui.label("vmax:");
+                                    ui.add(egui::DragValue::new(&mut sess.vmax).speed(0.05));
+                                });
+                                ui.checkbox(&mut sess.grayscale_preview, "Grayscale print preview");
+                                ui.checkbox(&mut sess.wireframe_3d, "3D wireframe overlay");
+                                ui.checkbox(&mut sess.show_gizmo_3d, "3D bounding-box gizmo");
+                                ui.checkbox(
+                                    &mut sess.show_uncertainty_band,
+                                    "Uncertainty band overlay",
+                                );
+                                ui.checkbox(&mut sess.oit_shells, "OIT shell transparency");
+                                ui.checkbox(&mut sess.bivariate_mix, "Bivariate 2-channel mix");
+                                ui.checkbox(
+                                    &mut sess.stipple_uncertainty,
+                                    "Stipple high uncertainty",
+                                );
+                                ui.checkbox(&mut sess.vsup_enabled, "VSUP uncertainty palette");
+                                ui.checkbox(&mut sess.split_axis, "Split-axis (index + unit)");
+                                ui.checkbox(&mut sess.split_compare, "Split-view comparison");
+                                ui.horizontal(|ui| {
+                                    ui.selectable_value(
+                                        &mut sess.color_scale,
+                                        ColorScale::Linear,
+                                        "Lin",
+                                    );
+                                    ui.selectable_value(
+                                        &mut sess.color_scale,
+                                        ColorScale::Log,
+                                        "Log",
+                                    );
+                                    ui.selectable_value(
+                                        &mut sess.color_scale,
+                                        ColorScale::Symlog,
+                                        "Symlog",
+                                    );
+                                });
+                                ui.horizontal(|ui| {
+                                    ui.selectable_value(
+                                        &mut sess.cvd_preview,
+                                        CvdPreview::None,
+                                        "Normal",
+                                    );
+                                    ui.selectable_value(
+                                        &mut sess.cvd_preview,
+                                        CvdPreview::Deuteranopia,
+                                        "Deut",
+                                    );
+                                    ui.selectable_value(
+                                        &mut sess.cvd_preview,
+                                        CvdPreview::Protanopia,
+                                        "Prot",
+                                    );
+                                    ui.selectable_value(
+                                        &mut sess.cvd_preview,
+                                        CvdPreview::Tritanopia,
+                                        "Trit",
+                                    );
+                                });
+                            });
+
+                        egui::CollapsingHeader::new("Data & Performance")
+                            .default_open(false)
+                            .show(ui, |ui| {
+                                ui.checkbox(&mut sess.auto_reload, "Live file-watch reload");
+                                ui.checkbox(
+                                    &mut sess.flag_missing_only,
+                                    "Flag-only missing values",
+                                );
+                                ui.checkbox(&mut sess.mask_outliers, "Mask IQR/Z-score outliers");
+                                ui.checkbox(&mut sess.review_mode_lan, "LAN read-only review mode");
+                                ui.checkbox(&mut sess.show_histogram, "Show histogram / quantiles");
+                                ui.checkbox(&mut sess.streaming_csv, "Streaming out-of-core CSV");
+                                ui.checkbox(&mut sess.use_mmap, "Memory-mapped (mmap) arrays");
+                                ui.checkbox(
+                                    &mut sess.parallel_raster,
+                                    "Parallel tile rasterization",
+                                );
+                                ui.checkbox(
+                                    &mut sess.incremental_levelset,
+                                    "Incremental level-set updates",
+                                );
+                                ui.horizontal(|ui| {
+                                    ui.label("Unit scale:");
+                                    ui.add(egui::DragValue::new(&mut sess.unit_scale).speed(0.05));
+                                });
+                                ui.horizontal(|ui| {
+                                    ui.selectable_value(
+                                        &mut sess.coord_transform,
+                                        CoordTransform::Identity,
+                                        "Id",
+                                    );
+                                    ui.selectable_value(
+                                        &mut sess.coord_transform,
+                                        CoordTransform::Log10,
+                                        "Log10",
+                                    );
+                                    ui.selectable_value(
+                                        &mut sess.coord_transform,
+                                        CoordTransform::Polar,
+                                        "Polar",
+                                    );
+                                });
+                            });
+
+                        egui::CollapsingHeader::new("Export & Theme")
+                            .default_open(false)
+                            .show(ui, |ui| {
+                                ui.checkbox(&mut sess.pdfa_compliant, "PDF/A-1b archival export");
+                                ui.checkbox(
+                                    &mut sess.embed_png_metadata,
+                                    "Embed scene.json in PNG",
+                                );
+                                ui.horizontal(|ui| {
+                                    ui.label("DPI:");
+                                    ui.selectable_value(&mut sess.export_dpi, 150, "150");
+                                    ui.selectable_value(&mut sess.export_dpi, 300, "300");
+                                    ui.selectable_value(&mut sess.export_dpi, 600, "600");
+                                });
+                                ui.horizontal(|ui| {
+                                    ui.selectable_value(
+                                        &mut sess.journal_preset,
+                                        JournalPreset::Custom,
+                                        "Custom",
+                                    );
+                                    ui.selectable_value(
+                                        &mut sess.journal_preset,
+                                        JournalPreset::Nature,
+                                        "Nature",
+                                    );
+                                    ui.selectable_value(
+                                        &mut sess.journal_preset,
+                                        JournalPreset::Ieee,
+                                        "IEEE",
+                                    );
+                                    ui.selectable_value(
+                                        &mut sess.journal_preset,
+                                        JournalPreset::Aps,
+                                        "APS",
+                                    );
+                                });
+                                ui.horizontal(|ui| {
+                                    ui.selectable_value(&mut sess.ui_theme, UiTheme::Dark, "Dark");
+                                    ui.selectable_value(
+                                        &mut sess.ui_theme,
+                                        UiTheme::Light,
+                                        "Light",
+                                    );
+                                    ui.selectable_value(
+                                        &mut sess.ui_theme,
+                                        UiTheme::HighContrast,
+                                        "HiCon",
+                                    );
+                                });
+                            });
+                    });
+                ui.separator();
+                if ui.button("Close").clicked() {
+                    sess.settings_open = false;
+                }
+            });
+    }
+
     if let Some(path) = ui.input(|i| i.raw.dropped_files.first().map(|f| f.path().to_path_buf())) {
         pending = Some(Command::Load {
             data_path: path,
