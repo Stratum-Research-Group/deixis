@@ -57,13 +57,13 @@ Embeddings presented as projections (t-SNE, UMAP, PCA), volume rendering of a ra
 
 ## Stack
 
-TypeScript and three.js on WebGL2 for the front end, served as a static page. Python 3.11 with FastAPI, numpy, scipy, scikit-image, pyarrow and zarr behind it. Five CLI verbs, one per stage: `ingest`, `slice`, `project`, `levelset`, `serve`. The scene format is a directory zipped as `.deixis`, holding a JSON manifest, glTF 2.0 meshes, the raw arrays, and the table.
+Rust, one native binary, opening its own window. wgpu drives the GPU and WGSL does the work on it. No browser, no JavaScript, no Python at runtime: the Python under `tools/oracle/` exists only so the gates can compare the product against something that did not write it. The CLI has seven verbs, two of which are machinery rather than stages. The scene format is a directory zipped as `.deixis`, holding a JSON manifest, glTF 2.0 meshes, the raw arrays, and the table.
 
 Target machine is an RTX 5060 Ti 16 GB and a Ryzen 5 7600X. No CUDA and no GPU kernels in v1: the GPU is a display device here.
 
 ## Status
 
-Specification complete, implementation not started. The build spec is `docs/BUILD-SPEC-v1.txt` and it is the contract: five stages, each with a gate that prints the numbers it compared, and nothing proceeds on a stage that has not passed.
+Specification complete, implementation not started. The build spec is `docs/BUILD-SPEC-v2.txt` and it is the contract: five stages, each with a gate that prints the numbers it compared, and nothing proceeds on a stage that has not passed. v1 is kept in `docs/BUILD-SPEC-v1.txt` as history.
 
 ## Name
 
