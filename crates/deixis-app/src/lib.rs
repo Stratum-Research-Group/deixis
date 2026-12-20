@@ -4,7 +4,7 @@ use deixis_core::dataset::load::Dataset;
 use deixis_core::error::Result;
 use deixis_core::export::ingest_to_scene;
 use deixis_core::project::Operator;
-use deixis_core::scene::Scene;
+use deixis_core::scene::{ChosenBy, Scene, SelectionStep};
 use std::path::PathBuf;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -104,6 +104,8 @@ pub struct Session {
     pub levelset_mesh: Option<deixis_core::levelset::Mesh>,
     pub x_axis: usize,
     pub y_axis: usize,
+    pub chosen_by: ChosenBy,
+    pub search_path: Vec<SelectionStep>,
 }
 
 impl Session {
@@ -128,6 +130,8 @@ impl Session {
             levelset_mesh: None,
             x_axis: 0,
             y_axis: 1,
+            chosen_by: ChosenBy::Hand,
+            search_path: Vec::new(),
         })
     }
 
@@ -151,6 +155,11 @@ impl Session {
                 let name = self.dataset.axes.axes[axis].name.clone();
                 self.holds.retain(|(n, _)| n != &name);
                 self.holds.push((name, value));
+                self.search_path.push(SelectionStep {
+                    holds: self.holds.clone(),
+                    isovalue: Some(self.isovalue),
+                    chosen_by: self.chosen_by,
+                });
                 self.scene = ingest_to_scene(&self.dataset, &self.holds, out_dir)?;
                 self.dirty = true;
             }

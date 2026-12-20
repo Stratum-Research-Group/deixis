@@ -26,6 +26,70 @@ pub struct SceneDataset {
     pub shape: Vec<usize>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ChosenBy {
+    Hand,
+    Otsu,
+    Percentile,
+    FixedByProtocol,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SelectionStep {
+    pub holds: Vec<(String, f64)>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub isovalue: Option<f64>,
+    pub chosen_by: ChosenBy,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FigureFamily {
+    pub name: String,
+    pub colormap: String,
+    pub vmin: f64,
+    pub vmax: f64,
+}
+
+impl FigureFamily {
+    /// Refuse export if a family member disagrees on colormap or [vmin, vmax] (Section 1.3).
+    pub fn validate_member(&self, colormap: &str, vmin: f64, vmax: f64) -> Result<()> {
+        if self.colormap != colormap
+            || (self.vmin - vmin).abs() > 1e-12
+            || (self.vmax - vmax).abs() > 1e-12
+        {
+            return Err(Error::new(
+                ErrorCode::EVerifySceneMismatch,
+                format!(
+                    "figure family '{}' mismatch: expected ({}, {}, {}), got ({}, {}, {})",
+                    self.name, self.colormap, self.vmin, self.vmax, colormap, vmin, vmax
+                ),
+            ));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct DeclaredNullResult {
+    pub region: String,
+    pub threshold: f64,
+    pub chosen_by: ChosenBy,
+    pub samples_examined: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "status", content = "steps", rename_all = "snake_case")]
+pub enum UpstreamProvenance {
+    Known(Vec<String>),
+    Unknown,
+}
+
+/// Resolution adequacy check (Section 1.4): features at or below 2h are unresolved.
+pub fn is_feature_resolved(feature_span: f64, grid_spacing_h: f64) -> bool {
+    feature_span > 2.0 * grid_spacing_h
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Scene {
     pub format: String,
@@ -34,6 +98,14 @@ pub struct Scene {
     pub identity_sha256: Option<String>,
     pub dataset: SceneDataset,
     pub support_threshold: u32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub search_path: Vec<SelectionStep>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub figure_family: Option<FigureFamily>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub null_result: Option<DeclaredNullResult>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub upstream_provenance: Option<UpstreamProvenance>,
 }
 
 fn canonicalize_value(v: serde_json::Value) -> serde_json::Value {
@@ -102,6 +174,10 @@ mod tests {
                 shape: vec![280],
             },
             support_threshold: 1,
+            search_path: Vec::new(),
+            figure_family: None,
+            null_result: None,
+            upstream_provenance: None,
         };
         let b1 = scene.to_canonical_bytes().unwrap();
         let b2 = scene.to_canonical_bytes().unwrap();

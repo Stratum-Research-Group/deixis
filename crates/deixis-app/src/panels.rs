@@ -239,8 +239,10 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                     .map(|m| format!(" | {m}"))
                     .unwrap_or_default();
                 ui.label(format!(
-                    "mode: {mode_str} | rows: {} | zoom: {:.2}x{hover_str} | scene: {id_short}{extra}",
-                    sess.scene.dataset.rows, sess.camera.zoom
+                    "mode: {mode_str} | rows: {} | views: {} | zoom: {:.2}x{hover_str} | scene: {id_short}{extra}",
+                    sess.scene.dataset.rows,
+                    sess.search_path.len(),
+                    sess.camera.zoom
                 ));
             });
         });

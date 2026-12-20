@@ -180,6 +180,10 @@ pub fn ingest_to_scene(ds: &Dataset, holds: &[(String, f64)], out_dir: &Path) ->
             shape: vec![selected_rows.len()],
         },
         support_threshold: 1,
+        search_path: Vec::new(),
+        figure_family: None,
+        null_result: None,
+        upstream_provenance: None,
     };
 
     let preimage = scene.to_canonical_bytes()?;

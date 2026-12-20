@@ -113,6 +113,10 @@ pub fn run_gate_render(_root: &Path) -> i32 {
             shape: vec![20],
         },
         support_threshold: 1,
+        search_path: Vec::new(),
+        figure_family: None,
+        null_result: None,
+        upstream_provenance: None,
     };
     let cap_base = caption_lines(&base_scene, &[("beta", "1"), ("N_t", "1")], 40, true);
 
