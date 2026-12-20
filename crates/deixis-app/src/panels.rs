@@ -1,7 +1,4 @@
-use crate::{
-    CameraState, ColorScale, Command, CoordTransform, CvdPreview, ExportFormat, JournalPreset,
-    Mode, Session, UiTheme, ViewTab,
-};
+use crate::{CameraState, Command, CvdPreview, ExportFormat, Mode, Session, UiTheme, ViewTab};
 use deixis_core::project::Operator;
 use std::path::Path;
 
@@ -123,171 +120,46 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
 
     if sess.settings_open {
         egui::Window::new("Settings")
-            .default_width(380.0)
+            .default_width(340.0)
             .show(ui.ctx(), |ui| {
-                egui::ScrollArea::vertical()
-                    .max_height(480.0)
+                egui::CollapsingHeader::new("Display & Color Range")
+                    .default_open(true)
                     .show(ui, |ui| {
-                        egui::CollapsingHeader::new("Display & Color Range")
-                            .default_open(true)
-                            .show(ui, |ui| {
-                                ui.horizontal(|ui| {
-                                    ui.label("vmin:");
-                                    ui.add(egui::DragValue::new(&mut sess.vmin).speed(0.05));
-                                    ui.label("vmax:");
-                                    ui.add(egui::DragValue::new(&mut sess.vmax).speed(0.05));
-                                });
-                                ui.checkbox(&mut sess.grayscale_preview, "Grayscale print preview");
-                                ui.checkbox(&mut sess.wireframe_3d, "3D wireframe overlay");
-                                ui.checkbox(&mut sess.show_gizmo_3d, "3D bounding-box gizmo");
-                                ui.checkbox(
-                                    &mut sess.show_uncertainty_band,
-                                    "Uncertainty band overlay",
-                                );
-                                ui.checkbox(&mut sess.oit_shells, "OIT shell transparency");
-                                ui.checkbox(&mut sess.bivariate_mix, "Bivariate 2-channel mix");
-                                ui.checkbox(
-                                    &mut sess.stipple_uncertainty,
-                                    "Stipple high uncertainty",
-                                );
-                                ui.checkbox(&mut sess.vsup_enabled, "VSUP uncertainty palette");
-                                ui.checkbox(&mut sess.split_axis, "Split-axis (index + unit)");
-                                ui.checkbox(&mut sess.split_compare, "Split-view comparison");
-                                ui.horizontal(|ui| {
-                                    ui.selectable_value(
-                                        &mut sess.color_scale,
-                                        ColorScale::Linear,
-                                        "Lin",
-                                    );
-                                    ui.selectable_value(
-                                        &mut sess.color_scale,
-                                        ColorScale::Log,
-                                        "Log",
-                                    );
-                                    ui.selectable_value(
-                                        &mut sess.color_scale,
-                                        ColorScale::Symlog,
-                                        "Symlog",
-                                    );
-                                });
-                                ui.horizontal(|ui| {
-                                    ui.selectable_value(
-                                        &mut sess.cvd_preview,
-                                        CvdPreview::None,
-                                        "Normal",
-                                    );
-                                    ui.selectable_value(
-                                        &mut sess.cvd_preview,
-                                        CvdPreview::Deuteranopia,
-                                        "Deut",
-                                    );
-                                    ui.selectable_value(
-                                        &mut sess.cvd_preview,
-                                        CvdPreview::Protanopia,
-                                        "Prot",
-                                    );
-                                    ui.selectable_value(
-                                        &mut sess.cvd_preview,
-                                        CvdPreview::Tritanopia,
-                                        "Trit",
-                                    );
-                                });
-                            });
-
-                        egui::CollapsingHeader::new("Data & Performance")
-                            .default_open(false)
-                            .show(ui, |ui| {
-                                ui.checkbox(&mut sess.auto_reload, "Live file-watch reload");
-                                ui.checkbox(
-                                    &mut sess.flag_missing_only,
-                                    "Flag-only missing values",
-                                );
-                                ui.checkbox(&mut sess.mask_outliers, "Mask IQR/Z-score outliers");
-                                ui.checkbox(&mut sess.review_mode_lan, "LAN read-only review mode");
-                                ui.checkbox(&mut sess.show_histogram, "Show histogram / quantiles");
-                                ui.checkbox(&mut sess.streaming_csv, "Streaming out-of-core CSV");
-                                ui.checkbox(&mut sess.use_mmap, "Memory-mapped (mmap) arrays");
-                                ui.checkbox(
-                                    &mut sess.parallel_raster,
-                                    "Parallel tile rasterization",
-                                );
-                                ui.checkbox(
-                                    &mut sess.incremental_levelset,
-                                    "Incremental level-set updates",
-                                );
-                                ui.horizontal(|ui| {
-                                    ui.label("Unit scale:");
-                                    ui.add(egui::DragValue::new(&mut sess.unit_scale).speed(0.05));
-                                });
-                                ui.horizontal(|ui| {
-                                    ui.selectable_value(
-                                        &mut sess.coord_transform,
-                                        CoordTransform::Identity,
-                                        "Id",
-                                    );
-                                    ui.selectable_value(
-                                        &mut sess.coord_transform,
-                                        CoordTransform::Log10,
-                                        "Log10",
-                                    );
-                                    ui.selectable_value(
-                                        &mut sess.coord_transform,
-                                        CoordTransform::Polar,
-                                        "Polar",
-                                    );
-                                });
-                            });
-
-                        egui::CollapsingHeader::new("Export & Theme")
-                            .default_open(false)
-                            .show(ui, |ui| {
-                                ui.checkbox(&mut sess.pdfa_compliant, "PDF/A-1b archival export");
-                                ui.checkbox(
-                                    &mut sess.embed_png_metadata,
-                                    "Embed scene.json in PNG",
-                                );
-                                ui.horizontal(|ui| {
-                                    ui.label("DPI:");
-                                    ui.selectable_value(&mut sess.export_dpi, 150, "150");
-                                    ui.selectable_value(&mut sess.export_dpi, 300, "300");
-                                    ui.selectable_value(&mut sess.export_dpi, 600, "600");
-                                });
-                                ui.horizontal(|ui| {
-                                    ui.selectable_value(
-                                        &mut sess.journal_preset,
-                                        JournalPreset::Custom,
-                                        "Custom",
-                                    );
-                                    ui.selectable_value(
-                                        &mut sess.journal_preset,
-                                        JournalPreset::Nature,
-                                        "Nature",
-                                    );
-                                    ui.selectable_value(
-                                        &mut sess.journal_preset,
-                                        JournalPreset::Ieee,
-                                        "IEEE",
-                                    );
-                                    ui.selectable_value(
-                                        &mut sess.journal_preset,
-                                        JournalPreset::Aps,
-                                        "APS",
-                                    );
-                                });
-                                ui.horizontal(|ui| {
-                                    ui.selectable_value(&mut sess.ui_theme, UiTheme::Dark, "Dark");
-                                    ui.selectable_value(
-                                        &mut sess.ui_theme,
-                                        UiTheme::Light,
-                                        "Light",
-                                    );
-                                    ui.selectable_value(
-                                        &mut sess.ui_theme,
-                                        UiTheme::HighContrast,
-                                        "HiCon",
-                                    );
-                                });
-                            });
+                        ui.horizontal(|ui| {
+                            ui.label("vmin:");
+                            ui.add(egui::DragValue::new(&mut sess.vmin).speed(0.05));
+                            ui.label("vmax:");
+                            ui.add(egui::DragValue::new(&mut sess.vmax).speed(0.05));
+                        });
+                        ui.checkbox(&mut sess.grayscale_preview, "Grayscale print preview");
+                        ui.horizontal(|ui| {
+                            ui.label("CVD:");
+                            ui.selectable_value(&mut sess.cvd_preview, CvdPreview::None, "Normal");
+                            ui.selectable_value(
+                                &mut sess.cvd_preview,
+                                CvdPreview::Deuteranopia,
+                                "Deut",
+                            );
+                            ui.selectable_value(
+                                &mut sess.cvd_preview,
+                                CvdPreview::Protanopia,
+                                "Prot",
+                            );
+                            ui.selectable_value(
+                                &mut sess.cvd_preview,
+                                CvdPreview::Tritanopia,
+                                "Trit",
+                            );
+                        });
+                    });
+                egui::CollapsingHeader::new("Theme")
+                    .default_open(true)
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.selectable_value(&mut sess.ui_theme, UiTheme::Dark, "Dark");
+                            ui.selectable_value(&mut sess.ui_theme, UiTheme::Light, "Light");
+                            ui.selectable_value(&mut sess.ui_theme, UiTheme::HighContrast, "HiCon");
+                        });
                     });
                 ui.separator();
                 if ui.button("Close").clicked() {
@@ -420,14 +292,7 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                 ui.add_space(4.0);
 
                 ui.label("Held Axes");
-                ui.add(
-                    egui::TextEdit::singleline(&mut sess.axis_filter).hint_text("filter axes..."),
-                );
-                let filter_lc = sess.axis_filter.trim().to_ascii_lowercase();
                 for (idx, ax) in sess.dataset.axes.axes.iter().enumerate() {
-                    if !filter_lc.is_empty() && !ax.name.to_ascii_lowercase().contains(&filter_lc) {
-                        continue;
-                    }
                     let held_val = sess
                         .holds
                         .iter()
@@ -478,80 +343,6 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                     {
                         pending = Some(Command::Support { threshold: sup });
                     }
-                });
-                ui.add_space(4.0);
-
-                ui.separator();
-                ui.label("Display & Color Range");
-                ui.horizontal(|ui| {
-                    ui.label("vmin:");
-                    ui.add(egui::DragValue::new(&mut sess.vmin).speed(0.05));
-                    ui.label("vmax:");
-                    ui.add(egui::DragValue::new(&mut sess.vmax).speed(0.05));
-                });
-                ui.checkbox(&mut sess.grayscale_preview, "Grayscale print preview");
-                ui.checkbox(&mut sess.wireframe_3d, "3D wireframe overlay");
-                ui.checkbox(&mut sess.split_axis, "Split-axis (index + unit)");
-                ui.checkbox(&mut sess.vsup_enabled, "VSUP uncertainty palette");
-                ui.checkbox(&mut sess.split_compare, "Split-view comparison");
-                ui.checkbox(&mut sess.show_gizmo_3d, "3D bounding-box gizmo");
-                ui.checkbox(&mut sess.show_uncertainty_band, "Uncertainty band overlay");
-                ui.checkbox(&mut sess.oit_shells, "OIT shell transparency");
-                ui.checkbox(&mut sess.pdfa_compliant, "PDF/A-1b archival export");
-                ui.checkbox(&mut sess.bivariate_mix, "Bivariate 2-channel mix");
-                ui.checkbox(&mut sess.stipple_uncertainty, "Stipple high uncertainty");
-                ui.checkbox(&mut sess.embed_png_metadata, "Embed scene.json in PNG");
-                ui.checkbox(&mut sess.auto_reload, "Live file-watch reload");
-                ui.checkbox(&mut sess.flag_missing_only, "Flag-only missing values");
-                ui.checkbox(&mut sess.mask_outliers, "Mask IQR/Z-score outliers");
-                ui.checkbox(&mut sess.review_mode_lan, "LAN read-only review mode");
-                ui.checkbox(&mut sess.show_histogram, "Show histogram / quantiles");
-                ui.checkbox(&mut sess.streaming_csv, "Streaming out-of-core CSV");
-                ui.checkbox(&mut sess.use_mmap, "Memory-mapped (mmap) arrays");
-                ui.checkbox(&mut sess.parallel_raster, "Parallel tile rasterization");
-                ui.checkbox(
-                    &mut sess.incremental_levelset,
-                    "Incremental level-set updates",
-                );
-                ui.horizontal(|ui| {
-                    ui.label("Unit scale:");
-                    ui.add(egui::DragValue::new(&mut sess.unit_scale).speed(0.05));
-                });
-                ui.horizontal(|ui| {
-                    ui.selectable_value(&mut sess.coord_transform, CoordTransform::Identity, "Id");
-                    ui.selectable_value(&mut sess.coord_transform, CoordTransform::Log10, "Log10");
-                    ui.selectable_value(&mut sess.coord_transform, CoordTransform::Polar, "Polar");
-                });
-                ui.horizontal(|ui| {
-                    ui.label("DPI:");
-                    ui.selectable_value(&mut sess.export_dpi, 150, "150");
-                    ui.selectable_value(&mut sess.export_dpi, 300, "300");
-                    ui.selectable_value(&mut sess.export_dpi, 600, "600");
-                });
-                ui.horizontal(|ui| {
-                    ui.selectable_value(&mut sess.color_scale, ColorScale::Linear, "Lin");
-                    ui.selectable_value(&mut sess.color_scale, ColorScale::Log, "Log");
-                    ui.selectable_value(&mut sess.color_scale, ColorScale::Symlog, "Symlog");
-                });
-                ui.horizontal(|ui| {
-                    ui.selectable_value(&mut sess.cvd_preview, CvdPreview::None, "Normal");
-                    ui.selectable_value(&mut sess.cvd_preview, CvdPreview::Deuteranopia, "Deut");
-                    ui.selectable_value(&mut sess.cvd_preview, CvdPreview::Protanopia, "Prot");
-                    ui.selectable_value(&mut sess.cvd_preview, CvdPreview::Tritanopia, "Trit");
-                });
-                if ui.button("Provenance / Gates").clicked() {
-                    sess.gate_modal_open = !sess.gate_modal_open;
-                }
-                ui.horizontal(|ui| {
-                    ui.selectable_value(&mut sess.journal_preset, JournalPreset::Custom, "Custom");
-                    ui.selectable_value(&mut sess.journal_preset, JournalPreset::Nature, "Nature");
-                    ui.selectable_value(&mut sess.journal_preset, JournalPreset::Ieee, "IEEE");
-                    ui.selectable_value(&mut sess.journal_preset, JournalPreset::Aps, "APS");
-                });
-                ui.horizontal(|ui| {
-                    ui.selectable_value(&mut sess.ui_theme, UiTheme::Dark, "Dark");
-                    ui.selectable_value(&mut sess.ui_theme, UiTheme::Light, "Light");
-                    ui.selectable_value(&mut sess.ui_theme, UiTheme::HighContrast, "HiCon");
                 });
                 ui.add_space(4.0);
 
@@ -747,16 +538,7 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                         sess.camera.orbit[1] as f64,
                     );
                 }
-                if sess.grayscale_preview {
-                    for px in rgba.as_chunks_mut::<4>().0 {
-                        let l =
-                            (0.2126 * px[0] as f32 + 0.7152 * px[1] as f32 + 0.0722 * px[2] as f32)
-                                .round() as u8;
-                        px[0] = l;
-                        px[1] = l;
-                        px[2] = l;
-                    }
-                }
+                apply_preview_filters(&mut rgba, sess.grayscale_preview, sess.cvd_preview);
                 let img = egui::ColorImage::from_rgba_unmultiplied([1600, 1000], &rgba);
                 let tex = ui
                     .ctx()
@@ -784,9 +566,57 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
     }
 }
 
+/// Apply wired preview filters (grayscale luminance and CVD simulation) to RGBA pixels.
+pub fn apply_preview_filters(rgba: &mut [u8], grayscale: bool, cvd: CvdPreview) {
+    for px in rgba.as_chunks_mut::<4>().0 {
+        let (r, g, b) = (px[0] as f32, px[1] as f32, px[2] as f32);
+        let (cr, cg, cb) = match cvd {
+            CvdPreview::None => (r, g, b),
+            CvdPreview::Deuteranopia => (
+                0.625 * r + 0.375 * g,
+                0.700 * r + 0.300 * g,
+                0.300 * g + 0.700 * b,
+            ),
+            CvdPreview::Protanopia => (
+                0.567 * r + 0.433 * g,
+                0.558 * r + 0.442 * g,
+                0.242 * g + 0.758 * b,
+            ),
+            CvdPreview::Tritanopia => (
+                0.950 * r + 0.050 * g,
+                0.433 * g + 0.567 * b,
+                0.475 * g + 0.525 * b,
+            ),
+        };
+        if grayscale {
+            let l = (0.2126 * cr + 0.7152 * cg + 0.0722 * cb)
+                .round()
+                .clamp(0.0, 255.0) as u8;
+            px[0] = l;
+            px[1] = l;
+            px[2] = l;
+        } else {
+            px[0] = cr.round().clamp(0.0, 255.0) as u8;
+            px[1] = cg.round().clamp(0.0, 255.0) as u8;
+            px[2] = cb.round().clamp(0.0, 255.0) as u8;
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn settings_filters_modify_pixels() {
+        let mut px = [200_u8, 50, 20, 255];
+        apply_preview_filters(&mut px, false, CvdPreview::Deuteranopia);
+        assert_ne!(px, [200, 50, 20, 255]);
+        let mut gray = [200_u8, 50, 20, 255];
+        apply_preview_filters(&mut gray, true, CvdPreview::None);
+        assert_eq!(gray[0], gray[1]);
+        assert_eq!(gray[1], gray[2]);
+    }
 
     #[test]
     fn letterboxed_plot_rect_preserves_aspect_ratio() {
