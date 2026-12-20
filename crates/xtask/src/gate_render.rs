@@ -120,6 +120,7 @@ pub fn run_gate_render(_root: &Path) -> i32 {
         stochastic: false,
         stochastic_declared_by: Some("gate_render".into()),
         prng_seed: None,
+        ..Default::default()
     };
     let cap_base = caption_lines(&base_scene, &[("beta", "1"), ("N_t", "1")], 40, true);
 

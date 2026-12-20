@@ -97,7 +97,45 @@ pub struct Scene {
     pub build: Option<SceneBuild>,
     pub identity_sha256: Option<String>,
     pub dataset: SceneDataset,
+    #[serde(default)]
+    pub axes: Vec<serde_json::Value>,
+    #[serde(default)]
+    pub held_fixed: Vec<serde_json::Value>,
+    #[serde(default)]
+    pub operations: Vec<serde_json::Value>,
+    #[serde(default)]
+    pub reduction: Option<serde_json::Value>,
     pub support_threshold: u32,
+    #[serde(default)]
+    pub cell_counts: serde_json::Value,
+    #[serde(default)]
+    pub duplicates: serde_json::Value,
+    #[serde(default)]
+    pub levelset: Option<serde_json::Value>,
+    #[serde(default)]
+    pub channels: Vec<serde_json::Value>,
+    #[serde(default)]
+    pub panels: Option<serde_json::Value>,
+    #[serde(default)]
+    pub camera: serde_json::Value,
+    #[serde(default)]
+    pub axis_map: serde_json::Value,
+    #[serde(default)]
+    pub lighting: serde_json::Value,
+    #[serde(default)]
+    pub contours: Vec<serde_json::Value>,
+    #[serde(default)]
+    pub caption: serde_json::Value,
+    #[serde(default)]
+    pub viewport: serde_json::Value,
+    #[serde(default)]
+    pub counts: serde_json::Value,
+    #[serde(default)]
+    pub uncertainty: Option<serde_json::Value>,
+    #[serde(default)]
+    pub arrays: serde_json::Value,
+    #[serde(default)]
+    pub image_chunks: serde_json::Value,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub search_path: Vec<SelectionStep>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -106,12 +144,58 @@ pub struct Scene {
     pub null_result: Option<DeclaredNullResult>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub upstream_provenance: Option<UpstreamProvenance>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub stochastic: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stochastic_declared_by: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prng_seed: Option<u64>,
+}
+
+impl Default for Scene {
+    fn default() -> Self {
+        Self {
+            format: SCENE_FORMAT.to_string(),
+            build: None,
+            identity_sha256: None,
+            dataset: SceneDataset {
+                name: String::new(),
+                sha256: String::new(),
+                metadata_sha256: String::new(),
+                kind: String::new(),
+                format: String::new(),
+                rows: 0,
+                shape: Vec::new(),
+            },
+            axes: Vec::new(),
+            held_fixed: Vec::new(),
+            operations: Vec::new(),
+            reduction: None,
+            support_threshold: 1,
+            cell_counts: serde_json::Value::Null,
+            duplicates: serde_json::Value::Null,
+            levelset: None,
+            channels: Vec::new(),
+            panels: None,
+            camera: serde_json::Value::Null,
+            axis_map: serde_json::Value::Null,
+            lighting: serde_json::Value::Null,
+            contours: Vec::new(),
+            caption: serde_json::Value::Null,
+            viewport: serde_json::Value::Null,
+            counts: serde_json::Value::Null,
+            uncertainty: None,
+            arrays: serde_json::Value::Null,
+            image_chunks: serde_json::Value::Null,
+            search_path: Vec::new(),
+            figure_family: None,
+            null_result: None,
+            upstream_provenance: None,
+            stochastic: false,
+            stochastic_declared_by: None,
+            prng_seed: None,
+        }
+    }
 }
 
 fn canonicalize_value(v: serde_json::Value) -> serde_json::Value {
@@ -310,6 +394,7 @@ mod tests {
             stochastic: true,
             stochastic_declared_by: Some("unit_test".into()),
             prng_seed: Some(0xDEAD_BEEF_CAFE_BABE),
+            ..Default::default()
         };
         let b1 = scene.to_canonical_bytes().unwrap();
         let b2 = scene.to_canonical_bytes().unwrap();
@@ -328,7 +413,7 @@ mod tests {
         assert!(seedless_stochastic.to_dot().is_err());
         assert!(seedless_stochastic.to_mermaid().is_err());
         let s = std::str::from_utf8(&b1).unwrap();
-        assert!(s.starts_with("{\"dataset\":"));
+        assert!(s.starts_with("{\"arrays\":"));
     }
 
     #[test]

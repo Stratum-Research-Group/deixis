@@ -187,6 +187,7 @@ pub fn ingest_to_scene(ds: &Dataset, holds: &[(String, f64)], out_dir: &Path) ->
         stochastic: false,
         stochastic_declared_by: Some("ingest_to_scene".into()),
         prng_seed: None,
+        ..Default::default()
     };
 
     let preimage = scene.to_canonical_bytes()?;
