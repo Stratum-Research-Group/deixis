@@ -12,4 +12,5 @@ winit.workspace = true
 egui.workspace = true
 egui-wgpu.workspace = true
 egui-winit.workspace = true
+pollster = "0.4"
 thiserror.workspace = true

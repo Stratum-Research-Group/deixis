@@ -549,13 +549,17 @@ fn main() -> ExitCode {
                 }
             };
             if let Some(out_dir) = scene_out {
-                match ingest_to_scene(&ds, &[], &out_dir) {
-                    Ok(scene) => {
+                match deixis_app::Session::new(ds, &out_dir) {
+                    Ok(sess) => {
                         println!(
                             "view ok: rows={} identity_sha256={}",
-                            scene.dataset.rows,
-                            scene.identity_sha256.as_deref().unwrap_or("")
+                            sess.scene.dataset.rows,
+                            sess.scene.identity_sha256.as_deref().unwrap_or("")
                         );
+                        if let Err(e) = deixis_app::run_window(sess, out_dir) {
+                            eprintln!("window error: {e}");
+                            return ExitCode::from(1);
+                        }
                     }
                     Err(e) => {
                         eprintln!("{e}");
@@ -563,7 +567,25 @@ fn main() -> ExitCode {
                     }
                 }
             } else {
-                println!("view ok: rows={} (headless)", ds.rows());
+                let tmp = std::env::temp_dir().join("deixis_view_scene");
+                let _ = std::fs::create_dir_all(&tmp);
+                match deixis_app::Session::new(ds, &tmp) {
+                    Ok(sess) => {
+                        println!(
+                            "view ok: rows={} identity_sha256={}",
+                            sess.scene.dataset.rows,
+                            sess.scene.identity_sha256.as_deref().unwrap_or("")
+                        );
+                        if let Err(e) = deixis_app::run_window(sess, tmp) {
+                            eprintln!("window error: {e}");
+                            return ExitCode::from(1);
+                        }
+                    }
+                    Err(e) => {
+                        eprintln!("{e}");
+                        return ExitCode::from(e.exit_code() as u8);
+                    }
+                }
             }
             ExitCode::SUCCESS
         }
