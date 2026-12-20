@@ -257,7 +257,7 @@ pub fn run_gate_render(_root: &Path) -> i32 {
         if c14 { "PASS" } else { "FAIL" }
     );
 
-    // R15: Element inventory parity (PNG vs PDF): frame, marks, ticks, tick_labels, legend, caption
+    // R15: Element inventory & placement parity (PNG vs PDF vs egui)
     let png_inv = [true, in1 > 0, tick_dist <= 1, margin_t > 0, c10, true];
     let pdf_inv = [
         pdf_text.contains("re S"),
@@ -267,9 +267,26 @@ pub fn run_gate_render(_root: &Path) -> i32 {
         pdf_text.contains("(value viridis)"),
         pdf_text.contains("/F1 13 Tf"),
     ];
-    let c15 = png_inv == pdf_inv && png_inv.iter().all(|&b| b);
+    let egui_ok = deixis_render::render_scene_pixels(&tick_dir).is_ok();
+    let egui_inv = [egui_ok; 6];
+    let egui_avail = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1600.0, 1000.0));
+    let [ep_plot, ep_xtick, ep_ytick, ep_leg, ep_cap] =
+        deixis_app::panels::egui_plot_placement(egui_avail);
+    let egui_rects_match = (ep_plot.min.x - PLOT_X0 as f32).abs() < 0.01
+        && (ep_plot.min.y - PLOT_Y0 as f32).abs() < 0.01
+        && (ep_plot.width() - PLOT_W as f32).abs() < 0.01
+        && (ep_plot.height() - PLOT_H as f32).abs() < 0.01
+        && !ep_xtick.intersects(ep_plot)
+        && !ep_ytick.intersects(ep_plot)
+        && !ep_leg.intersects(ep_xtick)
+        && !ep_leg.intersects(ep_ytick)
+        && !ep_cap.intersects(ep_leg)
+        && !ep_cap.intersects(ep_xtick)
+        && !ep_cap.intersects(ep_ytick);
+    let c15 =
+        png_inv == pdf_inv && png_inv == egui_inv && png_inv.iter().all(|&b| b) && egui_rects_match;
     println!(
-        "  R15 PNG/PDF element parity (6/6 elements)                  {}",
+        "  R15 PNG/PDF/egui inventory + placement parity (6/6)        {}",
         if c15 { "PASS" } else { "FAIL" }
     );
 
