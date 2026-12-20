@@ -124,6 +124,9 @@ pub struct Session {
     pub vmax: f64,
     pub grayscale_preview: bool,
     pub ui_theme: UiTheme,
+    pub undo_stack: Vec<Vec<(String, f64)>>,
+    pub redo_stack: Vec<Vec<(String, f64)>>,
+    pub palette_open: bool,
 }
 
 impl Session {
@@ -155,6 +158,9 @@ impl Session {
             vmax: 1.0,
             grayscale_preview: false,
             ui_theme: UiTheme::Dark,
+            undo_stack: Vec::new(),
+            redo_stack: Vec::new(),
+            palette_open: false,
         })
     }
 
@@ -183,6 +189,8 @@ impl Session {
         }
         match cmd {
             Command::Hold { axis, value } => {
+                self.undo_stack.push(self.holds.clone());
+                self.redo_stack.clear();
                 let name = self.dataset.axes.axes[axis].name.clone();
                 self.holds.retain(|(n, _)| n != &name);
                 self.holds.push((name, value));
@@ -281,6 +289,26 @@ impl Session {
                 self.status_message = Some("reset".to_string());
             }
             _ => {}
+        }
+        Ok(())
+    }
+
+    pub fn undo(&mut self, out_dir: &std::path::Path) -> Result<()> {
+        if let Some(prev) = self.undo_stack.pop() {
+            self.redo_stack.push(self.holds.clone());
+            self.holds = prev;
+            self.scene = ingest_to_scene(&self.dataset, &self.holds, out_dir)?;
+            self.status_message = Some("undo".to_string());
+        }
+        Ok(())
+    }
+
+    pub fn redo(&mut self, out_dir: &std::path::Path) -> Result<()> {
+        if let Some(next) = self.redo_stack.pop() {
+            self.undo_stack.push(self.holds.clone());
+            self.holds = next;
+            self.scene = ingest_to_scene(&self.dataset, &self.holds, out_dir)?;
+            self.status_message = Some("redo".to_string());
         }
         Ok(())
     }

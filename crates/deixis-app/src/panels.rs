@@ -73,8 +73,34 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
             } else if i.key_pressed(egui::Key::Num4) {
                 sess.mode = Mode::Levelset;
                 sess.rebuild_levelset_mesh();
+            } else if i.modifiers.ctrl && i.key_pressed(egui::Key::K) {
+                sess.palette_open = !sess.palette_open;
             }
         });
+    }
+    if sess.palette_open {
+        egui::Window::new("Command Palette (Ctrl+K)")
+            .collapsible(false)
+            .resizable(false)
+            .show(ui.ctx(), |ui| {
+                if ui.button("Reset View & Holds (R)").clicked() {
+                    pending = Some(Command::Reset);
+                    sess.palette_open = false;
+                }
+                if ui.button("Export Figure (E)").clicked() {
+                    pending = Some(Command::Export {
+                        out: out_dir.to_path_buf(),
+                    });
+                    sess.palette_open = false;
+                }
+                if ui.button("Toggle Grayscale Preview").clicked() {
+                    sess.grayscale_preview = !sess.grayscale_preview;
+                    sess.palette_open = false;
+                }
+                if ui.button("Close").clicked() {
+                    sess.palette_open = false;
+                }
+            });
     }
 
     egui::Panel::left("deixis_controls")
@@ -216,6 +242,24 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                     }
                     if ui.button("Reset").clicked() {
                         pending = Some(Command::Reset);
+                    }
+                    if ui.button("Undo").clicked() {
+                        let _ = sess.undo(out_dir);
+                    }
+                    if ui.button("Redo").clicked() {
+                        let _ = sess.redo(out_dir);
+                    }
+                    if ui.button("Save Preset").clicked() {
+                        let json = format!(
+                            "{{\"zoom\":{},\"pan\":[{},{}],\"orbit\":[{},{}]}}\n",
+                            sess.camera.zoom,
+                            sess.camera.pan[0],
+                            sess.camera.pan[1],
+                            sess.camera.orbit[0],
+                            sess.camera.orbit[1]
+                        );
+                        let _ = std::fs::write(out_dir.join("preset.json"), json);
+                        sess.status_message = Some("saved preset.json".to_string());
                     }
                 });
                 ui.add_space(4.0);

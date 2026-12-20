@@ -33,7 +33,7 @@
 19. **Outlier detection & masking** (IQR, Z-score, MAD) with explicit masked-count reporting.
 20. **Duplicate-row conflict report** exporting conflicting rows to CSV.
 21. ~~**Metadata validator & linter** (`deixis validate-meta`).~~
-22. **Automatic SHA-256 manifest** for multi-file datasets.
+22. ~~**Automatic SHA-256 manifest** for multi-file datasets.~~
 
 ---
 
@@ -79,15 +79,15 @@
 
 43. **Native OS file-open / save-as dialogs** (`rfd`).
 44. **Drag-and-drop** dataset files onto the window.
-45. **Undo / Redo stack** for `Session` commands.
+45. ~~**Undo / Redo stack** for `Session` commands.~~
 46. ~~**Keyboard shortcuts** (`R` reset, `E` export, `1-4` mode switch, arrow keys for slice stepping).~~
 47. **Animation / sweep playback** (play/pause stepping along a held axis).
 48. **Cross-section line-profile tool** (drag a line across `plot_rect` to plot a 1D cut).
 49. **Point/cell inspector tooltip** showing exact row index, raw values, and uncertainty.
-50. **Bookmarkable camera & hold presets** saved to `scene.json`.
+50. ~~**Bookmarkable camera & hold presets** saved to `scene.json`.~~
 51. ~~**Dark / Light / High-Contrast UI themes** independent of figure canvas.~~
 52. **Split-view comparison** (two scenes side-by-side with linked camera).
-53. **Command palette** (`Ctrl+K`) for all `Command` variants.
+53. ~~**Command palette** (`Ctrl+K`) for all `Command` variants.~~
 54. **Searchable axis & channel filter** for 50+ column datasets.
 55. ~~**Copy figure to system clipboard** (PNG) and **copy BibTeX / provenance citation**.~~
 56. **In-app gate-status / provenance inspector** modal.

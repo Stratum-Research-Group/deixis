@@ -137,6 +137,9 @@ enum Cmd {
         #[arg(long)]
         metadata: Option<PathBuf>,
     },
+    Manifest {
+        dir: PathBuf,
+    },
 }
 
 fn parse_holds(raw: &[String]) -> Result<Vec<(String, f64)>, String> {
@@ -798,5 +801,32 @@ fn main() -> ExitCode {
             );
             ExitCode::SUCCESS
         }
+        Cmd::Manifest { dir } => match std::fs::read_dir(&dir) {
+            Ok(entries) => {
+                let mut files: Vec<String> = Vec::new();
+                for entry in entries.flatten() {
+                    let p = entry.path();
+                    if p.is_file()
+                        && let Ok(bytes) = std::fs::read(&p)
+                    {
+                        let h = deixis_core::hash::sha256_hex(&bytes);
+                        files.push(format!(
+                            "{}  {}",
+                            h,
+                            p.file_name().and_then(|n| n.to_str()).unwrap_or("")
+                        ));
+                    }
+                }
+                files.sort();
+                for line in &files {
+                    println!("{line}");
+                }
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("manifest error: {e}");
+                ExitCode::from(3)
+            }
+        },
     }
 }
