@@ -64,6 +64,14 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                 });
                 ui.add_space(4.0);
 
+                ui.label("Channel");
+                ui.horizontal_wrapped(|ui| {
+                    for (ci, label) in [(0, "value"), (1, "uncertainty"), (2, "support")] {
+                        ui.selectable_value(&mut sess.channel_idx, ci, label);
+                    }
+                });
+                ui.add_space(4.0);
+
                 ui.label("Held Axes");
                 for (idx, ax) in sess.dataset.axes.axes.iter().enumerate() {
                     let held_val = sess
@@ -157,7 +165,23 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                 };
                 let hover_str = sess
                     .hover_coords
-                    .map(|[hx, hy]| format!(" | ({hx:.2}, {hy:.2})"))
+                    .map(|[nx, ny]| {
+                        let x_unit = sess
+                            .dataset
+                            .axes
+                            .axes
+                            .first()
+                            .map(|a| a.unit.as_str())
+                            .unwrap_or("");
+                        let y_unit = sess
+                            .dataset
+                            .axes
+                            .axes
+                            .get(1)
+                            .map(|a| a.unit.as_str())
+                            .unwrap_or("");
+                        format!(" | ({nx:.3} {x_unit}, {ny:.3} {y_unit})")
+                    })
                     .unwrap_or_default();
                 let extra = sess
                     .status_message
