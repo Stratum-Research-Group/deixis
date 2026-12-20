@@ -155,42 +155,96 @@ impl Scene {
         })
     }
 
-    /// Export provenance graph in Graphviz DOT format (#287).
+    /// Export provenance graph in Graphviz DOT format (#287) with intermediate operation nodes.
     pub fn to_dot(&self) -> String {
         let id = self
             .identity_sha256
             .as_deref()
             .map(|s| &s[..8.min(s.len())])
             .unwrap_or("none");
-        let seed = self
+        let seed_lbl = self
             .prng_seed
-            .map(|s| format!("{s:#x}"))
-            .unwrap_or_else(|| "none".into());
-        format!(
-            "digraph deixis_provenance {{\n  dataset [label=\"{} ({} rows)\"];\n  scene [label=\"scene {id}\\nseed={seed}\\nviews={}\"];\n  dataset -> scene;\n}}\n",
-            self.dataset.name,
-            self.dataset.rows,
+            .map(|s| format!("seed={s:#x}"))
+            .unwrap_or_else(|| "deterministic (no prng_seed)".into());
+        let mut out = format!(
+            "digraph deixis_provenance {{\n  dataset [label=\"dataset: {} ({} rows)\"];\n",
+            self.dataset.name, self.dataset.rows
+        );
+        let mut prev = "dataset".to_string();
+        for (i, step) in self.search_path.iter().enumerate() {
+            let node = format!("op_{i}");
+            let holds_str = if step.holds.is_empty() {
+                "none".to_string()
+            } else {
+                step.holds
+                    .iter()
+                    .map(|(a, v)| format!("{a}={v}"))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            };
+            let iso_str = step
+                .isovalue
+                .map(|v| format!(", iso={v}"))
+                .unwrap_or_default();
+            out.push_str(&format!(
+                "  {node} [label=\"hold/derive: {holds_str}{iso_str} (chosen_by={:?})\"];\n  {prev} -> {node};\n",
+                step.chosen_by
+            ));
+            prev = node;
+        }
+        out.push_str(&format!(
+            "  support [label=\"filter: support >= {}\"];\n  {prev} -> support;\n",
+            self.support_threshold
+        ));
+        out.push_str(&format!(
+            "  scene [label=\"scene {id}\\n{seed_lbl}\\ncollapsed from {} evaluated views\"];\n  support -> scene;\n}}\n",
             self.search_path.len()
-        )
+        ));
+        out
     }
 
-    /// Export provenance graph in Mermaid flowchart format (#287).
+    /// Export provenance graph in Mermaid flowchart format (#287) with intermediate operation nodes.
     pub fn to_mermaid(&self) -> String {
         let id = self
             .identity_sha256
             .as_deref()
             .map(|s| &s[..8.min(s.len())])
             .unwrap_or("none");
-        let seed = self
+        let seed_lbl = self
             .prng_seed
-            .map(|s| format!("{s:#x}"))
-            .unwrap_or_else(|| "none".into());
-        format!(
-            "flowchart LR\n  dataset[\"{} ({} rows)\"] --> scene[\"scene {id} | seed={seed} | views={}\"]\n",
-            self.dataset.name,
-            self.dataset.rows,
+            .map(|s| format!("seed={s:#x}"))
+            .unwrap_or_else(|| "deterministic (no prng_seed)".into());
+        let mut out = format!(
+            "flowchart LR\n  dataset[\"dataset: {} ({} rows)\"]\n",
+            self.dataset.name, self.dataset.rows
+        );
+        let mut prev = "dataset".to_string();
+        for (i, step) in self.search_path.iter().enumerate() {
+            let node = format!("op_{i}");
+            let holds_str = if step.holds.is_empty() {
+                "none".to_string()
+            } else {
+                step.holds
+                    .iter()
+                    .map(|(a, v)| format!("{a}={v}"))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            };
+            out.push_str(&format!(
+                "  {prev} --> {node}[\"hold/derive: {holds_str} (chosen_by={:?})\"]\n",
+                step.chosen_by
+            ));
+            prev = node;
+        }
+        out.push_str(&format!(
+            "  {prev} --> support[\"filter: support >= {}\"]\n",
+            self.support_threshold
+        ));
+        out.push_str(&format!(
+            "  support --> scene[\"scene {id} | {seed_lbl} | collapsed from {} evaluated views\"]\n",
             self.search_path.len()
-        )
+        ));
+        out
     }
 }
 
@@ -226,6 +280,11 @@ mod tests {
         assert!(b1.ends_with(b"\n"));
         let decoded = Scene::from_bytes(&b1).unwrap();
         assert_eq!(decoded.prng_seed, Some(0xDEAD_BEEF_CAFE_BABE));
+
+        let mut scene_other_seed = scene.clone();
+        scene_other_seed.prng_seed = Some(0x1234_5678_9ABC_DEF0);
+        let b3 = scene_other_seed.to_canonical_bytes().unwrap();
+        assert_ne!(crate::hash::sha256_hex(&b1), crate::hash::sha256_hex(&b3));
         let s = std::str::from_utf8(&b1).unwrap();
         assert!(s.starts_with("{\"dataset\":"));
     }
