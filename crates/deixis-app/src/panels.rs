@@ -1,4 +1,5 @@
-use crate::{Command, Mode, Session};
+use crate::{CameraState, Command, ExportFormat, Mode, Session};
+use deixis_core::project::Operator;
 use std::path::Path;
 
 /// Compute the fixed 1600x1000 letterboxed figure rectangle inside `avail` (H5, 15.4).
@@ -50,37 +51,91 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
         .default_size(320.0)
         .size_range(260.0..=420.0)
         .show(ui, |ui| {
-            ui.heading("Deixis Controls");
-            ui.separator();
+            egui::ScrollArea::vertical().show(ui, |ui| {
+                ui.heading("Deixis Controls");
+                ui.separator();
 
-            for (idx, ax) in sess.dataset.axes.axes.iter().enumerate() {
-                let held_val = sess
-                    .holds
-                    .iter()
-                    .find(|(n, _)| n == &ax.name)
-                    .map(|(_, v)| *v)
-                    .unwrap_or(0.0);
-                ui.label(format!("held fixed at {} {}", held_val, ax.unit));
-                let mut val = held_val;
-                if ui.add(egui::DragValue::new(&mut val).speed(0.1)).changed() {
-                    pending = Some(Command::Hold {
-                        axis: idx,
-                        value: val,
-                    });
-                }
-            }
+                ui.label("Mode");
+                ui.horizontal_wrapped(|ui| {
+                    ui.selectable_value(&mut sess.mode, Mode::Figure, "Figure");
+                    ui.selectable_value(&mut sess.mode, Mode::Slice, "Slice");
+                    ui.selectable_value(&mut sess.mode, Mode::Project, "Project");
+                    ui.selectable_value(&mut sess.mode, Mode::Levelset, "Levelset");
+                });
+                ui.add_space(4.0);
 
-            ui.separator();
-            ui.label(format!("duplicates: {}", sess.dataset.duplicate_count));
-            ui.horizontal(|ui| {
-                if ui.button("Export").clicked() {
-                    pending = Some(Command::Export {
-                        out: out_dir.to_path_buf(),
-                    });
+                ui.label("Held Axes");
+                for (idx, ax) in sess.dataset.axes.axes.iter().enumerate() {
+                    let held_val = sess
+                        .holds
+                        .iter()
+                        .find(|(n, _)| n == &ax.name)
+                        .map(|(_, v)| *v)
+                        .unwrap_or(0.0);
+                    ui.label(format!("held fixed at {} {}", held_val, ax.unit));
+                    let mut val = held_val;
+                    if ui.add(egui::DragValue::new(&mut val).speed(0.1)).changed() {
+                        pending = Some(Command::Hold {
+                            axis: idx,
+                            value: val,
+                        });
+                    }
                 }
-                if ui.button("Reset").clicked() {
-                    pending = Some(Command::Reset);
-                }
+                ui.add_space(4.0);
+
+                ui.separator();
+                ui.label("Operator & Levelset");
+                ui.horizontal(|ui| {
+                    for (op, label) in [
+                        (Operator::Mean, "Mean"),
+                        (Operator::Max, "Max"),
+                        (Operator::Min, "Min"),
+                    ] {
+                        if ui.selectable_label(sess.operator == op, label).clicked() {
+                            pending = Some(Command::Project {
+                                axis: 0,
+                                operator: op,
+                                q: None,
+                            });
+                        }
+                    }
+                });
+                ui.horizontal(|ui| {
+                    ui.label("Isovalue:");
+                    let mut iso = sess.isovalue;
+                    if ui.add(egui::DragValue::new(&mut iso).speed(0.05)).changed() {
+                        pending = Some(Command::Isovalue { value: iso });
+                    }
+                });
+                ui.horizontal(|ui| {
+                    ui.label("Support:");
+                    let mut sup = sess.support;
+                    if ui
+                        .add(egui::DragValue::new(&mut sup).range(1..=1000))
+                        .changed()
+                    {
+                        pending = Some(Command::Support { threshold: sup });
+                    }
+                });
+                ui.add_space(4.0);
+
+                ui.separator();
+                ui.label(format!("duplicates: {}", sess.dataset.duplicate_count));
+                ui.horizontal(|ui| {
+                    ui.selectable_value(&mut sess.export_format, ExportFormat::Png, "PNG");
+                    ui.selectable_value(&mut sess.export_format, ExportFormat::Svg, "SVG");
+                    ui.selectable_value(&mut sess.export_format, ExportFormat::Pdf, "PDF");
+                });
+                ui.horizontal(|ui| {
+                    if ui.button("Export").clicked() {
+                        pending = Some(Command::Export {
+                            out: out_dir.to_path_buf(),
+                        });
+                    }
+                    if ui.button("Reset").clicked() {
+                        pending = Some(Command::Reset);
+                    }
+                });
             });
         });
 
@@ -96,10 +151,18 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                     .unwrap_or("-");
                 let mode_str = match sess.mode {
                     Mode::Figure => "Figure",
+                    Mode::Slice => "Slice",
+                    Mode::Project => "Project",
+                    Mode::Levelset => "Levelset",
                 };
+                let extra = sess
+                    .status_message
+                    .as_deref()
+                    .map(|m| format!(" | {m}"))
+                    .unwrap_or_default();
                 ui.label(format!(
-                    "mode: {mode_str} | rows: {} | scene: {id_short}",
-                    sess.scene.dataset.rows
+                    "mode: {mode_str} | rows: {} | zoom: {:.2}x | scene: {id_short}{extra}",
+                    sess.scene.dataset.rows, sess.camera.zoom
                 ));
             });
         });
@@ -109,18 +172,51 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
         .show(ui, |ui| {
             let avail = ui.available_rect_before_wrap();
             let fig_rect = letterboxed_figure_rect(avail);
-            let _plot_rect = letterboxed_plot_rect(avail);
+            let plot_rect = letterboxed_plot_rect(avail);
+            let resp = ui.allocate_rect(plot_rect, egui::Sense::click_and_drag());
+            if resp.dragged_by(egui::PointerButton::Primary) {
+                let d = resp.drag_delta();
+                pending = Some(Command::Pan {
+                    dx: d.x as f64,
+                    dy: d.y as f64,
+                });
+            } else if resp.dragged_by(egui::PointerButton::Secondary) {
+                let d = resp.drag_delta();
+                pending = Some(Command::Orbit {
+                    dx: d.x as f64 * 0.01,
+                    dy: d.y as f64 * 0.01,
+                });
+            }
+            if resp.double_clicked() {
+                sess.camera = CameraState::default();
+            }
+            if resp.hovered() {
+                let scroll = ui.input(|i| i.smooth_scroll_delta.y);
+                if scroll.abs() > 0.1 {
+                    let factor = (1.0 + scroll * 0.002).clamp(0.8, 1.25) as f64;
+                    pending = Some(Command::Zoom { factor });
+                }
+            }
             if let Ok(rgba) = deixis_render::render_scene_pixels(out_dir) {
                 let img = egui::ColorImage::from_rgba_unmultiplied([1600, 1000], &rgba);
                 let tex = ui
                     .ctx()
                     .load_texture("deixis_figure", img, egui::TextureOptions::LINEAR);
-                ui.painter().image(
-                    tex.id(),
-                    fig_rect,
-                    egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
-                    egui::Color32::WHITE,
+                let inv_z = 0.5 / sess.camera.zoom.max(0.1);
+                let px = (-sess.camera.pan[0] / fig_rect.width().max(1.0)).clamp(-0.4, 0.4);
+                let py = (-sess.camera.pan[1] / fig_rect.height().max(1.0)).clamp(-0.4, 0.4);
+                let uv = egui::Rect::from_min_max(
+                    egui::pos2(
+                        (0.5 - inv_z + px).clamp(0.0, 1.0),
+                        (0.5 - inv_z + py).clamp(0.0, 1.0),
+                    ),
+                    egui::pos2(
+                        (0.5 + inv_z + px).clamp(0.0, 1.0),
+                        (0.5 + inv_z + py).clamp(0.0, 1.0),
+                    ),
                 );
+                ui.painter()
+                    .image(tex.id(), fig_rect, uv, egui::Color32::WHITE);
             }
         });
 

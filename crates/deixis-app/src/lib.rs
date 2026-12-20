@@ -10,6 +10,33 @@ use std::path::PathBuf;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
     Figure,
+    Slice,
+    Project,
+    Levelset,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExportFormat {
+    Png,
+    Svg,
+    Pdf,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CameraState {
+    pub pan: [f32; 2],
+    pub zoom: f32,
+    pub orbit: [f32; 2],
+}
+
+impl Default for CameraState {
+    fn default() -> Self {
+        Self {
+            pan: [0.0, 0.0],
+            zoom: 1.0,
+            orbit: [0.0, 0.0],
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -60,6 +87,13 @@ pub struct Session {
     pub mode: Mode,
     pub dirty: bool,
     pub holds: Vec<(String, f64)>,
+    pub camera: CameraState,
+    pub export_format: ExportFormat,
+    pub operator: Operator,
+    pub isovalue: f64,
+    pub support: u32,
+    pub channel_idx: usize,
+    pub status_message: Option<String>,
 }
 
 impl Session {
@@ -71,6 +105,13 @@ impl Session {
             mode: Mode::Figure,
             dirty: false,
             holds: Vec::new(),
+            camera: CameraState::default(),
+            export_format: ExportFormat::Png,
+            operator: Operator::Mean,
+            isovalue: 0.0,
+            support: 1,
+            channel_idx: 0,
+            status_message: None,
         })
     }
 
@@ -83,10 +124,56 @@ impl Session {
                 self.scene = ingest_to_scene(&self.dataset, &self.holds, out_dir)?;
                 self.dirty = true;
             }
+            Command::Pan { dx, dy } => {
+                self.camera.pan[0] += dx as f32;
+                self.camera.pan[1] += dy as f32;
+            }
+            Command::Zoom { factor } => {
+                self.camera.zoom = (self.camera.zoom * factor as f32).clamp(0.1, 20.0);
+            }
+            Command::Orbit { dx, dy } => {
+                self.camera.orbit[0] += dx as f32;
+                self.camera.orbit[1] += dy as f32;
+            }
+            Command::Project { operator, .. } => {
+                self.operator = operator;
+            }
+            Command::Isovalue { value } => {
+                self.isovalue = value;
+            }
+            Command::Support { threshold } => {
+                self.support = threshold;
+            }
+            Command::Export { out } => {
+                let _ = std::fs::create_dir_all(&out);
+                let msg = match self.export_format {
+                    ExportFormat::Png => match deixis_render::render_scene_pixels(&out) {
+                        Ok(px) => format!("exported PNG ({} bytes)", px.len()),
+                        Err(e) => format!("export PNG failed: {e}"),
+                    },
+                    ExportFormat::Svg => {
+                        let p = out.join("render.svg");
+                        match deixis_render::svg::export_svg(&self.scene, &out, &p) {
+                            Ok(h) => format!("exported SVG ({}..)", &h[..8.min(h.len())]),
+                            Err(e) => format!("export SVG failed: {e}"),
+                        }
+                    }
+                    ExportFormat::Pdf => {
+                        let p = out.join("render.pdf");
+                        match deixis_render::pdf::export_pdf(&self.scene, &out, &p) {
+                            Ok(h) => format!("exported PDF ({}..)", &h[..8.min(h.len())]),
+                            Err(e) => format!("export PDF failed: {e}"),
+                        }
+                    }
+                };
+                self.status_message = Some(msg);
+            }
             Command::Reset => {
                 self.holds.clear();
+                self.camera = CameraState::default();
                 self.scene = ingest_to_scene(&self.dataset, &self.holds, out_dir)?;
                 self.dirty = false;
+                self.status_message = Some("reset".to_string());
             }
             _ => {}
         }
