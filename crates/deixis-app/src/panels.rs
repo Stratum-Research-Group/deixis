@@ -264,6 +264,10 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                 ui.checkbox(&mut sess.bivariate_mix, "Bivariate 2-channel mix");
                 ui.checkbox(&mut sess.stipple_uncertainty, "Stipple high uncertainty");
                 ui.checkbox(&mut sess.embed_png_metadata, "Embed scene.json in PNG");
+                ui.checkbox(&mut sess.auto_reload, "Live file-watch reload");
+                ui.checkbox(&mut sess.flag_missing_only, "Flag-only missing values");
+                ui.checkbox(&mut sess.mask_outliers, "Mask IQR/Z-score outliers");
+                ui.checkbox(&mut sess.review_mode_lan, "LAN read-only review mode");
                 ui.horizontal(|ui| {
                     ui.label("DPI:");
                     ui.selectable_value(&mut sess.export_dpi, 150, "150");

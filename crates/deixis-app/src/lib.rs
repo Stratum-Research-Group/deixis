@@ -170,6 +170,10 @@ pub struct Session {
     pub bivariate_mix: bool,
     pub stipple_uncertainty: bool,
     pub embed_png_metadata: bool,
+    pub auto_reload: bool,
+    pub flag_missing_only: bool,
+    pub mask_outliers: bool,
+    pub review_mode_lan: bool,
 }
 
 impl Session {
@@ -223,6 +227,10 @@ impl Session {
             bivariate_mix: false,
             stipple_uncertainty: false,
             embed_png_metadata: true,
+            auto_reload: false,
+            flag_missing_only: true,
+            mask_outliers: false,
+            review_mode_lan: false,
         })
     }
 

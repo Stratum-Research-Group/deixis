@@ -22,15 +22,15 @@
 8. **NetCDF-4** / CF-conventions ingestion (`.nc`).
 9. **Apache Arrow IPC / Feather** zero-copy ingestion.
 10. **Streaming / out-of-core CSV** for datasets larger than RAM.
-11. **Live file-watch reload** when the underlying dataset changes on disk.
+11. ~~**Live file-watch reload** when the underlying dataset changes on disk.~~
 12. ~~**Dataset diffing** (`deixis diff a b`) showing cell-by-cell value and metadata deltas.~~
 13. **Unit conversion** on axes and channels (e.g. `deg` ↔ `rad`, `m` ↔ `mm`).
 14. **Coordinate transform expressions** (e.g. log, polar, cylindrical remapping).
 15. **Parquet predicate pushdown** for fast filtered slice loads.
 16. **DuckDB / SQLite** table ingestion.
 17. **Memory-mapped (`mmap`)** zero-copy array backing.
-18. **Missing-value flagging**: Flag-only rules that leave the original missing state visible and counted (never imputed/hidden).
-19. **Outlier detection & masking** (IQR, Z-score, MAD) with explicit masked-count reporting.
+18. ~~**Missing-value flagging**: Flag-only rules that leave the original missing state visible and counted (never imputed/hidden).~~
+19. ~~**Outlier detection & masking** (IQR, Z-score, MAD) with explicit masked-count reporting.~~
 20. **Duplicate-row conflict report** exporting conflicting rows to CSV.
 21. ~~**Metadata validator & linter** (`deixis validate-meta`).~~
 22. ~~**Automatic SHA-256 manifest** for multi-file datasets.~~
@@ -91,7 +91,7 @@
 54. ~~**Searchable axis & channel filter** for 50+ column datasets.~~
 55. ~~**Copy figure to system clipboard** (PNG) and **copy BibTeX / provenance citation**.~~
 56. ~~**In-app gate-status / provenance inspector** modal.~~
-57. **LAN-only, account-free** read-only review mode for local lab inspection.
+57. ~~**LAN-only, account-free** read-only review mode for local lab inspection.~~
 
 ---
 
