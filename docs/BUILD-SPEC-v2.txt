@@ -34,23 +34,26 @@ against, and it is never shipped.
     Follow the crate's own documentation for the spelling and keep the behaviour
     exactly as specified. Never change behaviour to match an example.
 
-0.5 Names are fixed. The binary is `deixis`. The crate prefix is `deixis-`. The
+0.5 The word "v1" in this document means version 1 of the product, which is what you
+    are building. Where the previous document is meant it says "spec v1".
+
+0.6 Names are fixed. The binary is `deixis`. The crate prefix is `deixis-`. The
     scene directory ends in `.deixis`. Lowercase in code and commands, capitalised
     in prose. Do not rename anything to suit a crate's convention.
 
-0.6 Every number printed by a gate is printed by the product or by the oracle, never
+0.7 Every number printed by a gate is printed by the product or by the oracle, never
     typed by hand into a report.
 
 --------------------------------------------------------------------------------
 1. WHAT CHANGED FROM v1, AND WHY
 --------------------------------------------------------------------------------
-1.1 v1 was a capability list. It stated eight capabilities and five gates and left a
-    coding agent to invent the schemas, the module boundaries, the CLI flags, the
+1.1 Spec v1 was a capability list. It stated eight capabilities and five gates and
+    left a coding agent to invent the schemas, the module boundaries, the CLI flags, the
     function signatures, the error taxonomy, the fixture tolerances and the pins.
     v2 keeps every capability and every gate in substance and closes those gaps.
 
-1.2 The language ruling changed. v1's front end was JavaScript with three.js in a
-    browser and its back end was Python. That is gone. The whole product is Rust,
+1.2 The language ruling changed. Spec v1's front end was JavaScript with three.js in
+    a browser and its back end was Python. That is gone. The whole product is Rust,
     the render is wgpu on the GPU, and the window is native. Consequences that this
     document absorbs rather than hides:
     - marching cubes is now ours (section 18), because scikit-image is not available
@@ -68,29 +71,29 @@ against, and it is never shipped.
     comparable. Do not renumber.
 
 --------------------------------------------------------------------------------
-2. PRIOR ART
+2. WHAT DEIXIS IS
 --------------------------------------------------------------------------------
-2.1 Reference point: github.com/MaxRobinsonTheGreat/hyperdimensions (MIT), a browser
-    tool that draws a surface from a JavaScript expression, read at f65a12c5. It
-    grids two parameters, evaluates the expression per vertex, and returns a
-    position and a colour; every other named input is a single scalar shared by the
-    whole surface, moved by a slider. It calls its inputs and outputs dimensions. A
-    slider is a constant and a colour is not a coordinate, so what it draws is
-    always a slice, and it never says which.
+2.1 Deixis is a viewer for measurements. It reads a dataset that states what its
+    columns are, shows it, and declares on the figure exactly what it did to it: which
+    coordinates it held at a value, which axis it reduced and by which operator, which
+    numbers became colour, and where the camera stood.
 
-2.2 Deixis keeps what is good there: a direct, immediate view you can move. It drops
-    the claim. Every figure states which coordinates are held fixed, which axis was
-    reduced and by what operator, and which numbers became colour.
+2.2 The design follows from one fact. Any picture of data in more variables than it has
+    screen directions is a decision about what to collapse. A viewer that makes that
+    decision silently produces a figure that can be read as something it is not.
+    Deixis makes the decision visible, and reversible, because the manifest behind a
+    figure is complete enough to regenerate it without the tool.
 
-2.3 Nothing in this repo may be written as a comparison to that tool or to any other.
-    The build is defined by its own claims. The word "toy" does not appear in the
-    repo outside this document's own prohibition of it, at any point.
+2.3 So the tool has one job and three obligations: show the measurements, declare every
+    operation applied to them, and put the table beside the image. Every rule in this
+    document follows from those three.
 
 --------------------------------------------------------------------------------
 3. SCOPE: THE EIGHT CAPABILITIES
 --------------------------------------------------------------------------------
-v1 is a viewer for real measurements: it reads a dataset, shows it, and states on the
-figure exactly what it did to it. Eight capabilities, all required. Each states what
+Version 1 of the product is a viewer for real measurements: it reads a dataset, shows
+it, and states on the figure exactly what it did to it. Eight capabilities, all
+required. Each states what
 it must do, what it must refuse, and where its contract lives.
 
 C1. INGEST REAL DATA.
@@ -298,48 +301,74 @@ H12. Repeated measurements at identical coordinates are counted, never collapsed
         tools/oracle/          Python, dev-only, independent expectations for gates
         web/                   MUST NOT EXIST. See 6.8.
 
-6.3 Crates, pinned in [workspace.dependencies]. These exact versions, no ranges, no
-    "latest":
-        wgpu            31.0.1     GPU device, pipelines, offscreen render
-        winit           0.30.13    window and input
-        pollster        1.0.3      block on wgpu futures
-        clap            4.6.10     derive feature only
-        serde           1.0.230    derive feature
-        serde_json      1.0.157
-        thiserror       2.0.21
-        ndarray         0.17.2
-        ndarray-stats   0.7.0
-        num-traits      0.2.19
-        rayon           1.12.0     see 6.6 for where it may be used
-        rand            0.10.5
-        rand_chacha     0.10.1
-        rand_distr      0.6.0
-        sha2            0.11.3
-        hex             0.4.3
-        bytemuck        1.25.2     derive feature
-        half            2.7.1
-        csv             1.4.0
-        parquet         60.2.0     default features
-        npyz            0.9.1      .npy and .npz
-        gltf            1.4.1      writing .glb
-        png             0.18.1
-        tiny-skia       0.12.0     2D overlay: caption, legends, widgets
-        fontdue         0.9.5      glyph rasterisation for the overlay
-        kiddo           6.4.0      kd-tree for the shell spread
-        zip             9.10.0     the .deixis archive
-        memmap2         0.9.12     large table reads
-        flate2          1.1.11     zlib chunks in the Zarr reader
-        regex           1.13.2     lint gate only
-        walkdir         3.1.1      lint gate only
-        tempfile        3.27.0     tests only
-        approx          0.7.0      tests only
-    Deliberately absent, and a reviewer should not add them: any async runtime
-    (tokio, async-std), any HTTP server (axum, actix, warp, hyper), any JS engine, any
-    Python binding (pyo3), any ML or autodiff crate, any plotting crate (plotters,
-    plotly), any UI toolkit (egui, iced, slint), any image format beyond png. Each of
-    those either pulls a second architecture into the build or puts a dependency
-    between the figure and the numbers. If one is genuinely required it is a spec
-    change, not a build decision.
+6.3 Crates. The set is deliberately small: fifteen runtime crates and one test-only
+    crate, each pinned to an exact version and each carrying its reason. Nothing is
+    added later without the same three things: the version, the reason, and the
+    alternative that was rejected.
+    The rule for what counts as avoidable: if the job can be done in under about 150
+    lines of our own code and does not require implementing a published file format,
+    it is ours. That is why there is no thread-pool crate, no kd-tree crate, no 2D
+    rasteriser, no zip crate and no random-number crate below, and why the formats that
+    do need a spec (parquet, npy, glTF, png, csv) are not reimplemented.
+
+        wgpu        31.0.1    the GPU. Unavoidable, and WGSL comes with it.
+        winit       0.30.13   the window and input; wgpu has no windowing of its own.
+        clap        4.6.10    the CLI surface of section 11, derive feature only.
+        serde       1.0.230   the two schemas of sections 8 and 10, derive feature.
+        serde_json  1.0.157   canonical JSON out, validated JSON in, ryu float format.
+        thiserror   2.0.21    the error enum of 19.1 without hand-written Display impls.
+        sha2        0.11.3    the four hashes of 14.1. Not hand-written: a hash with a
+                              bug is a determinism claim with a bug.
+        bytemuck    1.25.2    typed slices to bytes and back, with no unsafe blocks.
+        csv         1.4.0     RFC 4180 quoting in both directions; a quoting bug
+                              corrupts data silently.
+        parquet     60.2.0    C1 names Parquet, and the format is a spec.
+        npyz        0.9.1     .npy and .npz headers and dtype dispatch.
+        gltf        1.4.1     valid glTF 2.0 binaries for 10.4.
+        png         0.18.1    the export image of 16.9, encoded exactly once.
+        fontdue     0.9.5     TrueType glyph rasterisation for the overlay of 16.7.
+        flate2      1.1.11    zlib for Zarr chunks in 8.9 and for the png IDAT.
+        tempfile    3.27.0    tests only: a temp directory that survives a failing test.
+
+    Avoided, with the alternative that was rejected and the reason:
+        rayon         std::thread::scope over fixed chunk boundaries, 40 lines. The
+                      split is then explicit rather than scheduler-dependent, which is
+                      what 6.6 needs anyway.
+        ndarray       grid.rs: a flat Vec<f64> with explicit shape and strides, 80
+                      lines. H6 forbids inferring axes from shape, so the strides are
+                      always named anyway.
+        rand, rand_chacha, rand_distr
+                      rng.rs and normal.rs: a ChaCha20 keystream per RFC 8439, 60
+                      lines, and the inverse normal CDF, 40 lines. A stream written
+                      down exactly is what lets the Python oracle reproduce draw for
+                      draw in 17.3.
+        tiny-skia     overlay.rs and draw.rs: axis-aligned rectangles, 1 px borders,
+                      gradient strips, glyph blits and source-over blending, 120
+                      lines. The overlay draws nothing else, so a path rasteriser is
+                      surplus.
+        kiddo         a uniform grid hash for the nearest-vertex queries of 18.6, 60
+                      lines, with cell size twice the median edge length.
+        zip           stored entries, method 0, 80 lines, per 10.7. The contents are
+                      png, glb and npz, already compressed.
+        memmap2       std::fs::File with a buffered reader. Ingest streams in chunks,
+                      so mapping the whole file buys nothing.
+        half          no f16 anywhere: attributes are f32, maths is f64.
+        ndarray-stats percentile() is defined in 17.6 and implemented once, there.
+        num-traits    only ndarray needed it.
+        hex           four lines of nibble formatting in hash.rs.
+        pollster      block_on() over wgpu's futures, 25 lines in device.rs.
+        walkdir       a recursive read_dir in xtask, 20 lines.
+        regex         the lint gate's patterns are matched by a hand-written scanner
+                      in xtask/lint.rs, 90 lines, so the gate cannot have its own rules
+                      changed by a dependency.
+        approx        an assert_close! macro in tests, 10 lines.
+
+    Deliberately absent, and a reviewer should not add them: any async runtime, any
+    HTTP server, any JS engine, any Python binding, any ML or autodiff crate, any
+    plotting crate, any UI toolkit, any image format beyond png. Each of those either
+    pulls a second architecture into the build or puts a dependency between the figure
+    and the numbers. If one is genuinely required it is a spec change, not a build
+    decision.
 
 6.4 Python, oracle only. tools/oracle/requirements.txt:
         numpy==2.5.5
@@ -358,14 +387,16 @@ H12. Repeated measurements at identical coordinates are counted, never collapsed
     beside it. A test asserts a full ingest and export succeed in a temp dir with an
     empty PATH and no sibling files.
 
-6.6 Threading. One rayon pool, built once at startup:
-        threads = clamp(available_parallelism, 1, 12), default min(6, that)
-    `--threads N` overrides, clamped to the same range. Rayon may be used only where
-    each output element is computed by exactly one task: ingest chunk decoding,
-    per-cell projection, per-cell Monte Carlo, per-cell marching-cubes extraction.
-    Rayon MUST NOT be used for any floating-point reduction whose result enters a
-    buffer or scene.json, because the summation order would follow the scheduler and
-    H5 would be false. Reductions are single-threaded, in index order.
+6.6 Threading. No thread-pool crate. Parallel work uses std::thread::scope with a
+    fixed chunking: the output range is split into `threads` contiguous chunks of equal
+    size, the last taking the remainder, one thread per chunk, results joined in chunk
+    order. threads = clamp(available_parallelism, 1, 12), default min(6, that);
+    --threads overrides, clamped to the same range.
+    Parallelism is allowed only where each output element is computed by exactly one
+    chunk: ingest chunk decoding, per-cell projection, per-cell Monte Carlo, per-cell
+    marching-cubes extraction. It is forbidden for any floating-point reduction whose
+    result enters a buffer or scene.json, because the summation order would follow the
+    split and H5 would be false. Reductions are single-threaded, in index order.
 
 6.7 Numeric policy.
     - All maths in f64. Arrays on disk stay in the dtype they arrived in, are cast to
@@ -389,15 +420,18 @@ H12. Repeated measurements at identical coordinates are counted, never collapsed
         deixis-render depends on deixis-core
         deixis-cli    depends on both
         xtask         depends on all three
-    deixis-core MUST NOT depend on wgpu, winit or tiny-skia. deixis-render MUST NOT
+    deixis-core MUST NOT depend on wgpu, winit or fontdue. deixis-render MUST NOT
     compute a number that ends up in scene.json or in a buffer: any code that
     computes a number lives in core. The renderer uploads, draws and reads back.
 
 7.2 crates/deixis-core/src/
         lib.rs                  module list, version string, pub re-exports
         error.rs                Error enum, Code enum, exit_code(), Display
-        hash.rs                 sha256 of bytes, of a file, of an array's bytes
+        hash.rs                 sha256 of bytes, of a file, of an array; nibble hex
         to_f32.rs               the single f64 -> f32 cast
+        grid.rs                 Grid: flat f64 buffer with explicit shape and strides
+        rng.rs                  ChaCha20 keystream per RFC 8439, per-cell streams
+        normal.rs               inverse normal CDF: coefficients and evaluation
         dataset/mod.rs          Dataset, load(), kind dispatch, read-only open
         dataset/meta.rs         DatasetMeta serde types and validate()
         dataset/table.rs        CSV, TSV, Parquet readers -> ColumnStore
@@ -410,11 +444,11 @@ H12. Repeated measurements at identical coordinates are counted, never collapsed
         duplicates.rs           duplicate coordinate keys, counts, dedupe rules
         slice_op.rs             slice(): mask, tolerance, interpolation kernels
         project.rs              reduce(): the five operators, per-cell counts
-        uncertainty.rs          quadrature, Monte Carlo, RNG derivation, percentiles
+        uncertainty.rs          quadrature, Monte Carlo, percentiles
         levelset/mod.rs         marching cubes driver over a Grid
         levelset/tables.rs      256-entry edge and triangle tables, hash-pinned
         levelset/topology.rs    vertex welding, components, edge parity, area
-        levelset/shell.rs       shell surfaces and positional spread
+        levelset/shell.rs       shell surfaces, positional spread, grid-hash search
         resample.rs             points to grid, methods, per-cell counts
         colormap.rs             allowlist, 256-entry LUTs, t -> rgb
         channels.rs             channel resolution, ranges, clipping, legends
@@ -425,15 +459,17 @@ H12. Repeated measurements at identical coordinates are counted, never collapsed
         scene.rs                Scene types, canonical JSON, identity hash, verify
         table_csv.rs            the C8 writer
         glb.rs                  the .glb writer
+        zipdir.rs               stored zip entries with CRC32, for 10.7
         export.rs               writes a scene directory and the .deixis zip
 
 7.3 crates/deixis-render/src/
         lib.rs
-        device.rs               instance, adapter, device, limits, adapter info
+        device.rs               instance, adapter, device, block_on, adapter info
         surface.rs              window surface configuration and resize
         mesh_pipeline.rs        shaded mesh pipeline, WGSL in shaders/mesh.wgsl
         line_pipeline.rs        screen-space contour quads, shaders/line.wgsl
-        overlay.rs              tiny-skia pixmap to texture, shaders/blit.wgsl
+        overlay.rs              the 2D layer: pixmap, upload, shaders/blit.wgsl
+        draw.rs                 rectangles, borders, gradient strips, blending
         text.rs                 fontdue glyph raster, monospace metrics, wrapping
         offscreen.rs            fixed-size colour target, resolve, readback
         encode.rs               readback -> png bytes
@@ -636,9 +672,10 @@ H12. Repeated measurements at identical coordinates are counted, never collapsed
 9.1 A loaded dataset is one of two shapes and nothing else:
     ColumnStore   for kind "table" and "points": named f64 columns of equal length n,
                   plus an optional triangle index buffer for points with faces.
-    Grid          for kind "tensor": ArrayD<f64> per declared channel, plus the axis
-                  coordinate vectors, C order, shape equal to the axis sizes in
-                  declaration order.
+    Grid          for kind "tensor": our Grid type, one flat Vec<f64> per declared
+                  channel with explicit shape and strides, plus the axis coordinate
+                  vectors. C order, shape equal to the axis sizes in declaration order.
+                  Strides are computed once at load and never inferred from a length.
     Both expose the same read interface to the operations, so slice, project and
     levelset are written once. The interface is 12.3.
 
@@ -669,7 +706,7 @@ H12. Repeated measurements at identical coordinates are counted, never collapsed
     become a state before any of those steps, through one function, so a new code path
     cannot forget it.
 
-9.6 Grid masks. A Grid carries a parallel ArrayD<u8> state array of the same shape. A
+9.6 Grid masks. A Grid carries a parallel u8 state buffer of the same shape. A
     level set refuses to extract through a cell whose state is not Drawn: it reports
     the blocked cell count in the caption and marks the surface incomplete. That is a
     declared state, not an error.
@@ -807,9 +844,11 @@ H12. Repeated measurements at identical coordinates are counted, never collapsed
      - RFC 4180 quoting, LF line endings, no BOM, floats in shortest round-trip
        representation, integers without a decimal point.
 
-10.7 The zip. `--zip` writes a deflate-compressed archive with the same entries at the
-     same relative paths, no directory entries, and a fixed modification time of
-     1980-01-01T00:00:00, so the archive is byte-reproducible.
+10.7 The zip. `--zip` writes an archive with the same entries at the same relative
+     paths, stored rather than deflated (method 0), no data descriptors, no directory
+     entries, a CRC32 per entry and a fixed modification time of 1980-01-01T00:00:00,
+     so the archive is byte-reproducible. Storing is right here: the members are png,
+     glb and npz, already compressed, so deflate would spend time to save nothing.
 
 --------------------------------------------------------------------------------
 11. CLI
@@ -1033,7 +1072,9 @@ H12. Repeated measurements at identical coordinates are counted, never collapsed
      pub fn monte_carlo_interval(values: &[f64], sigmas: &[f64], op: Operator,
                                  q: Option<f64>, args: &UncArgs)
                                  -> Result<Interval, Error>
-     pub fn cell_rng(seed: u64, cell: u64) -> ChaCha20Rng
+     pub fn cell_rng(seed: u64, cell: u64) -> Rng
+     pub fn Rng::next_u32(&mut self) -> u32
+     pub fn normal_from_u32(k: u32) -> f64
      pub fn percentile(sorted: &[f64], p: f64) -> f64
 
 12.7 Level sets
@@ -1163,7 +1204,7 @@ H12. Repeated measurements at identical coordinates are counted, never collapsed
 14.4 Sources of nondeterminism, each banned by a lint rule or a test:
      - HashMap or HashSet iteration order reaching an output: use BTreeMap, or sort
        before serialising.
-     - rayon in any reduction that reaches a buffer or the scene (6.6).
+     - parallel chunking in any reduction that reaches a buffer or the scene (6.6).
      - SystemTime, Instant, thread ids or pids in anything but build.created_at.
      - Filesystem enumeration order: sort every directory listing before use.
      - Uninitialised bytes: every buffer is zero-initialised, and every glTF
@@ -1324,9 +1365,12 @@ H12. Repeated measurements at identical coordinates are counted, never collapsed
      number must round-trip from the manifest at the printed precision, and gate 5c is
      what proves the block is inside the image.
 
-16.7 The overlay. Caption and legends are drawn by tiny-skia into one RGBA pixmap at
-     the viewport size, uploaded as a texture, and blitted over the 3D image as a
-     full-screen quad with source-over blending. Geometry in logical pixels:
+16.7 The overlay. Caption and legends are drawn by our own 2D layer into one RGBA
+     pixmap at the viewport size, uploaded as a texture, and blitted over the 3D image
+     as a full-screen quad with source-over blending. The layer draws axis-aligned
+     rectangles, 1 px borders, gradient strips, glyphs rasterised by fontdue and
+     blended per pixel; it draws no paths, no curves and no rounded corners, because
+     the figure needs none. Geometry in logical pixels:
          figure background 0xFFFFFF, opaque
          caption plate     fill 0xFCFCFC at 96% alpha, 1 px border 0xBFBFBF,
                            padding 12, corner radius 0, top-left at (16, 16)
@@ -1386,13 +1430,19 @@ H12. Repeated measurements at identical coordinates are counted, never collapsed
          x = value_i + sigma_i * z
      then the operator is applied to the drawn vector and the result stored. The
      interval is [percentile(LO), percentile(HI)] over the stored results.
-     The standard normal comes from rand_distr::Normal(0, 1) sampled from a ChaCha20Rng
-     whose per-cell stream is fixed by
-         cell_rng(seed, cell) = ChaCha20Rng::from_seed(sha256_le(seed, cell)[0..32])
-     where the preimage is the 8-byte little-endian seed followed by the 8-byte
-     little-endian cell index. Cell order is C order over the shown axes. This is
-     exactly reproducible in the Python oracle with hashlib and numpy, which is what
-     makes gate 3d a cross-check rather than a tautology.
+     The draw is defined exactly, with no random-number library:
+         key    = sha256(le64(seed) || le64(cell))                32 bytes
+         words  = ChaCha20 keystream, RFC 8439, 32-byte key, a zero 12-byte nonce,
+                  block counter from 0, 16 words per block, consumed in order
+         u      = (word + 0.5) / 2^32                             in (0, 1)
+         z      = Phi^-1(u), the inverse normal CDF by the Acklam rational
+                  approximation, coefficients in normal.rs, absolute error under
+                  1.2e-9
+     For draw d the contributing samples take the next words in source order. Cell
+     order is C order over the shown axes. The stream is therefore a pure function of
+     seed, cell index and sample count, reproducible in the Python oracle with hashlib,
+     numpy uint32 arithmetic and the same coefficients, which is what makes gate 3d a
+     cross-check rather than a tautology.
 
 17.4 Recorded, in scene.uncertainty: supplied, column, unit, kind, method, draws, seed,
      interval, independence, and the band's lo, hi and half_width. The caption line is
@@ -1622,8 +1672,9 @@ H12. Repeated measurements at identical coordinates are counted, never collapsed
          xi        = 0.5 * chi_sub + 0.1 * z2
          xi_err    = 0.1
          tau       = 1.0 / (1.0 + beta)
-         z1, z2    = standard normal draws from one ChaCha20Rng seeded 20261220,
-                     consumed in base row order, z1 then z2 per row
+         z1, z2    = standard normal draws from the stream of 17.3 with seed 20261220
+                     and cell index equal to the base row index, two words per row,
+                     z1 then z2
      then 40 duplicate rows, appended after the base rows, in this order: for
      i in 0, 6, 12, ... 234 (40 values), copy every column of row i, then redraw
      z3 for chi_sub and z4 for xi from the same stream. Duplicates therefore have the
@@ -1655,8 +1706,8 @@ H12. Repeated measurements at identical coordinates are counted, never collapsed
 20.6 Fixture D, fixtures/d/, fixture B plus noise, kind tensor, same axes, arrays
      values and sigma:
          sigma  = 0.02 everywhere
-         values = B.values + 0.02 * z, z standard normal from ChaCha20Rng seeded
-                  12345, consumed in C order over the full array
+         values = B.values + 0.02 * z, z from the stream of 17.3 with seed 12345 and
+                  cell index equal to the C-order flat index, one draw per cell
      Committed, so any drift in the RNG shows as a byte diff rather than as a gate
      that quietly passes on different numbers.
 
@@ -2022,7 +2073,8 @@ should challenge them here, one at a time, rather than finding them in the code.
 11. Contours are computed on the CPU and exported as NDC polylines, then drawn as
     screen-space quads. Reason: constant pixel width and one curve for both the file
     and the screen.
-12. The caption and legends are drawn with tiny-skia and blitted over the 3D image.
+12. The caption and legends are drawn by our own 2D layer, rectangles and glyph
+    blits only, and blitted over the 3D image.
     Reason: gate 5c is a pixel test, and text drawn beside the figure would fail it
     honestly.
 13. One bundled font, IBM Plex Mono, 13 px caption and 11 px legends. Reason: text
@@ -2031,7 +2083,9 @@ should challenge them here, one at a time, rather than finding them in the code.
     framing must not depend on the window.
 15. No MSAA in the export, MSAA 4 in the window. Reason: sample patterns differ across
     drivers and the export is what the gates compare.
-16. Monte Carlo streams derive from sha256(seed, cell) rather than a library sequence.
+16. Monte Carlo streams are ours end to end: sha256(seed, cell) as the key, a
+    ChaCha20 keystream, and an inverse normal CDF with published coefficients, rather
+    than a library RNG.
     Reason: the oracle can reproduce it with hashlib, which is what makes gate 3d a
     real cross-check.
 17. Percentiles use numpy's linear method, written out in 17.6. Reason: one formula
@@ -2062,30 +2116,40 @@ should challenge them here, one at a time, rather than finding them in the code.
 28. Licence files for the vendored font and the MC tables go in NOTICE, and the repo's
     own licence is left exactly as the owner has it. Reason: vendoring without
     attribution is the only thing that would need a decision, and it is settled.
+29. The crate set is fifteen runtime crates plus one for tests, and the test for
+    adding one is written down: a version, a reason, and a rejected alternative.
+    Reason: the owner asked for the minimum set, with that treatment applying to
+    anything added later.
+30. The document states what the tool is and what it must do. It makes no comparison to
+    any other tool, in this version or in any later one. Reason: the build is defined
+    by its own claims.
+31. Parallelism is std::thread::scope over fixed chunks rather than a thread pool.
+    Reason: the split becomes part of the contract, so H5 survives it.
 
 --------------------------------------------------------------------------------
 APPENDIX B. WHY EACH CRATE IS HERE
 --------------------------------------------------------------------------------
-wgpu, winit, pollster    the window and the GPU, with no other architecture
-clap                     the CLI surface of section 11, derive only
-serde, serde_json        the two schemas, canonical output
-thiserror                the error enum of 19.1
-ndarray, ndarray-stats   the arrays, the reductions
-rand, rand_chacha, rand_distr   the seeded draws of 17.3
-sha2, hex                the four hashes of 14.1
-bytemuck, half           casting buffers to and from GPU layouts
-csv, parquet, npyz, flate2, memmap2   the input formats of C1
-gltf                     the .glb writer of 10.4
-png                      the export image of 16.9
-tiny-skia, fontdue       the overlay of 16.7
-kiddo                    the shell spread of 18.6
-zip                      the .deixis archive of 10.7
-rayon                    the parallelism of 6.6, in the places it allows
-regex, walkdir           the lint gate of 22
-tempfile, approx         tests
-Nothing else. A crate not on this list is a spec change.
+The reasons are in 6.3, one line each, with the rejected alternative beside it. This
+appendix states the shape of the set, so a reviewer can see it at a glance:
 
---------------------------------------------------------------------------------
+  the GPU and the window    wgpu, winit
+  the command line          clap
+  the schemas               serde, serde_json
+  the error type            thiserror
+  hashing and bytes         sha2, bytemuck
+  the input formats         csv, parquet, npyz, flate2
+  the output formats        gltf, png
+  the overlay text          fontdue
+  tests                     tempfile
+
+Fifteen runtime crates and one test-only crate. Every one of them either talks to the
+GPU, defines a file format, or implements something a bug would hide in. Everything
+else in this build is our own code: the arrays, the threads, the random stream, the
+nearest-vertex search, the 2D rasteriser, the zip writer, the hex formatter, the lint
+scanner. A crate not on
+this list is a spec change, and the change has to say which of those fifteen reasons it
+satisfies.
+
 APPENDIX C. FIRST COMMIT, IN ORDER
 --------------------------------------------------------------------------------
 Land these before Stage 1, so that every later commit is measured against a contract
