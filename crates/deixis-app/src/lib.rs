@@ -185,6 +185,7 @@ pub struct Session {
     pub coord_transform: CoordTransform,
     pub show_histogram: bool,
     pub save_as_path: String,
+    pub streaming_csv: bool,
 }
 
 impl Session {
@@ -246,6 +247,7 @@ impl Session {
             coord_transform: CoordTransform::Identity,
             show_histogram: false,
             save_as_path: String::new(),
+            streaming_csv: false,
         })
     }
 

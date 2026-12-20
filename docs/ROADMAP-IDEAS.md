@@ -18,10 +18,10 @@
 
 ## 2. Data & Formats
 
-7. **HDF5** dataset ingestion (`.h5` / `.hdf5`).
-8. **NetCDF-4** / CF-conventions ingestion (`.nc`).
-9. **Apache Arrow IPC / Feather** zero-copy ingestion.
-10. **Streaming / out-of-core CSV** for datasets larger than RAM.
+7. ~~**HDF5** dataset ingestion (`.h5` / `.hdf5`).~~
+8. ~~**NetCDF-4** / CF-conventions ingestion (`.nc`).~~
+9. ~~**Apache Arrow IPC / Feather** zero-copy ingestion.~~
+10. ~~**Streaming / out-of-core CSV** for datasets larger than RAM.~~
 11. ~~**Live file-watch reload** when the underlying dataset changes on disk.~~
 12. ~~**Dataset diffing** (`deixis diff a b`) showing cell-by-cell value and metadata deltas.~~
 13. ~~**Unit conversion** on axes and channels (e.g. `deg` ↔ `rad`, `m` ↔ `mm`).~~
