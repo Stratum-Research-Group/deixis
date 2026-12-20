@@ -77,6 +77,10 @@ pub enum Command {
     Export {
         out: PathBuf,
     },
+    Load {
+        data_path: PathBuf,
+        meta_path: Option<PathBuf>,
+    },
     Reset,
     Quit,
 }
@@ -95,6 +99,8 @@ pub struct Session {
     pub channel_idx: usize,
     pub status_message: Option<String>,
     pub hover_coords: Option<[f64; 2]>,
+    pub dataset_path_input: String,
+    pub metadata_path_input: String,
 }
 
 impl Session {
@@ -114,6 +120,8 @@ impl Session {
             channel_idx: 0,
             status_message: None,
             hover_coords: None,
+            dataset_path_input: String::new(),
+            metadata_path_input: String::new(),
         })
     }
 
@@ -179,6 +187,22 @@ impl Session {
                 };
                 self.status_message = Some(msg);
             }
+            Command::Load {
+                data_path,
+                meta_path,
+            } => match Dataset::load(&data_path, meta_path.as_deref()) {
+                Ok(ds) => {
+                    self.holds.clear();
+                    self.camera = CameraState::default();
+                    self.scene = ingest_to_scene(&ds, &[], out_dir)?;
+                    self.dataset = ds;
+                    self.dirty = false;
+                    self.status_message = Some(format!("loaded {}", data_path.display()));
+                }
+                Err(e) => {
+                    self.status_message = Some(format!("load failed: {e}"));
+                }
+            },
             Command::Reset => {
                 self.holds.clear();
                 self.camera = CameraState::default();

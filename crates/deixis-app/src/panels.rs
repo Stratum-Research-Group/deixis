@@ -144,6 +144,28 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                         pending = Some(Command::Reset);
                     }
                 });
+                ui.add_space(4.0);
+                ui.separator();
+                ui.label("Open Dataset");
+                ui.add(
+                    egui::TextEdit::singleline(&mut sess.dataset_path_input)
+                        .hint_text("dataset path"),
+                );
+                ui.add(
+                    egui::TextEdit::singleline(&mut sess.metadata_path_input)
+                        .hint_text("metadata.json (optional)"),
+                );
+                if ui.button("Load").clicked() && !sess.dataset_path_input.trim().is_empty() {
+                    let meta = if sess.metadata_path_input.trim().is_empty() {
+                        None
+                    } else {
+                        Some(std::path::PathBuf::from(sess.metadata_path_input.trim()))
+                    };
+                    pending = Some(Command::Load {
+                        data_path: std::path::PathBuf::from(sess.dataset_path_input.trim()),
+                        meta_path: meta,
+                    });
+                }
             });
         });
 
