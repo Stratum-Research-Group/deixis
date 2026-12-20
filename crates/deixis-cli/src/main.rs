@@ -103,6 +103,16 @@ enum Cmd {
         #[arg(long)]
         metadata: Option<PathBuf>,
     },
+    Info {
+        input: PathBuf,
+        #[arg(long)]
+        metadata: Option<PathBuf>,
+    },
+    Check {
+        input: PathBuf,
+        #[arg(long)]
+        metadata: Option<PathBuf>,
+    },
 }
 
 fn parse_holds(raw: &[String]) -> Result<Vec<(String, f64)>, String> {
@@ -589,5 +599,43 @@ fn main() -> ExitCode {
             }
             ExitCode::SUCCESS
         }
+        Cmd::Info { input, metadata } => {
+            let ds = match Dataset::load(&input, metadata.as_deref()) {
+                Ok(d) => d,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::from(e.exit_code() as u8);
+                }
+            };
+            let axes: Vec<String> = ds
+                .axes
+                .axes
+                .iter()
+                .map(|a| format!("{} [{}]", a.name, a.unit))
+                .collect();
+            println!(
+                "info ok: file={} rows={} duplicates={} axes=[{}]",
+                ds.meta.data_file,
+                ds.rows(),
+                ds.duplicate_count,
+                axes.join(", ")
+            );
+            ExitCode::SUCCESS
+        }
+        Cmd::Check { input, metadata } => match Dataset::load(&input, metadata.as_deref()) {
+            Ok(ds) => {
+                println!(
+                    "check ok: file={} rows={} duplicates={}",
+                    ds.meta.data_file,
+                    ds.rows(),
+                    ds.duplicate_count
+                );
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("{e}");
+                ExitCode::from(e.exit_code() as u8)
+            }
+        },
     }
 }

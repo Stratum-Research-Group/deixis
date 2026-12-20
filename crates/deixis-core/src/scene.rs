@@ -269,6 +269,18 @@ impl Scene {
         ));
         Ok(out)
     }
+
+    /// Generate a BibTeX `@dataset` citation snippet with SHA-256 and tool version (#293).
+    pub fn to_bibtex(&self) -> String {
+        let id = self.identity_sha256.as_deref().unwrap_or("uncomputed");
+        let short = &id[..8.min(id.len())];
+        format!(
+            "@dataset{{deixis_{short},\n  title = {{{}}},\n  note = {{deixis scene_sha256={id}, dataset_sha256={}}},\n  howpublished = {{Deixis v{}}}\n}}\n",
+            self.dataset.name,
+            self.dataset.sha256,
+            env!("CARGO_PKG_VERSION")
+        )
+    }
 }
 
 #[cfg(test)]
