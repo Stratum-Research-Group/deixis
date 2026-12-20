@@ -177,10 +177,13 @@ H12. Repeated measurements at identical coordinates are counted, never collapsed
 --------------------------------------------------------------------------------
 4. STACK
 --------------------------------------------------------------------------------
-- Front end: TypeScript + three.js on WebGL2, served as a static page. One reason: it
-  renders the scene and loads glTF natively, and WebGL2 is present on every browser the
-  target machine will ever open, so there is no second code path to maintain. A WebGPU
-  path is deferred to v2.
+- Front end: plain JavaScript ES modules + three.js on WebGL2, served as a static page
+  with no build step and no npm toolchain. three.js is vendored into the repo at a pinned
+  version, and the browser loads the modules directly. No TypeScript, no transpiler, no
+  bundler: nothing in the repo needs compiling before it runs. One reason: it renders the
+  scene and loads glTF natively, and WebGL2 is present on every browser the target machine
+  will ever open, so there is no second code path to maintain. A WebGPU path is deferred
+  to v2.
 - Back end: Python 3.11, FastAPI, numpy, scipy, scikit-image, pyarrow, zarr. One reason:
   marching cubes comes from scikit-image's Lewiner implementation rather than being
   hand-written, and every number the gates compare against is computed in numpy, so the
