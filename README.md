@@ -1,4 +1,19 @@
+<p align="center">
+  <img src="assets/deixis_logo.jpg" alt="Deixis — Stratum Research Group" width="700" />
+</p>
+
 # Deixis
+
+**Scientific Multi-Variable Measurement Viewer with Explicit Provenance**  
+*Developed and maintained by **Stratum Research Group**.*
+
+[![Data](https://img.shields.io/badge/Data-CSV%20%7C%20Parquet%20%7C%20NPY%20%7C%20Zarr-3776AB.svg)](docs/)
+[![Determinism](https://img.shields.io/badge/Determinism-Manifest--Verified-2ea44f.svg)](docs/)
+[![Organization](https://img.shields.io/badge/Owner-Stratum%20Research%20Group-black.svg)](https://github.com/Stratum-Research-Group/deixis)
+
+---
+
+## Overview
 
 A viewer for real measurements in many variables, which states on every figure exactly what it did to the data.
 
