@@ -160,14 +160,27 @@ impl Scene {
     }
 
     fn seed_declaration(&self) -> Result<String> {
-        let who = self.stochastic_declared_by.as_deref().unwrap_or("pipeline");
-        match (self.stochastic, self.prng_seed) {
-            (true, None) => Err(Error::new(
+        match (
+            self.stochastic,
+            self.prng_seed,
+            self.stochastic_declared_by.as_deref(),
+        ) {
+            (true, None, Some(who)) => Err(Error::new(
                 ErrorCode::EVerifySceneMismatch,
                 format!("refused: scene declared stochastic by '{who}' without prng_seed"),
             )),
-            (_, Some(s)) => Ok(format!("seed={s:#x} (declared by {who})")),
-            (false, None) => Ok(format!("deterministic (declared non-stochastic by {who})")),
+            (true, None, None) => Err(Error::new(
+                ErrorCode::EVerifySceneMismatch,
+                "refused: scene declared stochastic without prng_seed (declarer not recorded)",
+            )),
+            (_, Some(s), Some(who)) => Ok(format!("seed={s:#x} (declared by {who})")),
+            (_, Some(s), None) => Ok(format!("seed={s:#x} (declarer not recorded)")),
+            (false, None, Some(who)) => {
+                Ok(format!("deterministic (declared non-stochastic by {who})"))
+            }
+            (false, None, None) => {
+                Ok("deterministic (declared non-stochastic, declarer not recorded)".to_string())
+            }
         }
     }
 
