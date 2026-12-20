@@ -7,7 +7,6 @@ license.workspace = true
 [dependencies]
 deixis-core.workspace = true
 deixis-render.workspace = true
-wgpu.workspace = true
 winit.workspace = true
 egui.workspace = true
 egui-wgpu.workspace = true

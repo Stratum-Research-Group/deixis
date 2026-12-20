@@ -257,3 +257,37 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
         let _ = sess.apply(cmd, out_dir);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn letterboxed_plot_rect_preserves_aspect_ratio() {
+        let avail_wide = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1280.0, 720.0));
+        let plot_wide = letterboxed_plot_rect(avail_wide);
+        let ratio = plot_wide.width() / plot_wide.height();
+        assert!((ratio - (1440.0 / 840.0)).abs() < 1e-4);
+
+        let avail_exact =
+            egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1600.0, 1000.0));
+        let plot_exact = letterboxed_plot_rect(avail_exact);
+        assert!((plot_exact.min.x - 80.0).abs() < 1e-4);
+        assert!((plot_exact.min.y - 80.0).abs() < 1e-4);
+        assert!((plot_exact.width() - 1440.0).abs() < 1e-4);
+        assert!((plot_exact.height() - 840.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn egui_plot_placement_boxes_disjoint() {
+        let avail = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1280.0, 720.0));
+        let [plot, xtick, ytick, leg, cap] = egui_plot_placement(avail);
+        assert!(!xtick.intersects(plot));
+        assert!(!ytick.intersects(plot));
+        assert!(!leg.intersects(xtick));
+        assert!(!leg.intersects(ytick));
+        assert!(!cap.intersects(leg));
+        assert!(!cap.intersects(xtick));
+        assert!(!cap.intersects(ytick));
+    }
+}
