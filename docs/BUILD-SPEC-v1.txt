@@ -1,0 +1,332 @@
+BUILD SPEC: DEIXIS, a high-dimensional data viewer, v1
+Status: paste-ready. Hand this whole file to the coding agent.
+Name: Deixis. Greek deixis, the pointing function of language: the words whose reference
+depends on context, the ones that point at what is here and now. That is this tool's whole
+job, to point at which coordinates are held and which are shown, so nothing in a figure
+is read as something it is not. The name is decided: use it as the repo name, the Python
+package and the CLI, `deixis`, and the scene extension, `.deixis`. Lowercase in code and
+commands, capitalised in prose.
+Repo: new and standalone.
+
+--------------------------------------------------------------------------------
+0. WHAT IS BEING REPLACED
+--------------------------------------------------------------------------------
+Reference: github.com/MaxRobinsonTheGreat/hyperdimensions (MIT), a browser toy for
+"high-dimensional functions". What it actually does, read from the source at main,
+commit f65a12c5 (index.html and visualizer.js):
+
+- The surface is JavaScript source typed into a textarea, compiled with new Function.
+  It receives {u, v, plus any named extra parameters} and returns {x, y, z, r, g, b, a}.
+- u and v are gridded over [uMin,uMax] x [vMin,vMax] at uSegs x vSegs segments. Every
+  other named input is ONE scalar shared by the whole surface, driven by a slider or an
+  animation loop. That is the entire mechanism behind "extra dimensions".
+- Output is three position numbers and four colour numbers per vertex, drawn with
+  three.js MeshPhongMaterial (vertex colours, alpha blending) plus a line-segment
+  wireframe of the same buffer. Vertices are evaluated on the CPU in a nested loop each
+  time anything moves.
+- Two post-hoc reinterpretations only: the xyz triple can be re-read as spherical or
+  cylindrical, and the rgb triple can be re-read as HSV. Nothing else is computed.
+- No data ingestion, no level sets, no projection, no uncertainty, no README. The
+  sidebar paragraph is the documentation.
+
+Its own framing calls (inputs + outputs) a dimension count. That count is not a
+dimension count: a slider is a constant, and a colour is not a coordinate. Every picture
+it makes is a slice, and it never says so. That is the defect this build exists to fix,
+and section 2 is where it gets fixed.
+
+--------------------------------------------------------------------------------
+1. SCOPE
+--------------------------------------------------------------------------------
+v1 is a viewer for real measurements: it reads a dataset, shows it, and states on the
+figure exactly what it did to it. Eight capabilities, all required.
+
+C1. Ingest real data. Three input shapes, each with a metadata file that says what every
+    column is: (a) a measurement table (CSV/TSV/Parquet) with named columns, one row per
+    observation; (b) a dense tensor (NPY/NPZ/Zarr) with named axes and units; (c) a point
+    set with per-point scalars (CSV or PLY). The metadata is required, not inferred: axis
+    names, units, which column is the value, which is the uncertainty, which is the
+    sample count. If a dataset arrives without metadata, ingest refuses and says which
+    fields are missing.
+
+C2. Slicing and projection as separate operations with separate maths. They are not the
+    same thing and the toy conflates them.
+    - SLICE: hold coordinate a_i at value v, keep the rows where a_i = v (discrete axis:
+      exact; continuous axis: a declared tolerance, with the count of contributing rows).
+      The remaining axes are untouched and cardinality is preserved. A slice at a value
+      with no samples is EMPTY and says so. Interpolation is allowed only when labelled
+      "interpolated slice", with the kernel and the number of contributing samples.
+    - PROJECTION: drop axis a_i and reduce it with a declared operator R in
+      {mean, sum, max, min, quantile q}. The map is many-to-one. The figure records R,
+      the collapsed axis, and the per-cell sample count n. Cells with n = 0 are drawn as
+      missing, never as zero.
+    These get different UI verbs, different captions and different code paths. There is
+    no default operator: a projection without a declared R raises.
+
+C3. Reliability in the colour channels. Three numbers per pixel, each derived from the
+    data and each with its own mapping: channel 1 the value, channel 2 the uncertainty,
+    channel 3 the support (sample count) or fit quality. Channels are independently
+    mappable and independently switchable. A channel whose source column is absent is
+    drawn as a declared "not supplied" pattern with the legend saying so. Colour never
+    carries a coordinate.
+
+C4. Propagate the uncertainty. Carrying it into a colour is not enough: it has to survive
+    the operations that follow.
+    - Through a projection: every projected value carries an interval. Linearised
+      (first-order) propagation is allowed; Monte Carlo is allowed and preferred when the
+      operator is not linear. A mean or sum combines contributions in quadrature; max, min
+      and quantiles need Monte Carlo. The interval is drawn as a band and stated in the
+      caption with the method and the draw count.
+    - Through a level set: the isosurface of a field with uncertainty is a shell, not a
+      surface. Render it as a shell (two surfaces at the perturbed isovalues, or a shaded
+      band whose width is the positional spread), and report the median positional spread
+      in the caption.
+    - Method, draw count, random seed and the source uncertainty column all go in the
+      manifest. If the dataset declares no uncertainty, propagation is refused and the
+      caption reads "no uncertainty supplied: positions are nominal only". Never invent a
+      sigma.
+
+C5. Level sets. Extract the surface where a quantity takes a fixed value, from a
+    rectilinear parameter grid, using scikit-image's Lewiner marching cubes. Render it as
+    a shaded surface. Report the isovalue, the number of connected components, the
+    enclosed surface area, and whether the mesh is closed. Unstructured data must be
+    resampled onto a grid first, with the resampling method and per-cell counts recorded.
+
+C6. Mesh rendering that makes a shape read as a shape. Shade extracted or supplied meshes
+    with a fixed light rig and draw silhouettes: (a) the normal-perpendicular contour, (b)
+    the depth-discontinuity contour, at constant pixel width regardless of zoom.
+    Silhouette curves are exported as polylines in the scene file, not only drawn.
+
+C7. Declarations on the figure. Every view states, inside the exported image, what is
+    held fixed and what is shown, and every map the viewer itself applies: the camera is
+    a projection too, and it drops depth. A four-axis sweep must be impossible to read as
+    a curve, because the fixed coordinates and their values are printed on it.
+
+C8. Emit the table behind the view. Every export writes a CSV beside the image, generated
+    from the same scene.json, holding exactly the numbers that were drawn: one row per
+    drawn sample, its coordinates, value, uncertainty, support, and the three channel
+    values actually mapped to colour. The figure and its table are one object, so a
+    reader can check the picture without running the tool.
+
+--------------------------------------------------------------------------------
+2. HARD CONSTRAINTS
+--------------------------------------------------------------------------------
+H1. No dimension counting anywhere: not in UI strings, captions, docs, code
+    identifiers, filenames or commit messages. Banned: "4D", "5D", "N-dimensional" as a
+    count of inputs plus outputs, "high-dimensional function", and any statement that a
+    colour channel or a slider adds a dimension. The only permitted count is "this
+    dataset has k axes", followed by which of them the view shows. "High-dimensional" as
+    a description of the dataset is allowed; counting inputs plus outputs is not. The rule
+    is enforced by the lint gate below, not by good intentions.
+H2. A slider is labelled "held fixed at <value>". It is never called an axis, and no
+    control moves a coordinate except by moving the slice position.
+H3. Every exported figure carries a burned-in declaration block: dataset filename and
+    sha256, axis names and units, coordinates held fixed with their values, reduction
+    operator and collapsed axis with per-cell counts, isovalue and shell width, colour
+    channel mappings with numeric ranges and units, the camera, and the build commit.
+    The camera entry names the projection type, the view direction or position, the up
+    axis, and, when perspective, the field of view and the near and far planes.
+    Measurement figures are ORTHOGRAPHIC by default. A perspective render of a
+    measurement view is allowed only when labelled "perspective: depth not to scale".
+    Export refuses if any field is empty. A screenshot with the block cropped out is an
+    invalid artifact, not a smaller one.
+H4. Missing, non-finite or below-detection values are drawn as an explicit missing state
+    and counted in the caption. They are never coerced to zero and never dropped
+    silently.
+H5. Determinism, stated precisely because it is easy to state wrongly: same dataset hash
+    plus same parameters gives bit-identical float32 buffers, and a byte-identical
+    scene.json after deleting its `build` field. The build commit is recorded in the
+    manifest and excluded from the identity hash; `deixis verify <scene>` recomputes both
+    and reports them separately. No random jitter, no time-seeded anything, no camera
+    framing that depends on window size. Monte Carlo draws are seeded from a seed written
+    in the manifest.
+H6. Every operation names the axes it consumes and the axes it leaves. No operation may
+    infer that from the shape of the array.
+H7. No silent resampling. Unstructured to grid is allowed only with the method declared
+    and the number of contributing points recorded per cell.
+H8. Read-only: the tool never writes to the input dataset.
+H9. scene.json is the source of truth. If a figure cannot be regenerated from its
+    scene.json and the dataset, the figure is not valid.
+H10. Colour is not decoration. The value channel uses a perceptually uniform map, viridis
+    or cividis; rainbow, jet and HSV-cycle maps are banned from the code and from every
+    preset, because they manufacture structure that is not in the data. The uncertainty
+    and support channels use sequential maps on the same allowlist. A channel with
+    categorical meaning uses a categorical palette, not a continuous ramp. Every legend
+    prints the channel name, the mapping name, the numeric min and max, and the units.
+H11. Every export writes its CSV beside its image (C8). A figure whose CSV is missing, or
+    whose rows disagree with the buffers that were drawn, is invalid.
+H12. Repeated measurements at identical coordinates are counted, never collapsed: they
+    appear in the per-cell count n, in the support channel, and in a duplicate count in
+    the caption. De-duplication is an explicit operation with a declared rule (which row
+    wins, or which reduction), recorded in the manifest. Silent collapse is a defect.
+
+--------------------------------------------------------------------------------
+3. OUT OF SCOPE
+--------------------------------------------------------------------------------
+- Dimension-counting language of any kind, including in the marketing sentence.
+- Animated sliders presented as axes. Playback of a declared parameter is allowed, but
+  its current value is burned into the caption and it is called a parameter.
+- Random function generation, preset galleries, generative art.
+- t-SNE, UMAP, or PCA presented as a projection. They are embeddings with no declared
+  preimage count, so they contradict H1/C2 and are out of v1 entirely.
+- Volume rendering of the raw field as a density glow. Level sets are surfaces.
+- Editing data in the viewer, saving "looks", cloud sync, accounts, anything beyond a
+  localhost server.
+- VR, mobile app, touch gestures beyond pinch-zoom and drag.
+- Any dependency on other local projects. This is a standalone repo.
+
+--------------------------------------------------------------------------------
+4. STACK
+--------------------------------------------------------------------------------
+- Front end: TypeScript + three.js on WebGL2, served as a static page. One reason: it
+  renders the scene and loads glTF natively, and WebGL2 is present on every browser the
+  target machine will ever open, so there is no second code path to maintain. A WebGPU
+  path is deferred to v2.
+- Back end: Python 3.11, FastAPI, numpy, scipy, scikit-image, pyarrow, zarr. One reason:
+  marching cubes comes from scikit-image's Lewiner implementation rather than being
+  hand-written, and every number the gates compare against is computed in numpy, so the
+  product and the test share one implementation instead of two.
+- CLI surface, five verbs, one per stage: `deixis ingest`, `deixis slice`,
+  `deixis project`, `deixis levelset`, `deixis serve`. Why: the five verbs are the five
+  capabilities, so the command line states the same contract the figure has to.
+- Scene format: a directory, zipped as `.deixis`, holding scene.json (the manifest of
+  section 2 H3), mesh/*.glb (glTF 2.0: three.js loads it with no converter and it
+  carries per-vertex colour and custom attributes), field/*.npz (the raw arrays, so any
+  figure can be recomputed without the UI), and table.csv (C8). One reason: the manifest
+  makes the view self-describing and diffable, the glb makes it viewable, the npz and the
+  csv make it checkable.
+
+Hardware budget, and these are limits not aspirations. Target machine: RTX 5060 Ti
+16 GB, Ryzen 5 7600X (6 cores, 12 threads).
+- Back end defaults to 6 worker processes and never spawns more than 12. No CUDA and no
+  GPU kernels in v1; the 5060 Ti is a display device here.
+- Front end caps resident vertices at 8M and triangles at 8M by default, with a hard
+  refusal above 12M rather than a swap to a slideshow.
+- Ingest streams in 64^3 chunks, so a dataset larger than VRAM works. Cold ingest of a
+  1 GB CSV under 60 s; a 256^3 level-set extraction under 8 s; a slice update under
+  100 ms; a projection of a 256^3 field under 2 s; 200 Monte Carlo level-set draws at
+  64^3 under 60 s.
+
+--------------------------------------------------------------------------------
+5. BUILD ORDER AND GATES
+--------------------------------------------------------------------------------
+Five stages, in this order. A stage is done when its gate passes. Nothing proceeds on a
+stage that has not passed. Each gate is a committed test plus a `make gate-N` target that
+prints the numbers it compared.
+
+GATE LINT, run as part of every gate below. `make lint` runs tools/lint_language.py over
+UI strings, docs, README, filenames, code identifiers and the last 50 commit messages,
+and fails on any banned term in H1. Legitimate uses live in tools/lint_allowlist.txt, one
+term per line with a reason string beside it. Failure: any hit not on the allowlist, or an
+allowlist entry without a reason. A constraint that is not tested is a preference.
+
+Fixtures, all generated by `make fixtures`:
+  A = a measurement table with columns beta, N_t, L, chi_sub, chi_err, xi, xi_err, tau,
+      n_configs (one row per measurement; two continuous axes, one discrete, one value,
+      one uncertainty, one count), deliberately containing at least 40 duplicated
+      coordinate pairs.
+  B = a synthetic 64^3 scalar field f = 0.5 - |x| on a rectilinear grid.
+  C = a point set with one scalar per point and no uncertainty column.
+  D = fixture B plus additive Gaussian noise, sigma = 0.02, seed 12345.
+
+STAGE 1: ingest and a static render of one dataset.
+Deliver: metadata loader, table/tensor/point ingest, one static figure, the declaration
+block, the numeric dump of every buffer, the CSV of C8.
+Gate 1:
+  1a. Sample positions of chi_sub against beta at fixed (N_t = 4, L = 32), dumped as
+      float64 pairs, equal an independent numpy selection of the same rows: 0 mismatches,
+      and the row count equals the CSV's count for that selection.
+  1b. A reference figure rendered by a committed matplotlib script under
+      tools/reference/ agrees on every sample position to 1e-12 and on the axis limits.
+      Pixel comparison is not the test.
+  1c. Every axis label carries its column name and its unit; "unitless" is declared in
+      metadata, never omitted.
+  1d. A NaN or blank cell renders as the missing marker and is counted in the caption; a
+      unit test asserts no NaN reaches a geometry buffer as 0.
+  1e. The exported table.csv has one row per drawn sample and its values equal the
+      buffer dump of 1a exactly; the gate fails on a row-count difference or a value
+      difference.
+  1f. The duplicate count in the caption equals an independent count of repeated
+      coordinates in A, and the per-cell count n includes the duplicates rather than
+      collapsing them.
+Failure: any of 1a-1f, or any figure exportable with an incomplete declaration block.
+
+STAGE 2: slicing.
+Deliver: the slice operation, the held-fixed caption, the empty state, the interpolated
+state.
+Gate 2:
+  2a. A slice at N_t = 4 returns exactly the rows with N_t = 4; the count matches an
+      independent selection; the figure states "held fixed: N_t = 4, L = 32".
+  2b. A slice at N_t = 4.5, where no rows exist, renders the explicit empty state. The
+      gate fails if it draws anything else.
+  2c. A continuous-axis slice at beta = 2.30 reports its tolerance and the number of
+      contributing rows in the caption.
+Failure: interpolating across the fixed axis without the label, or drawing an empty
+slice as data.
+
+STAGE 3: projection, with its uncertainty.
+Deliver: the four operators, per-cell counts, the projection caption, the propagated
+interval and its band.
+Gate 3:
+  3a. Projecting fixture A over beta with mean, and again with max, both equal numpy's
+      computation exactly.
+  3b. The caption names the collapsed axis, the operator, and min/median/max per-cell
+      count.
+  3c. A projection call with no declared operator raises. No default exists.
+  3d. Projecting A over beta with mean, propagated from chi_err by Monte Carlo at 1000
+      draws, gives a 5-95% interval whose endpoints agree with first-order propagation
+      to within 5% relative; the band is drawn and the method and draw count are in the
+      caption and the manifest. A dataset with no uncertainty column refuses to
+      propagate and says so.
+Failure: an implicit "first sample" operator, missing per-cell counts, a caption that
+could be read as a slice, or an interval with no method recorded.
+
+STAGE 4: level sets, with their uncertainty.
+Deliver: marching cubes over the grid, the shaded surface, the metrics, the resampling
+path for unstructured data, the uncertainty shell.
+Gate 4:
+  4a. Fixture B at isovalue 0.0 returns one connected component, a closed mesh (every
+      edge shared by exactly two triangles), more than 1000 vertices, and a surface area
+      within 1% of 4*pi*0.5^2 = 3.1416.
+  4b. 256^3 extraction completes in under 8 s on 6 cores.
+  4c. The isovalue appears in the caption.
+  4d. Fixture D at isovalue 0.0, with 200 Monte Carlo draws from sigma = 0.02, gives a
+      shell whose median positional spread is within 15% of 0.02, the analytic answer
+      since |grad f| = 1 for this field. The spread is in the caption, the seed and draw
+      count are in the manifest, and the same run on fixture B (no noise) reports a zero
+      shell and says "positions are nominal only".
+Failure: an open mesh, more than one component, area outside 1%, a missing isovalue, or a
+shell with no measured spread.
+
+STAGE 5: reliability channels and colour discipline.
+Deliver: three independently mappable channels, three legends with ranges and units, the
+not-supplied pattern, the colormap allowlist.
+Gate 5:
+  5a. The same slice renders three times with RGB mapped to (value, uncertainty,
+      support), each channel switchable, each legend burned in with its numeric range and
+      units.
+  5b. Fixture C has no uncertainty column: the uncertainty channel renders the declared
+      not-supplied pattern and the legend reads "uncertainty: not supplied by this
+      dataset". A unit test asserts no channel resolves to a default colour when its
+      source column is absent.
+  5c. Two exports differing only in a held-fixed value differ inside the declared caption
+      region. This is an automated pixel check on that box, and it is the proof that the
+      declaration is burned in rather than drawn beside the figure.
+  5d. The registered colormap list equals the H10 allowlist, so "jet" cannot be
+      registered by accident; every legend object in scene.json carries a non-empty name,
+      range and units; and two exports with different channel ranges differ inside the
+      legend region.
+Failure: any silent fallback, any colormap outside the allowlist, any legend without a
+range, or any export whose caption region is identical across different views.
+
+--------------------------------------------------------------------------------
+6. DEFINITION OF DONE
+--------------------------------------------------------------------------------
+- All five gates and the lint gate pass, with their printed numbers, on a clean checkout.
+- `make fixtures` regenerates A, B, C and D from committed generators, so the gates run
+  without any private data.
+- One page of README: how to ingest, how to slice, how to project, how to extract a
+  level set, how the CSV pairs with the image, and the sentence that a slider is not an
+  axis.
+- At the end of each stage, report back: the gate number, pass or fail, the numbers the
+  gate compared, the commit hash, and the figure. A stage reported without its numbers
+  has not been reported.
