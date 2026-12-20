@@ -129,6 +129,9 @@ enum Cmd {
     Replay {
         log: PathBuf,
     },
+    ValidateMeta {
+        metadata: PathBuf,
+    },
 }
 
 fn parse_holds(raw: &[String]) -> Result<Vec<(String, f64)>, String> {
@@ -755,5 +758,22 @@ fn main() -> ExitCode {
                 ExitCode::from(1)
             }
         },
+        Cmd::ValidateMeta { metadata } => {
+            match deixis_core::dataset::meta::DatasetMeta::load(&metadata) {
+                Ok(meta) => {
+                    println!(
+                        "validate-meta ok: format={} kind={:?} axes={}",
+                        meta.format,
+                        meta.kind,
+                        meta.axes.len()
+                    );
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("{e}");
+                    ExitCode::from(e.exit_code() as u8)
+                }
+            }
+        }
     }
 }

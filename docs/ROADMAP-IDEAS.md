@@ -32,7 +32,7 @@
 18. **Missing-value flagging**: Flag-only rules that leave the original missing state visible and counted (never imputed/hidden).
 19. **Outlier detection & masking** (IQR, Z-score, MAD) with explicit masked-count reporting.
 20. **Duplicate-row conflict report** exporting conflicting rows to CSV.
-21. **Metadata validator & linter** (`deixis validate-meta`).
+21. ~~**Metadata validator & linter** (`deixis validate-meta`).~~
 22. **Automatic SHA-256 manifest** for multi-file datasets.
 
 ---
