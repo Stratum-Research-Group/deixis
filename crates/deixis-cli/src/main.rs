@@ -494,6 +494,21 @@ fn main() -> ExitCode {
                 eprintln!("E_VERIFY_SCENE_MISMATCH: identity_sha256 mismatch");
                 return ExitCode::from(8);
             }
+            let table_ok = if let Some(expected_tbl) =
+                parsed.arrays.get("table_sha256").and_then(|v| v.as_str())
+            {
+                let Ok(tbl_bytes) = std::fs::read(scene.join("table.csv")) else {
+                    eprintln!("E_VERIFY_TABLE_MISMATCH: missing table.csv");
+                    return ExitCode::from(8);
+                };
+                if sha256_hex(&tbl_bytes) != expected_tbl {
+                    eprintln!("E_VERIFY_TABLE_MISMATCH: table.csv sha256 mismatch");
+                    return ExitCode::from(8);
+                }
+                true
+            } else {
+                scene.join("table.csv").exists()
+            };
             let mut render_hash_str = String::new();
             if render {
                 let tmp_dir = std::env::temp_dir().join("deixis-verify-scene");
@@ -516,7 +531,9 @@ fn main() -> ExitCode {
                     return ExitCode::from(8);
                 }
             }
-            println!("verify ok: identity_sha256={recomputed}{render_hash_str}");
+            println!(
+                "verify ok: identity_sha256={recomputed} table_ok={table_ok}{render_hash_str}"
+            );
             ExitCode::SUCCESS
         }
         Cmd::Lean { scene, out } => {
