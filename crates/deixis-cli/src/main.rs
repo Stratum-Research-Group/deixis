@@ -161,6 +161,11 @@ enum Cmd {
     Sign {
         scene_json: PathBuf,
     },
+    Bench {
+        input: PathBuf,
+        #[arg(long)]
+        metadata: Option<PathBuf>,
+    },
 }
 
 fn parse_holds(raw: &[String]) -> Result<Vec<(String, f64)>, String> {
@@ -946,5 +951,22 @@ fn main() -> ExitCode {
                 ExitCode::from(3)
             }
         },
+        Cmd::Bench { input, metadata } => {
+            let t0 = std::time::Instant::now();
+            match Dataset::load(&input, metadata.as_deref()) {
+                Ok(ds) => {
+                    println!(
+                        "bench ok: rows={} load_ms={:.2}",
+                        ds.rows(),
+                        t0.elapsed().as_secs_f64() * 1000.0
+                    );
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("{e}");
+                    ExitCode::from(e.exit_code() as u8)
+                }
+            }
+        }
     }
 }

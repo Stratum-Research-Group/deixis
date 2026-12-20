@@ -37,6 +37,11 @@ pub enum Store {
     Grid(Grid),
 }
 
+pub trait DatasetLoader {
+    fn format_name(&self) -> &'static str;
+    fn load_dataset(&self, input: &Path, meta: Option<&Path>) -> Result<Dataset>;
+}
+
 #[derive(Debug, Clone)]
 pub struct Dataset {
     pub meta: DatasetMeta,
