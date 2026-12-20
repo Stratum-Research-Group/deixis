@@ -63,7 +63,47 @@ Target machine is an RTX 5060 Ti 16 GB and a Ryzen 5 7600X. No CUDA and no GPU k
 
 ## Status
 
-Specification complete, implementation not started. The build spec is `docs/BUILD-SPEC-v3.txt` and it is the contract: five stages, each with a gate that prints the numbers it compared, and nothing proceeds on a stage that has not passed. v1 and v2 are kept in `docs/` as history, and `docs/FEATURE-MATRIX.txt` is the prior-art survey the scope is drawn from.
+**Implemented & gated** against `docs/BUILD-SPEC-v3.txt` (`rustc 1.100.1`):
+- **Core & Advanced**: Stages `1`–`8` and `A1`–`A8a` implemented (`A8b` `lake build` is recorded as `SKIP (offline)` in `CL-13` when Mathlib is unreachable).
+- **Renderers**: Deterministic PNG rasterizer, SVG vector export (with RDF/Dublin-Core `<metadata>`), PDF vector export, and 3D level-set mesh + contour rasterizer (`mesh3d`).
+- **Provenance**: `identity_sha256`, `render_sha256`, `prng_seed` + explicit `stochastic` declaration gate, `SelectionStep` search path, `ChosenBy`, `FigureFamily`, `DeclaredNullResult`, `UpstreamProvenance`, DOT/Mermaid provenance graphs, and BibTeX `@dataset` export.
+- **Gates**: `make gates` passes Gates `1`–`9`, `gate-render` (`18/18`), and `make lint` (`cargo fmt --check`, `cargo clippy -- -D warnings`, forbidden-term & `CL-15` recount).
+
+## Build & Gates
+
+```bash
+# Generate reference oracles (requires python3 + numpy) and run all gates
+make oracle
+make gates
+```
+
+## CLI
+
+```bash
+deixis ingest <input> --metadata <meta.json> --out <scene_dir>
+deixis slice <input> --metadata <meta.json> --hold <axis=val> --out <scene_dir>
+deixis project <input> --metadata <meta.json> --axis <name> --op <mean|max|min> --out <scene_dir>
+deixis levelset <input> --metadata <meta.json> --isovalue <val> --out <scene_dir>
+deixis export <scene_dir> --png <out.png> --svg <out.svg> --pdf <out.pdf>
+deixis verify <scene_dir> --render
+deixis view <input> --metadata <meta.json>
+deixis info <input> --metadata <meta.json>
+deixis check <input> --metadata <meta.json>
+deixis validate-meta <meta.json>
+deixis diff <scene_a.json> <scene_b.json>
+deixis manifest <dir>
+deixis report <scene_dir> <out.html>
+deixis sign <scene.json>
+deixis bench <input> --metadata <meta.json>
+deixis completions <shell>
+```
+
+## GUI
+
+`deixis view` opens a native `winit` + `wgpu` + `egui` window with:
+- Fixed `1600×1000` letterboxed `CentralPanel` (pan, zoom, 3D orbit, hover coordinates, `R` reset, `E` export, `1`–`4` mode switch, `Ctrl+K` command palette)
+- Top menu bar (**File**, **View**, **Help → About Deixis**) and **Settings** window (`vmin`/`vmax`, grayscale print preview, CVD simulation, Dark/Light/High-Contrast themes)
+- Live `scene.json` Inspector tab with Mermaid/DOT provenance graphs and **Copy BibTeX**
 
 ## Name
 
