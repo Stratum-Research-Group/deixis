@@ -165,6 +165,7 @@ pub fn ingest_to_scene(ds: &Dataset, holds: &[(String, f64)], out_dir: &Path) ->
     }
     std::fs::write(out_dir.join("table.csv"), csv_buf.as_bytes())
         .map_err(|e| Error::new(ErrorCode::EIo, format!("failed to write table.csv: {e}")))?;
+    let table_sha256 = sha256_hex(csv_buf.as_bytes());
 
     let mut scene = Scene {
         format: SCENE_FORMAT.into(),
@@ -180,6 +181,7 @@ pub fn ingest_to_scene(ds: &Dataset, holds: &[(String, f64)], out_dir: &Path) ->
             shape: vec![selected_rows.len()],
         },
         support_threshold: 1,
+        arrays: serde_json::json!({ "table_sha256": table_sha256 }),
         search_path: Vec::new(),
         figure_family: None,
         null_result: None,
@@ -237,19 +239,20 @@ pub fn project_to_scene(
         "empty": 0,
         "suppressed": 0,
     });
+    let mut csv = String::from("cell,value,count\n");
+    for (idx, (&val, &cnt)) in view.cells.iter().zip(view.counts.iter()).enumerate() {
+        csv.push_str(&format!("{idx},{val},{cnt}\n"));
+    }
+    std::fs::write(out_dir.join("table.csv"), &csv)
+        .map_err(|e| Error::new(ErrorCode::EIo, format!("write table.csv: {e}")))?;
+
+    scene.arrays = serde_json::json!({ "table_sha256": sha256_hex(csv.as_bytes()) });
     scene.identity_sha256 = None;
     let id_bytes = scene.to_canonical_bytes()?;
     scene.identity_sha256 = Some(sha256_hex(&id_bytes));
     let bytes = scene.to_canonical_bytes()?;
     std::fs::write(out_dir.join("scene.json"), bytes)
         .map_err(|e| Error::new(ErrorCode::EIo, format!("write scene.json: {e}")))?;
-
-    let mut csv = String::from("cell,value,count\n");
-    for (idx, (&val, &cnt)) in view.cells.iter().zip(view.counts.iter()).enumerate() {
-        csv.push_str(&format!("{idx},{val},{cnt}\n"));
-    }
-    std::fs::write(out_dir.join("table.csv"), csv)
-        .map_err(|e| Error::new(ErrorCode::EIo, format!("write table.csv: {e}")))?;
 
     Ok(scene)
 }

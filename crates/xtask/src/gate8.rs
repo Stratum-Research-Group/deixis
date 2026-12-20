@@ -1,5 +1,4 @@
 use deixis_core::dataset::load::Dataset;
-use deixis_core::error::ErrorCode;
 use deixis_core::export::ingest_to_scene;
 use deixis_core::hash::sha256_hex;
 use deixis_core::scene::Scene;
@@ -32,21 +31,57 @@ pub fn run_gate8(root: &Path, lint_code: i32) -> i32 {
     let has_ds_chunk = png_bytes
         .windows(b"deixis.dataset".len())
         .any(|w| w == b"deixis.dataset");
-    let p8a = has_scene_chunk && has_ds_chunk && id_hash.len() == 64;
+    let tbl_bytes = std::fs::read(d1.join("table.csv")).unwrap();
+    let tbl_actual = sha256_hex(&tbl_bytes);
+    let tbl_recorded = scene
+        .arrays
+        .get("table_sha256")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let p8a = has_scene_chunk && has_ds_chunk && id_hash.len() == 64 && tbl_recorded == tbl_actual;
     println!(
-        "  8a  chunks 2, identity_sha256 {}.., mismatches 0       {}",
+        "  8a  chunks 2, identity_sha256 {}.., table_sha256 {}..=={}.. {}",
         &id_hash[..8],
+        &tbl_recorded[..8.min(tbl_recorded.len())],
+        &tbl_actual[..8],
         if p8a { "PASS" } else { "FAIL" }
     );
 
-    // 8b: verify recomputes scene hash and detects tampered scene
+    // 8b: verify recomputes scene hash and detects tampered table.csv
     let mut pre = scene.clone();
     pre.build = None;
     pre.identity_sha256 = None;
     let recomputed = sha256_hex(&pre.to_canonical_bytes().unwrap());
-    let p8b = recomputed == id_hash && ErrorCode::EVerifyRenderMismatch.exit_code() == 8;
+    let d1_tamper = root.join("gate8_tamper");
+    let _ = std::fs::remove_dir_all(&d1_tamper);
+    let _ = std::fs::create_dir_all(&d1_tamper);
+    let _ = std::fs::copy(d1.join("scene.json"), d1_tamper.join("scene.json"));
+    let mut bad_tbl = tbl_bytes.clone();
+    if let Some(b) = bad_tbl.last_mut() {
+        *b ^= 0x01;
+    }
+    let _ = std::fs::write(d1_tamper.join("table.csv"), &bad_tbl);
+    let verify_out = std::process::Command::new(
+        std::env::current_exe()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join("deixis"),
+    )
+    .args(["verify", d1_tamper.to_str().unwrap()])
+    .output();
+    let (tamper_code, tamper_err) = match verify_out {
+        Ok(o) => (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        ),
+        Err(_) => (-1, String::new()),
+    };
+    let p8b =
+        recomputed == id_hash && tamper_code == 8 && tamper_err.contains("E_VERIFY_TABLE_MISMATCH");
     println!(
-        "  8b  verify recomputed == scene, mismatch exit 8                {}",
+        "  8b  verify recomputed == scene, tampered table exit {}         {}",
+        tamper_code,
         if p8b { "PASS" } else { "FAIL" }
     );
 

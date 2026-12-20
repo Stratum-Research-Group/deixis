@@ -494,20 +494,36 @@ fn main() -> ExitCode {
                 eprintln!("E_VERIFY_SCENE_MISMATCH: identity_sha256 mismatch");
                 return ExitCode::from(8);
             }
-            let table_ok = if let Some(expected_tbl) =
-                parsed.arrays.get("table_sha256").and_then(|v| v.as_str())
-            {
-                let Ok(tbl_bytes) = std::fs::read(scene.join("table.csv")) else {
-                    eprintln!("E_VERIFY_TABLE_MISMATCH: missing table.csv");
-                    return ExitCode::from(8);
-                };
-                if sha256_hex(&tbl_bytes) != expected_tbl {
-                    eprintln!("E_VERIFY_TABLE_MISMATCH: table.csv sha256 mismatch");
-                    return ExitCode::from(8);
+            let table_ok = match parsed.arrays.get("table_sha256") {
+                Some(val) => {
+                    let Some(expected_raw) = val.as_str() else {
+                        eprintln!("E_VERIFY_TABLE_MISMATCH: table_sha256 is not a string");
+                        return ExitCode::from(8);
+                    };
+                    let expected_tbl = expected_raw.trim().to_ascii_lowercase();
+                    if expected_tbl.len() != 64
+                        || !expected_tbl.bytes().all(|b| b.is_ascii_hexdigit())
+                    {
+                        eprintln!("E_VERIFY_TABLE_MISMATCH: invalid table_sha256 format");
+                        return ExitCode::from(8);
+                    }
+                    let Ok(tbl_bytes) = std::fs::read(scene.join("table.csv")) else {
+                        eprintln!("E_VERIFY_TABLE_MISMATCH: missing table.csv");
+                        return ExitCode::from(8);
+                    };
+                    if sha256_hex(&tbl_bytes) != expected_tbl {
+                        eprintln!("E_VERIFY_TABLE_MISMATCH: table.csv sha256 mismatch");
+                        return ExitCode::from(8);
+                    }
+                    "verified"
                 }
-                true
-            } else {
-                scene.join("table.csv").exists()
+                None => {
+                    if scene.join("table.csv").exists() {
+                        "skipped"
+                    } else {
+                        "absent"
+                    }
+                }
             };
             let mut render_hash_str = String::new();
             if render {
