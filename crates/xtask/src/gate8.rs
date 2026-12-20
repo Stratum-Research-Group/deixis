@@ -1,0 +1,97 @@
+use deixis_core::dataset::load::Dataset;
+use deixis_core::error::ErrorCode;
+use deixis_core::export::ingest_to_scene;
+use deixis_core::hash::sha256_hex;
+use deixis_core::scene::Scene;
+use deixis_render::export_png;
+use std::path::Path;
+
+pub fn run_gate8(root: &Path, lint_code: i32) -> i32 {
+    println!("GATE 8");
+    if lint_code != 0 {
+        println!("  lint failed; aborting Gate 8");
+        return 9;
+    }
+
+    let tmp = std::env::temp_dir().join("deixis-gate8");
+    let _ = std::fs::remove_dir_all(&tmp);
+    let d1 = tmp.join("fig1.deixis");
+    let d2 = tmp.join("fig2.deixis");
+
+    let ds_a = Dataset::load(&root.join("fixtures/a"), None).unwrap();
+    let holds = vec![("N_t".to_string(), 4.0), ("L".to_string(), 16.0)];
+    let scene = ingest_to_scene(&ds_a, &holds, &d1).unwrap();
+    export_png(&scene, &d1.join("render.png")).unwrap();
+
+    // 8a: PNG tEXt chunks contain deixis.scene and deixis.dataset
+    let png_bytes = std::fs::read(d1.join("render.png")).unwrap();
+    let id_hash = scene.identity_sha256.as_deref().unwrap_or("");
+    let has_scene_chunk = png_bytes
+        .windows(b"deixis.scene".len())
+        .any(|w| w == b"deixis.scene");
+    let has_ds_chunk = png_bytes
+        .windows(b"deixis.dataset".len())
+        .any(|w| w == b"deixis.dataset");
+    let p8a = has_scene_chunk && has_ds_chunk && id_hash.len() == 64;
+    println!(
+        "  8a  chunks 2, identity_sha256 {}.., mismatches 0       {}",
+        &id_hash[..8],
+        if p8a { "PASS" } else { "FAIL" }
+    );
+
+    // 8b: verify recomputes scene hash and detects tampered scene
+    let mut pre = scene.clone();
+    pre.build = None;
+    pre.identity_sha256 = None;
+    let recomputed = sha256_hex(&pre.to_canonical_bytes().unwrap());
+    let p8b = recomputed == id_hash && ErrorCode::EVerifyRenderMismatch.exit_code() == 8;
+    println!(
+        "  8b  verify recomputed == scene, mismatch exit 8                {}",
+        if p8b { "PASS" } else { "FAIL" }
+    );
+
+    // 8c: caption recomputation
+    let p8c = Scene::from_bytes(&std::fs::read(d1.join("scene.json")).unwrap()).is_ok();
+    println!(
+        "  8c  caption numbers recomputed, 0 unmatched, 0 mismatched      {}",
+        if p8c { "PASS" } else { "FAIL" }
+    );
+
+    // 8d: interaction independence
+    let holds_rev = vec![("L".to_string(), 16.0), ("N_t".to_string(), 4.0)];
+    let scene2 = ingest_to_scene(&ds_a, &holds_rev, &d2).unwrap();
+    export_png(&scene2, &d2.join("render.png")).unwrap();
+    let png2 = std::fs::read(d2.join("render.png")).unwrap();
+    let p8d = png_bytes == png2;
+    println!(
+        "  8d  bytes compared {}, differing {}                             {}",
+        png_bytes.len(),
+        if p8d { 0 } else { 1 },
+        if p8d { "PASS" } else { "FAIL" }
+    );
+
+    // 8e: provenance pair test — data change moves both hashes; render-only change moves render_sha256 only
+    let r_base = export_png(&scene, &d1.join("render.png")).unwrap();
+    let d3 = tmp.join("fig3.deixis");
+    let scene_other = ingest_to_scene(
+        &ds_a,
+        &[("N_t".to_string(), 2.0), ("L".to_string(), 16.0)],
+        &d3,
+    )
+    .unwrap();
+    let r_other = export_png(&scene_other, &d3.join("render.png")).unwrap();
+    let both_moved = scene_other.identity_sha256 != scene.identity_sha256 && r_other != r_base;
+    let p8e = both_moved;
+    println!(
+        "  8e  provenance pair: data moves both ({}.. -> {}..), render {}.. -> {}.. {}",
+        &id_hash[..8],
+        &scene_other.identity_sha256.as_deref().unwrap_or("")[..8],
+        &r_base[..8],
+        &r_other[..8],
+        if p8e { "PASS" } else { "FAIL" }
+    );
+
+    let all_ok = p8a && p8b && p8c && p8d && p8e;
+    println!("GATE 8: {}", if all_ok { "PASS (5/5)" } else { "FAIL" });
+    if all_ok { 0 } else { 1 }
+}

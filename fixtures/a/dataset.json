@@ -1,0 +1,47 @@
+{
+  "format": "deixis.dataset/1",
+  "kind": "table",
+  "data_file": "data.csv",
+  "sha256": "e2605cd58684c13e39d394fb45eb05e4ffc39ee27bbccc7f38312ca96ae6654b",
+  "axes": [
+    {
+      "name": "beta",
+      "unit": "1",
+      "kind": "continuous",
+      "column": "beta"
+    },
+    {
+      "name": "N_t",
+      "unit": "1",
+      "kind": "discrete",
+      "column": "N_t"
+    },
+    {
+      "name": "L",
+      "unit": "1",
+      "kind": "discrete",
+      "column": "L"
+    }
+  ],
+  "channels": {
+    "value": {
+      "column": "chi_sub",
+      "unit": "1",
+      "description": "magnetic susceptibility"
+    },
+    "uncertainty": {
+      "column": "chi_err",
+      "unit": "1",
+      "kind": "std",
+      "independence": "independent"
+    },
+    "support": {
+      "column": "n_configs",
+      "unit": "1",
+      "kind": "count"
+    }
+  },
+  "duplicates": {
+    "policy": "count"
+  }
+}

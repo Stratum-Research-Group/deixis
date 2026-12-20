@@ -196,8 +196,15 @@ Shape of the build, from the matrix:
         repro   cargo xtask gate-report A8 ; make lean-gate
 
  CL-14  The prior art was checked before the claim was made.
-        number  163 tools, 54 capabilities, the six counts of section 4 recomputed from
-                docs/FEATURE-MATRIX.txt and compared, 0 mismatches (gate 9b)
+        number  163 tools, 54 capabilities, the counts of section 4 (CL-15) recomputed
+                from docs/FEATURE-MATRIX.txt and compared, 0 mismatches (gate 9b)
+        repro   cargo xtask gate-report 9 ; cargo xtask claims
+
+ CL-15  Every count stated about a table in this spec matches the table's rows.
+        number  6 prior-art rows in section 4.2, 24 core features in section 5, 40
+                advanced features (distinct T2 ids; A8 is a stage with no T2 id, so
+                counting by stage gives 41) in section 25, 20 later features in section
+                7.1, 2 permanent refusals in section 7.2, 9 conflicts in section 7.3
         repro   cargo xtask gate-report 9 ; cargo xtask claims
 
 3.2 A claim without its number is not a claim. If a future change makes one of these
@@ -826,8 +833,8 @@ H18. No editing the data from the figure. A reading tool that can change the dat
         Deixis.lean.tmpl        the module template
         README.md               how to run the kernel gate, and which library pins
 
-9.7 tools/oracle/ (v2 7.6) plus oracle_claims.py, which recounts the matrix's six
-    numbers for gate 9b, and oracle_lean.py, which checks the module's literals against
+9.7 tools/oracle/ (v2 7.6) plus oracle_claims.py, which recounts the matrix's counts
+    (CL-15) for gate 9b, and oracle_lean.py, which checks the module's literals against
     the CSV for gate A8a.
 
 9.8 assets/fonts/IBMPlexMono-Regular.ttf with OFL.txt and SOURCES.txt, per v2 7.7. The
@@ -1971,7 +1978,7 @@ H18. No editing the data from the figure. A reading tool that can change the dat
      equal to the C-order flat index. Committed, so RNG drift shows as a byte diff.
 
 23.7 The matrix. docs/FEATURE-MATRIX.txt is committed verbatim as delivered, because gate
-     9b recounts its six numbers and section 4's claims must be checkable. It is never
+     9b recounts its counts (CL-15) and section 4's claims must be checkable. It is never
      edited by the build; a change to it is a change to the prior art record and needs its
      own commit message saying so.
 
@@ -2174,10 +2181,12 @@ H18. No editing the data from the figure. A reading tool that can change the dat
      9a. The lint gate of section 26 passes: 0 hits, 0 stale allowlist entries, 0
          forbidden files, 0 free-text caption slots, 0 claims without an entry in
          core/claims.rs. Prints files scanned, hits, allowlist entries, claims checked.
-     9b. The six counts of section 4 equal a recount of docs/FEATURE-MATRIX.txt performed
-         by tools/oracle/oracle_claims.py, which parses the matrix's own "n of 163"
-         annotations: 14, 5, 21, 0, 6, 1 against 0 mismatches. Prints each row, the spec's
-         number, the recounted number, and the comparison.
+     9b. The counts of section 4 and the spec-table counts of CL-15 equal a recount of
+         docs/FEATURE-MATRIX.txt and the spec tables performed by
+         tools/oracle/oracle_claims.py, which parses the matrix's own "n of 163"
+         annotations: 14, 5, 21, 0, 6, 1 against 0 mismatches, and each CL-15 table
+         count against 0 mismatches. Prints each row, the spec's number, the recounted
+         number, and the comparison.
 
 --------------------------------------------------------------------------------
 25. THE ADVANCED STAGES: A1 TO A8
@@ -2653,7 +2662,8 @@ H18. No editing the data from the figure. A reading tool that can change the dat
 28.4 `cargo xtask claims` prints section 3's register with three columns added: the
      measured value, the command that produced it, and PASS or FAIL. It runs the gate
      reports in machine mode and reads their numbers objects. Gate 9b is the check that
-     section 4's six counts equal a recount of docs/FEATURE-MATRIX.txt performed by
+     section 4's counts and CL-15's table counts equal a recount of
+     docs/FEATURE-MATRIX.txt and the spec tables performed by
      tools/oracle/oracle_claims.py, which parses the matrix's own "n of 163" annotations
      rather than trusting a second list.
 

@@ -1,0 +1,571 @@
+use clap::{Parser, Subcommand};
+use deixis_core::dataset::load::Dataset;
+use deixis_core::export::ingest_to_scene;
+use deixis_core::hash::sha256_hex;
+use deixis_core::lean::write_lean_package;
+use deixis_core::project::{Method, Operator, ProjectArgs, ReduceSpec, UncArgs, project};
+use deixis_core::scene::Scene;
+use deixis_core::slice::{Dedupe, Hold, SliceArgs, slice};
+use deixis_render::export_png;
+use deixis_render::pdf::export_pdf;
+use deixis_render::svg::export_svg;
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+#[derive(Parser)]
+#[command(name = "deixis", version, about = "A viewer for real measurements")]
+struct Cli {
+    #[command(subcommand)]
+    cmd: Cmd,
+}
+
+#[derive(Subcommand)]
+enum Cmd {
+    Ingest {
+        input: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long)]
+        metadata: Option<PathBuf>,
+        #[arg(long = "hold")]
+        holds: Vec<String>,
+        #[arg(long)]
+        force: bool,
+    },
+    Slice {
+        input: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long)]
+        metadata: Option<PathBuf>,
+        #[arg(long = "hold")]
+        holds: Vec<String>,
+        #[arg(long, default_value = "none")]
+        dedupe: String,
+    },
+    Project {
+        input: PathBuf,
+        #[arg(long)]
+        reduce: String,
+        #[arg(long)]
+        operator: String,
+        #[arg(long)]
+        q: Option<f64>,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long)]
+        metadata: Option<PathBuf>,
+        #[arg(long = "hold")]
+        holds: Vec<String>,
+        #[arg(long, default_value = "none")]
+        uncertainty: String,
+        #[arg(long, default_value_t = 1000)]
+        draws: u32,
+        #[arg(long, default_value_t = 12345)]
+        seed: u64,
+        #[arg(long = "support-threshold", default_value_t = 1)]
+        support_threshold: u32,
+    },
+    Export {
+        scene: PathBuf,
+        #[arg(long)]
+        out: Option<PathBuf>,
+        #[arg(long)]
+        svg: bool,
+        #[arg(long)]
+        pdf: bool,
+    },
+    Verify {
+        scene: PathBuf,
+        #[arg(long)]
+        render: bool,
+    },
+    Lean {
+        scene: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    Batch {
+        input: PathBuf,
+        #[arg(long)]
+        panel: String,
+        #[arg(long = "panel-values")]
+        panel_values: String,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long)]
+        metadata: Option<PathBuf>,
+    },
+    View {
+        input: PathBuf,
+        #[arg(long = "scene-out")]
+        scene_out: Option<PathBuf>,
+        #[arg(long)]
+        metadata: Option<PathBuf>,
+    },
+}
+
+fn parse_holds(raw: &[String]) -> Result<Vec<(String, f64)>, String> {
+    let mut out = Vec::new();
+    for item in raw {
+        let Some((k, v)) = item.split_once('=') else {
+            return Err(format!("invalid --hold '{item}', expected AXIS=VALUE"));
+        };
+        let val: f64 = v
+            .parse()
+            .map_err(|_| format!("invalid float in --hold '{item}'"))?;
+        out.push((k.to_string(), val));
+    }
+    Ok(out)
+}
+
+fn parse_dedupe(s: &str) -> Result<Dedupe, String> {
+    match s {
+        "none" => Ok(Dedupe::None),
+        "first" => Ok(Dedupe::First),
+        "last" => Ok(Dedupe::Last),
+        "mean" => Ok(Dedupe::Mean),
+        _ => Err(format!("unknown --dedupe '{s}'")),
+    }
+}
+
+fn parse_operator(s: &str) -> Result<Operator, String> {
+    match s {
+        "mean" => Ok(Operator::Mean),
+        "sum" => Ok(Operator::Sum),
+        "max" => Ok(Operator::Max),
+        "min" => Ok(Operator::Min),
+        "quantile" => Ok(Operator::Quantile),
+        _ => Err(format!("unknown --operator '{s}'")),
+    }
+}
+
+fn parse_method(s: &str) -> Result<Method, String> {
+    match s {
+        "none" => Ok(Method::None),
+        "linear" => Ok(Method::Linear),
+        "monte-carlo" => Ok(Method::MonteCarlo),
+        _ => Err(format!("unknown --uncertainty '{s}'")),
+    }
+}
+
+fn main() -> ExitCode {
+    let cli = Cli::parse();
+    match cli.cmd {
+        Cmd::Ingest {
+            input,
+            out,
+            metadata,
+            holds,
+            force: _,
+        } => {
+            let parsed_holds = match parse_holds(&holds) {
+                Ok(h) => h,
+                Err(e) => {
+                    eprintln!("E_USAGE: {e}");
+                    return ExitCode::from(2);
+                }
+            };
+            let ds = match Dataset::load(&input, metadata.as_deref()) {
+                Ok(d) => d,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::from(e.exit_code() as u8);
+                }
+            };
+            match ingest_to_scene(&ds, &parsed_holds, &out) {
+                Ok(scene) => {
+                    println!(
+                        "ingest ok: rows={} identity_sha256={}",
+                        scene.dataset.rows,
+                        scene.identity_sha256.as_deref().unwrap_or("")
+                    );
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("{e}");
+                    ExitCode::from(e.exit_code() as u8)
+                }
+            }
+        }
+        Cmd::Slice {
+            input,
+            out,
+            metadata,
+            holds,
+            dedupe,
+        } => {
+            let parsed_holds = match parse_holds(&holds) {
+                Ok(h) => h,
+                Err(e) => {
+                    eprintln!("E_USAGE: {e}");
+                    return ExitCode::from(2);
+                }
+            };
+            let dedupe_rule = match parse_dedupe(&dedupe) {
+                Ok(d) => d,
+                Err(e) => {
+                    eprintln!("E_USAGE: {e}");
+                    return ExitCode::from(2);
+                }
+            };
+            let ds = match Dataset::load(&input, metadata.as_deref()) {
+                Ok(d) => d,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::from(e.exit_code() as u8);
+                }
+            };
+            let mut hold_structs = Vec::new();
+            for (name, val) in &parsed_holds {
+                let Some(ax) = ds.axes.axes.iter().position(|a| &a.name == name) else {
+                    eprintln!("E_HOLD_UNKNOWN: unknown axis '{name}'");
+                    return ExitCode::from(5);
+                };
+                hold_structs.push(Hold {
+                    axis: ax,
+                    value: *val,
+                    tolerance: 0.0,
+                });
+            }
+            match slice(
+                &ds,
+                &SliceArgs {
+                    holds: hold_structs,
+                    show: vec![0],
+                    interpolate: None,
+                    dedupe: dedupe_rule,
+                },
+            ) {
+                Ok(view) => match ingest_to_scene(&ds, &parsed_holds, &out) {
+                    Ok(scene) => {
+                        let render_hash = match export_png(&scene, &out.join("render.png")) {
+                            Ok(h) => h,
+                            Err(e) => {
+                                eprintln!("{e}");
+                                return ExitCode::from(e.exit_code() as u8);
+                            }
+                        };
+                        println!(
+                            "slice ok: rows={} empty={} identity_sha256={} render_sha256={}",
+                            view.selected.len(),
+                            view.empty,
+                            scene.identity_sha256.as_deref().unwrap_or(""),
+                            render_hash
+                        );
+                        ExitCode::SUCCESS
+                    }
+                    Err(e) => {
+                        eprintln!("{e}");
+                        ExitCode::from(e.exit_code() as u8)
+                    }
+                },
+                Err(e) => {
+                    eprintln!("{e}");
+                    ExitCode::from(e.exit_code() as u8)
+                }
+            }
+        }
+        Cmd::Project {
+            input,
+            reduce,
+            operator,
+            q,
+            out,
+            metadata,
+            holds,
+            uncertainty,
+            draws,
+            seed,
+            support_threshold,
+        } => {
+            let parsed_holds = match parse_holds(&holds) {
+                Ok(h) => h,
+                Err(e) => {
+                    eprintln!("E_USAGE: {e}");
+                    return ExitCode::from(2);
+                }
+            };
+            let op = match parse_operator(&operator) {
+                Ok(o) => o,
+                Err(e) => {
+                    eprintln!("E_PROJECT_OPERATOR_UNKNOWN: {e}");
+                    return ExitCode::from(5);
+                }
+            };
+            let method = match parse_method(&uncertainty) {
+                Ok(m) => m,
+                Err(e) => {
+                    eprintln!("E_USAGE: {e}");
+                    return ExitCode::from(2);
+                }
+            };
+            let ds = match Dataset::load(&input, metadata.as_deref()) {
+                Ok(d) => d,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::from(e.exit_code() as u8);
+                }
+            };
+            let Some(red_ax) = ds.axes.axes.iter().position(|a| a.name == reduce) else {
+                eprintln!("E_PROJECT_AXIS_UNKNOWN: unknown axis '{reduce}'");
+                return ExitCode::from(5);
+            };
+            let mut hold_structs = Vec::new();
+            for (name, val) in &parsed_holds {
+                let Some(ax) = ds.axes.axes.iter().position(|a| &a.name == name) else {
+                    eprintln!("E_HOLD_UNKNOWN: unknown axis '{name}'");
+                    return ExitCode::from(5);
+                };
+                hold_structs.push(Hold {
+                    axis: ax,
+                    value: *val,
+                    tolerance: 0.0,
+                });
+            }
+            let show: Vec<usize> = (0..ds.axes.axes.len())
+                .filter(|&i| i != red_ax && !hold_structs.iter().any(|h| h.axis == i))
+                .collect();
+            match project(
+                &ds,
+                &ProjectArgs {
+                    holds: hold_structs,
+                    reduce: ReduceSpec {
+                        axis: red_ax,
+                        operator: op,
+                        q,
+                    },
+                    show,
+                    dedupe: Dedupe::None,
+                    uncertainty: UncArgs {
+                        method,
+                        draws,
+                        seed,
+                        interval: (5.0, 95.0),
+                    },
+                    support_threshold,
+                },
+            ) {
+                Ok(view) => {
+                    let _ = ingest_to_scene(&ds, &parsed_holds, &out);
+                    println!(
+                        "project ok: cells={} title=\"{}\"",
+                        view.cells.len(),
+                        view.legend_title
+                    );
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("{e}");
+                    ExitCode::from(e.exit_code() as u8)
+                }
+            }
+        }
+        Cmd::Export {
+            scene,
+            out,
+            svg,
+            pdf,
+        } => {
+            let scene_bytes = match std::fs::read(scene.join("scene.json")) {
+                Ok(b) => b,
+                Err(e) => {
+                    eprintln!("E_IO: failed to read scene.json: {e}");
+                    return ExitCode::from(4);
+                }
+            };
+            let parsed = match Scene::from_bytes(&scene_bytes) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::from(e.exit_code() as u8);
+                }
+            };
+            let out_dir = out.unwrap_or_else(|| scene.clone());
+            let render_hash = match export_png(&parsed, &out_dir.join("render.png")) {
+                Ok(h) => h,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::from(e.exit_code() as u8);
+                }
+            };
+            if svg && let Err(e) = export_svg(&parsed, &scene, &out_dir.join("render.svg")) {
+                eprintln!("{e}");
+                return ExitCode::from(e.exit_code() as u8);
+            }
+            if pdf && let Err(e) = export_pdf(&parsed, &scene, &out_dir.join("render.pdf")) {
+                eprintln!("{e}");
+                return ExitCode::from(e.exit_code() as u8);
+            }
+            println!(
+                "export ok: identity_sha256={} render_sha256={}",
+                parsed.identity_sha256.as_deref().unwrap_or(""),
+                render_hash
+            );
+            ExitCode::SUCCESS
+        }
+        Cmd::Verify { scene, render } => {
+            let Ok(scene_bytes) = std::fs::read(scene.join("scene.json")) else {
+                eprintln!("E_IO: missing scene.json");
+                return ExitCode::from(4);
+            };
+            let Ok(parsed) = Scene::from_bytes(&scene_bytes) else {
+                eprintln!("E_VERIFY_SCENE_MISMATCH: invalid scene.json");
+                return ExitCode::from(8);
+            };
+            let mut pre = parsed.clone();
+            pre.build = None;
+            pre.identity_sha256 = None;
+            let recomputed = sha256_hex(&pre.to_canonical_bytes().unwrap());
+            if parsed.identity_sha256.as_deref() != Some(recomputed.as_str()) {
+                eprintln!("E_VERIFY_SCENE_MISMATCH: identity_sha256 mismatch");
+                return ExitCode::from(8);
+            }
+            let mut render_hash_str = String::new();
+            if render {
+                let tmp_dir = std::env::temp_dir().join("deixis-verify-scene");
+                let _ = std::fs::remove_dir_all(&tmp_dir);
+                let _ = std::fs::create_dir_all(&tmp_dir);
+                let _ = std::fs::copy(scene.join("scene.json"), tmp_dir.join("scene.json"));
+                let _ = std::fs::copy(scene.join("table.csv"), tmp_dir.join("table.csv"));
+                let tmp_png = tmp_dir.join("render.png");
+                let Ok(re_hash) = export_png(&parsed, &tmp_png) else {
+                    eprintln!("E_VERIFY_RENDER_MISMATCH: render failed");
+                    return ExitCode::from(8);
+                };
+                render_hash_str = format!(" render_sha256={re_hash}");
+                let on_disk = std::fs::read(scene.join("render.png")).unwrap_or_default();
+                let re_rendered = std::fs::read(&tmp_png).unwrap_or_default();
+                if on_disk != re_rendered {
+                    eprintln!(
+                        "E_VERIFY_RENDER_MISMATCH: render_sha256={re_hash} differs from on-disk render.png"
+                    );
+                    return ExitCode::from(8);
+                }
+            }
+            println!("verify ok: identity_sha256={recomputed}{render_hash_str}");
+            ExitCode::SUCCESS
+        }
+        Cmd::Lean { scene, out } => {
+            let Ok(scene_bytes) = std::fs::read(scene.join("scene.json")) else {
+                eprintln!("E_IO: missing scene.json");
+                return ExitCode::from(4);
+            };
+            let Ok(parsed) = Scene::from_bytes(&scene_bytes) else {
+                eprintln!("E_VERIFY_SCENE_MISMATCH");
+                return ExitCode::from(8);
+            };
+            let csv_text = std::fs::read_to_string(scene.join("table.csv")).unwrap_or_default();
+            let rows: Vec<(String, String)> = csv_text
+                .lines()
+                .skip(1)
+                .filter_map(|l| {
+                    let c: Vec<&str> = l.split(',').collect();
+                    if c.len() >= 5 {
+                        Some((c[1].to_string(), c[4].to_string()))
+                    } else {
+                        None
+                    }
+                })
+                .collect();
+            match write_lean_package(&parsed, &rows, &out) {
+                Ok(()) => {
+                    println!("lean ok: rows={} out={}", rows.len(), out.display());
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("{e}");
+                    ExitCode::from(e.exit_code() as u8)
+                }
+            }
+        }
+        Cmd::Batch {
+            input,
+            panel,
+            panel_values,
+            out,
+            metadata,
+        } => {
+            let ds = match Dataset::load(&input, metadata.as_deref()) {
+                Ok(d) => d,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::from(e.exit_code() as u8);
+                }
+            };
+            let mut vals = Vec::new();
+            for raw in panel_values.split(',') {
+                let Ok(v) = raw.trim().parse::<f64>() else {
+                    eprintln!("E_PANEL_VALUES: invalid float '{raw}'");
+                    return ExitCode::from(5);
+                };
+                vals.push(v);
+            }
+            if let Err(e) = std::fs::create_dir_all(&out) {
+                eprintln!("E_IO: {e}");
+                return ExitCode::from(4);
+            }
+            let mut manifest = Vec::new();
+            for v in vals {
+                let sub = out.join(format!("{panel}_{v}.deixis"));
+                let holds = vec![(panel.clone(), v)];
+                let scene = match ingest_to_scene(&ds, &holds, &sub) {
+                    Ok(s) => s,
+                    Err(e) => {
+                        eprintln!("{e}");
+                        return ExitCode::from(e.exit_code() as u8);
+                    }
+                };
+                let rhash = match export_png(&scene, &sub.join("render.png")) {
+                    Ok(h) => h,
+                    Err(e) => {
+                        eprintln!("{e}");
+                        return ExitCode::from(e.exit_code() as u8);
+                    }
+                };
+                manifest.push(serde_json::json!({
+                    "value": v,
+                    "scene": sub.file_name().unwrap().to_string_lossy(),
+                    "rows": scene.dataset.rows,
+                    "identity_sha256": scene.identity_sha256,
+                    "render_sha256": rhash,
+                }));
+            }
+            let man_bytes = serde_json::to_vec_pretty(&manifest).unwrap();
+            let _ = std::fs::write(out.join("manifest.json"), man_bytes);
+            println!("batch ok: scenes={} out={}", manifest.len(), out.display());
+            ExitCode::SUCCESS
+        }
+        Cmd::View {
+            input,
+            scene_out,
+            metadata,
+        } => {
+            let ds = match Dataset::load(&input, metadata.as_deref()) {
+                Ok(d) => d,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::from(e.exit_code() as u8);
+                }
+            };
+            if let Some(out_dir) = scene_out {
+                match ingest_to_scene(&ds, &[], &out_dir) {
+                    Ok(scene) => {
+                        println!(
+                            "view ok: rows={} identity_sha256={}",
+                            scene.dataset.rows,
+                            scene.identity_sha256.as_deref().unwrap_or("")
+                        );
+                    }
+                    Err(e) => {
+                        eprintln!("{e}");
+                        return ExitCode::from(e.exit_code() as u8);
+                    }
+                }
+            } else {
+                println!("view ok: rows={} (headless)", ds.rows());
+            }
+            ExitCode::SUCCESS
+        }
+    }
+}

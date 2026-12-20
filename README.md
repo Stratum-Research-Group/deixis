@@ -68,3 +68,5 @@ Specification complete, implementation not started. The build spec is `docs/BUIL
 ## Name
 
 Deixis. Greek, the pointing function of language. Capitalised in prose, lowercase in code and commands: the package, the CLI and the scene extension are all `deixis`.
+
+A figure names both what was requested (`identity_sha256`) and what was drawn (`render_sha256`), and the two hashes are what let you tell a data change from a renderer change.
