@@ -1,5 +1,6 @@
 <p align="center">
-  <img src="assets/deixis_logo.png" alt="Deixis, Stratum Research Group" width="700" />
+  <img src="assets/deixis_logo_dark.png#gh-dark-mode-only" alt="Deixis, Stratum Research Group" width="700" />
+  <img src="assets/deixis_logo_light.png#gh-light-mode-only" alt="Deixis, Stratum Research Group" width="700" />
 </p>
 
 # Deixis
