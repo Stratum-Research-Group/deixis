@@ -119,5 +119,5 @@ def build(ink, out):
 
 
 if __name__ == "__main__":
-    build((0x11, 0x11, 0x11), ASSETS / "deixis_logo_light.png")
-    build((0xF0, 0xF0, 0xF0), ASSETS / "deixis_logo_dark.png")
+    build((0, 0, 0), ASSETS / "brand" / "deixis-lockup-dark-on-light.png")
+    build((255, 255, 255), ASSETS / "brand" / "deixis-lockup-light-on-dark.png")
