@@ -186,6 +186,9 @@ pub struct Session {
     pub show_histogram: bool,
     pub save_as_path: String,
     pub streaming_csv: bool,
+    pub use_mmap: bool,
+    pub parallel_raster: bool,
+    pub incremental_levelset: bool,
 }
 
 impl Session {
@@ -248,6 +251,9 @@ impl Session {
             show_histogram: false,
             save_as_path: String::new(),
             streaming_csv: false,
+            use_mmap: false,
+            parallel_raster: true,
+            incremental_levelset: true,
         })
     }
 

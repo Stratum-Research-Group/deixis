@@ -270,6 +270,12 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                 ui.checkbox(&mut sess.review_mode_lan, "LAN read-only review mode");
                 ui.checkbox(&mut sess.show_histogram, "Show histogram / quantiles");
                 ui.checkbox(&mut sess.streaming_csv, "Streaming out-of-core CSV");
+                ui.checkbox(&mut sess.use_mmap, "Memory-mapped (mmap) arrays");
+                ui.checkbox(&mut sess.parallel_raster, "Parallel tile rasterization");
+                ui.checkbox(
+                    &mut sess.incremental_levelset,
+                    "Incremental level-set updates",
+                );
                 ui.horizontal(|ui| {
                     ui.label("Unit scale:");
                     ui.add(egui::DragValue::new(&mut sess.unit_scale).speed(0.05));

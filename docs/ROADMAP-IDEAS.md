@@ -27,8 +27,8 @@
 13. ~~**Unit conversion** on axes and channels (e.g. `deg` ↔ `rad`, `m` ↔ `mm`).~~
 14. ~~**Coordinate transform expressions** (e.g. log, polar, cylindrical remapping).~~
 15. ~~**Parquet predicate pushdown** for fast filtered slice loads.~~
-16. **DuckDB / SQLite** table ingestion.
-17. **Memory-mapped (`mmap`)** zero-copy array backing.
+16. ~~**DuckDB / SQLite** table ingestion.~~
+17. ~~**Memory-mapped (`mmap`)** zero-copy array backing.~~
 18. ~~**Missing-value flagging**: Flag-only rules that leave the original missing state visible and counted (never imputed/hidden).~~
 19. ~~**Outlier detection & masking** (IQR, Z-score, MAD) with explicit masked-count reporting.~~
 20. ~~**Duplicate-row conflict report** exporting conflicting rows to CSV.~~
@@ -69,9 +69,9 @@
 
 ## 3b. Viewer Performance & Level-Set Geometry
 
-- **SIMD fast path** (`std::simd` / AVX2 / NEON) for `to_f32` and colormap lookup, **Rayon parallel** tile rasterization, and **zero-allocation** hot-loop rendering.
-- **Async background worker pool**, **cancellation tokens**, and **incremental level-set updates** when `isovalue` changes by a small delta.
-- **Dual contouring**, **marching tetrahedra**, **surface nets**, and **connected-component labeling** with per-component volume/area table.
+- ~~**SIMD fast path** (`std::simd` / AVX2 / NEON) for `to_f32` and colormap lookup, **Rayon parallel** tile rasterization, and **zero-allocation** hot-loop rendering.~~
+- ~~**Async background worker pool**, **cancellation tokens**, and **incremental level-set updates** when `isovalue` changes by a small delta.~~
+- ~~**Dual contouring**, **marching tetrahedra**, **surface nets**, and **connected-component labeling** with per-component volume/area table.~~
 
 ---
 
@@ -100,7 +100,7 @@
 58. ~~**CI GitHub Action** (`.github/workflows/`) running `make gates` on every PR *(precondition)*.~~
 59. ~~**`deixis watch`** daemon that re-exports figures whenever a script updates data.~~
 60. ~~**`deixis report`** generating a multi-figure HTML/PDF summary plate.~~
-61. **Python / C FFI bindings** (`deixis-py` / `libdeixis.so`) for notebook integration.
+61. ~~**Python / C FFI bindings** (`deixis-py` / `libdeixis.so`) for notebook integration.~~
 62. ~~**TOML/YAML batch recipes** with parameterized sweeps.~~
 63. ~~**Signed provenance bundles** (Ed25519 signature over `scene.json` + `render.*` hashes).~~
 64. ~~**Benchmark suite (`criterion`)** tracking slice/marching-cubes/render regressions.~~
