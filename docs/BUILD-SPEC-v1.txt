@@ -37,7 +37,7 @@ C1. Ingest real data. Three input shapes, each with a metadata file that says wh
     fields are missing.
 
 C2. Slicing and projection as separate operations with separate maths. They are not the
-    same thing and the toy conflates them.
+    same thing, and conflating them is the error this build exists to avoid.
     - SLICE: hold coordinate a_i at value v, keep the rows where a_i = v (discrete axis:
       exact; continuous axis: a declared tolerance, with the count of contributing rows).
       The remaining axes are untouched and cardinality is preserved. A slice at a value
