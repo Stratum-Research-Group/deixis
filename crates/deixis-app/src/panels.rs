@@ -252,7 +252,13 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                     pending = Some(Command::Zoom { factor });
                 }
             }
-            if let Ok(rgba) = deixis_render::render_scene_pixels(out_dir) {
+            if let Ok(mut rgba) = deixis_render::render_scene_pixels(out_dir) {
+                if sess.mode == Mode::Levelset
+                    && let Some(ref mesh) = sess.levelset_mesh
+                {
+                    let _ =
+                        deixis_render::mesh3d::rasterize_mesh_3d(&mut rgba, mesh, [33, 145, 140]);
+                }
                 let img = egui::ColorImage::from_rgba_unmultiplied([1600, 1000], &rgba);
                 let tex = ui
                     .ctx()

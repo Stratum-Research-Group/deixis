@@ -101,6 +101,7 @@ pub struct Session {
     pub hover_coords: Option<[f64; 2]>,
     pub dataset_path_input: String,
     pub metadata_path_input: String,
+    pub levelset_mesh: Option<deixis_core::levelset::Mesh>,
 }
 
 impl Session {
@@ -122,6 +123,7 @@ impl Session {
             hover_coords: None,
             dataset_path_input: String::new(),
             metadata_path_input: String::new(),
+            levelset_mesh: None,
         })
     }
 
