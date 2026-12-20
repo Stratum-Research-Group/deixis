@@ -16,6 +16,8 @@ jobs:
           toolchain: 1.100.1
           components: rustfmt, clippy
       - run: sudo apt-get update && sudo apt-get install -y python3-numpy pkg-config libxkbcommon-dev libwayland-dev libgl1-mesa-dev libfontconfig1-dev xvfb
+      - name: oracle
+        run: make oracle
       - name: gate-1
         run: xvfb-run -a make gate-1
       - name: gate-2
