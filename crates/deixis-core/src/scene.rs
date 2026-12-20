@@ -106,6 +106,10 @@ pub struct Scene {
     pub null_result: Option<DeclaredNullResult>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub upstream_provenance: Option<UpstreamProvenance>,
+    #[serde(default)]
+    pub stochastic: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stochastic_declared_by: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prng_seed: Option<u64>,
 }
@@ -155,17 +159,26 @@ impl Scene {
         })
     }
 
+    fn seed_declaration(&self) -> Result<String> {
+        let who = self.stochastic_declared_by.as_deref().unwrap_or("pipeline");
+        match (self.stochastic, self.prng_seed) {
+            (true, None) => Err(Error::new(
+                ErrorCode::EVerifySceneMismatch,
+                format!("refused: scene declared stochastic by '{who}' without prng_seed"),
+            )),
+            (_, Some(s)) => Ok(format!("seed={s:#x} (declared by {who})")),
+            (false, None) => Ok(format!("deterministic (declared non-stochastic by {who})")),
+        }
+    }
+
     /// Export provenance graph in Graphviz DOT format (#287) with intermediate operation nodes.
-    pub fn to_dot(&self) -> String {
+    pub fn to_dot(&self) -> Result<String> {
         let id = self
             .identity_sha256
             .as_deref()
             .map(|s| &s[..8.min(s.len())])
             .unwrap_or("none");
-        let seed_lbl = self
-            .prng_seed
-            .map(|s| format!("seed={s:#x}"))
-            .unwrap_or_else(|| "deterministic (no prng_seed)".into());
+        let seed_lbl = self.seed_declaration()?;
         let mut out = format!(
             "digraph deixis_provenance {{\n  dataset [label=\"dataset: {} ({} rows)\"];\n",
             self.dataset.name, self.dataset.rows
@@ -200,20 +213,17 @@ impl Scene {
             "  scene [label=\"scene {id}\\n{seed_lbl}\\ncollapsed from {} evaluated views\"];\n  support -> scene;\n}}\n",
             self.search_path.len()
         ));
-        out
+        Ok(out)
     }
 
     /// Export provenance graph in Mermaid flowchart format (#287) with intermediate operation nodes.
-    pub fn to_mermaid(&self) -> String {
+    pub fn to_mermaid(&self) -> Result<String> {
         let id = self
             .identity_sha256
             .as_deref()
             .map(|s| &s[..8.min(s.len())])
             .unwrap_or("none");
-        let seed_lbl = self
-            .prng_seed
-            .map(|s| format!("seed={s:#x}"))
-            .unwrap_or_else(|| "deterministic (no prng_seed)".into());
+        let seed_lbl = self.seed_declaration()?;
         let mut out = format!(
             "flowchart LR\n  dataset[\"dataset: {} ({} rows)\"]\n",
             self.dataset.name, self.dataset.rows
@@ -244,7 +254,7 @@ impl Scene {
             "  support --> scene[\"scene {id} | {seed_lbl} | collapsed from {} evaluated views\"]\n",
             self.search_path.len()
         ));
-        out
+        Ok(out)
     }
 }
 
@@ -272,6 +282,8 @@ mod tests {
             figure_family: None,
             null_result: None,
             upstream_provenance: None,
+            stochastic: true,
+            stochastic_declared_by: Some("unit_test".into()),
             prng_seed: Some(0xDEAD_BEEF_CAFE_BABE),
         };
         let b1 = scene.to_canonical_bytes().unwrap();
@@ -285,6 +297,11 @@ mod tests {
         scene_other_seed.prng_seed = Some(0x1234_5678_9ABC_DEF0);
         let b3 = scene_other_seed.to_canonical_bytes().unwrap();
         assert_ne!(crate::hash::sha256_hex(&b1), crate::hash::sha256_hex(&b3));
+
+        let mut seedless_stochastic = scene;
+        seedless_stochastic.prng_seed = None;
+        assert!(seedless_stochastic.to_dot().is_err());
+        assert!(seedless_stochastic.to_mermaid().is_err());
         let s = std::str::from_utf8(&b1).unwrap();
         assert!(s.starts_with("{\"dataset\":"));
     }

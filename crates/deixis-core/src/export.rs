@@ -184,6 +184,8 @@ pub fn ingest_to_scene(ds: &Dataset, holds: &[(String, f64)], out_dir: &Path) ->
         figure_family: None,
         null_result: None,
         upstream_provenance: None,
+        stochastic: false,
+        stochastic_declared_by: Some("ingest_to_scene".into()),
         prng_seed: None,
     };
 

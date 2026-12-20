@@ -264,10 +264,16 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                     }
                     ui.separator();
                     ui.heading("Provenance Graph (Mermaid)");
-                    ui.monospace(sess.scene.to_mermaid());
+                    match sess.scene.to_mermaid() {
+                        Ok(m) => ui.monospace(m),
+                        Err(e) => ui.colored_label(egui::Color32::RED, e.to_string()),
+                    };
                     ui.separator();
                     ui.heading("Provenance Graph (DOT)");
-                    ui.monospace(sess.scene.to_dot());
+                    match sess.scene.to_dot() {
+                        Ok(d) => ui.monospace(d),
+                        Err(e) => ui.colored_label(egui::Color32::RED, e.to_string()),
+                    };
                 });
                 return;
             }
