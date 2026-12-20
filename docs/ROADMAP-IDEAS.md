@@ -107,9 +107,9 @@
 65. **A8b Lean proof CI job** with cached Mathlib oleans.
 66. **Replayable command log** (`session.deixis.jsonl`) and **`deixis replay`** for headless reproduction of any GUI session.
 67. **Paper-repo checker** (`deixis verify-paper tex/`) scanning LaTeX `\includegraphics` against `scene.json` hashes.
-68. **Shell completions** (`bash`, `zsh`, `fish`, `nushell`) via `clap_complete`.
+68. ~~**Shell completions** (`bash`, `zsh`, `fish`, `nushell`) via `clap_complete`.~~
 69. ~~**`deixis info`** quick summary of axes, bounds, channels, and SHA-256.~~
-70. **`deixis convert`** between CSV, Parquet, NPY, and PLY.
+70. ~~**`deixis convert`** between CSV, Parquet, NPY, and PLY.~~
 71. **Fuzzing (`cargo-fuzz`)** and **property-based testing (`proptest`)** for parsers and invariants.
 72. **Telemetry-free offline guarantee** audit test (`strace`/seccomp).
 73. **Plugin API** for custom file-format loaders (keeping domain-specific numerics/plotting outside the core viewer).

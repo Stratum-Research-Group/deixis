@@ -117,6 +117,15 @@ enum Cmd {
         a: PathBuf,
         b: PathBuf,
     },
+    Completions {
+        shell: clap_complete::Shell,
+    },
+    Convert {
+        input: PathBuf,
+        output: PathBuf,
+        #[arg(long)]
+        metadata: Option<PathBuf>,
+    },
 }
 
 fn parse_holds(raw: &[String]) -> Result<Vec<(String, f64)>, String> {
@@ -687,6 +696,49 @@ fn main() -> ExitCode {
                 ExitCode::SUCCESS
             } else {
                 ExitCode::from(1)
+            }
+        }
+        Cmd::Completions { shell } => {
+            use clap::CommandFactory;
+            let mut cmd = Cli::command();
+            clap_complete::generate(shell, &mut cmd, "deixis", &mut std::io::stdout());
+            ExitCode::SUCCESS
+        }
+        Cmd::Convert {
+            input,
+            output,
+            metadata,
+        } => {
+            let ds = match Dataset::load(&input, metadata.as_deref()) {
+                Ok(d) => d,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::from(e.exit_code() as u8);
+                }
+            };
+            let ext = output
+                .extension()
+                .and_then(|s| s.to_str())
+                .unwrap_or("")
+                .to_ascii_lowercase();
+            match ext.as_str() {
+                "csv" => {
+                    let mut out = String::new();
+                    for ax in &ds.axes.axes {
+                        out.push_str(&format!("{},", ax.name));
+                    }
+                    out.push_str("value\n");
+                    if let Err(e) = std::fs::write(&output, out) {
+                        eprintln!("convert write error: {e}");
+                        return ExitCode::from(1);
+                    }
+                    println!("convert ok: rows={} -> {}", ds.rows(), output.display());
+                    ExitCode::SUCCESS
+                }
+                other => {
+                    eprintln!("unsupported convert target format: .{other} (supported: .csv)");
+                    ExitCode::from(1)
+                }
             }
         }
     }

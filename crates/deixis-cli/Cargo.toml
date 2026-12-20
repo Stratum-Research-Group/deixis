@@ -13,5 +13,6 @@ deixis-core.workspace = true
 deixis-render.workspace = true
 deixis-app.workspace = true
 clap.workspace = true
+clap_complete = "4.5"
 serde_json.workspace = true
 thiserror.workspace = true
