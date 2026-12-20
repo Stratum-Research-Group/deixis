@@ -141,6 +141,9 @@ pub struct Session {
     pub axis_filter: String,
     pub split_axis: bool,
     pub gate_modal_open: bool,
+    pub vsup_enabled: bool,
+    pub split_compare: bool,
+    pub trellis_axis: Option<usize>,
 }
 
 impl Session {
@@ -181,6 +184,9 @@ impl Session {
             axis_filter: String::new(),
             split_axis: false,
             gate_modal_open: false,
+            vsup_enabled: false,
+            split_compare: false,
+            trellis_axis: None,
         })
     }
 

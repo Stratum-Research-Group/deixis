@@ -245,6 +245,8 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                 ui.checkbox(&mut sess.grayscale_preview, "Grayscale print preview");
                 ui.checkbox(&mut sess.wireframe_3d, "3D wireframe overlay");
                 ui.checkbox(&mut sess.split_axis, "Split-axis (index + unit)");
+                ui.checkbox(&mut sess.vsup_enabled, "VSUP uncertainty palette");
+                ui.checkbox(&mut sess.split_compare, "Split-view comparison");
                 if ui.button("Provenance / Gates").clicked() {
                     sess.gate_modal_open = !sess.gate_modal_open;
                 }

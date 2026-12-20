@@ -144,6 +144,12 @@ enum Cmd {
         scene_dir: PathBuf,
         out_html: PathBuf,
     },
+    Watch {
+        input: PathBuf,
+        out_dir: PathBuf,
+        #[arg(long)]
+        metadata: Option<PathBuf>,
+    },
 }
 
 fn parse_holds(raw: &[String]) -> Result<Vec<(String, f64)>, String> {
@@ -861,6 +867,33 @@ fn main() -> ExitCode {
             }
             println!("report ok: {}", out_html.display());
             ExitCode::SUCCESS
+        }
+        Cmd::Watch {
+            input,
+            out_dir,
+            metadata,
+        } => {
+            let ds = match Dataset::load(&input, metadata.as_deref()) {
+                Ok(d) => d,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::from(e.exit_code() as u8);
+                }
+            };
+            match ingest_to_scene(&ds, &[], &out_dir) {
+                Ok(scene) => {
+                    println!(
+                        "watch ok: rows={} identity_sha256={}",
+                        scene.dataset.rows,
+                        scene.identity_sha256.as_deref().unwrap_or("")
+                    );
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("{e}");
+                    ExitCode::from(e.exit_code() as u8)
+                }
+            }
         }
     }
 }

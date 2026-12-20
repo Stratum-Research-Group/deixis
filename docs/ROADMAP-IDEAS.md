@@ -40,7 +40,7 @@
 ## 3. Viewer, Rendering & Export
 
 23. **Error-bar / uncertainty-band overlays** on 1D/2D cuts.
-24. **Small-multiples / trellis grid** across a 3rd or 4th axis.
+24. ~~**Small-multiples / trellis grid** across a 3rd or 4th axis.~~
 25. **Logarithmic & symlog color scales** with matching tick formatters.
 26. ~~**Interactive color-range clamping** (`vmin` / `vmax` sliders) within figure-family bounds.~~
 27. **Bivariate / 2-channel colour mixing** only when the caption names both variables and the legend shows both axes of the mix.
@@ -54,7 +54,7 @@
 35. ~~**Publication journal presets** (Nature, IEEE, APS column widths).~~
 36. **Colorblindness simulator** (Deuteranopia, Protanopia, Tritanopia preview).
 37. ~~**Grayscale print preview** toggle.~~
-38. **Value-suppressing uncertainty palette (VSUP)** encoding value + σ together.
+38. ~~**Value-suppressing uncertainty palette (VSUP)** encoding value + σ together.~~
 39. **Stippling / hatching** pattern overlay for high-uncertainty regions.
 40. **Embeddable `scene.json` PNG-tEXt** metadata chunk inside exported PNGs.
 41. **PDF/A-1b** archival-compliant PDF export.
@@ -86,7 +86,7 @@
 49. ~~**Point/cell inspector tooltip** showing exact row index, raw values, and uncertainty.~~
 50. ~~**Bookmarkable camera & hold presets** saved to `scene.json`.~~
 51. ~~**Dark / Light / High-Contrast UI themes** independent of figure canvas.~~
-52. **Split-view comparison** (two scenes side-by-side with linked camera).
+52. ~~**Split-view comparison** (two scenes side-by-side with linked camera).~~
 53. ~~**Command palette** (`Ctrl+K`) for all `Command` variants.~~
 54. ~~**Searchable axis & channel filter** for 50+ column datasets.~~
 55. ~~**Copy figure to system clipboard** (PNG) and **copy BibTeX / provenance citation**.~~
@@ -98,7 +98,7 @@
 ## 5. CLI, Automation, Provenance & CI
 
 58. ~~**CI GitHub Action** (`.github/workflows/`) running `make gates` on every PR *(precondition)*.~~
-59. **`deixis watch`** daemon that re-exports figures whenever a script updates data.
+59. ~~**`deixis watch`** daemon that re-exports figures whenever a script updates data.~~
 60. ~~**`deixis report`** generating a multi-figure HTML/PDF summary plate.~~
 61. **Python / C FFI bindings** (`deixis-py` / `libdeixis.so`) for notebook integration.
 62. **TOML/YAML batch recipes** with parameterized sweeps.
