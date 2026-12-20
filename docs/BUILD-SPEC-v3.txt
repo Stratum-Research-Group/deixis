@@ -196,7 +196,7 @@ Shape of the build, from the matrix:
         repro   cargo xtask gate-report A8 ; make lean-gate
 
  CL-14  The prior art was checked before the claim was made.
-        number  163 tools, 54 capabilities, the five counts of section 4 recomputed from
+        number  163 tools, 54 capabilities, the six counts of section 4 recomputed from
                 docs/FEATURE-MATRIX.txt and compared, 0 mismatches (gate 9b)
         repro   cargo xtask gate-report 9 ; cargo xtask claims
 
@@ -826,7 +826,7 @@ H18. No editing the data from the figure. A reading tool that can change the dat
         Deixis.lean.tmpl        the module template
         README.md               how to run the kernel gate, and which library pins
 
-9.7 tools/oracle/ (v2 7.6) plus oracle_claims.py, which recounts the matrix's five
+9.7 tools/oracle/ (v2 7.6) plus oracle_claims.py, which recounts the matrix's six
     numbers for gate 9b, and oracle_lean.py, which checks the module's literals against
     the CSV for gate A8a.
 
@@ -860,8 +860,10 @@ H18. No editing the data from the figure. A reading tool that can change the dat
                           never burned into the caption
 
 10.3 Axis object.
-        name     string, ^[a-z][a-z0-9_]{0,31}$; it is the CSV column, the caption token
-                 and the CLI identifier
+        name     string, ^[A-Za-z][A-Za-z0-9_]{0,31}$; it is the CSV column, the caption
+                 token and the CLI identifier, and it must equal the column name byte for
+                 byte. Case is preserved, because measurement columns are named for what
+                 they measure and N_t is not n_t
         unit     string, non-empty, at most 16 characters; "1" declares dimensionless;
                  no unit algebra in v1, string equality only, mismatch is E_UNIT_MISMATCH
         kind     "continuous" | "discrete"
@@ -899,7 +901,7 @@ H18. No editing the data from the figure. A reading tool that can change the dat
      else E_AXIS_COORDS. A discrete axis may use {"kind": "index"}.
 
 10.9 Zarr: v2 only, compressor null or zlib, dtype in {<f4, <f8, <i4, <u2, <u4}, order
-     "C", 1 to 4 dimensions, chunks equal to or dividing the shape. Anything else is
+     "C", 1 to 4 axes, chunks equal to or dividing the shape. Anything else is
      E_DATASET_UNSUPPORTED_SUBSET naming the field. The reader is ours, in
      dataset/zarr.rs, about 200 lines.
 
@@ -1857,8 +1859,8 @@ H18. No editing the data from the figure. A reading tool that can change the dat
 
   operations, exit 5
     E_SHOW_REQUIRED / E_SHOW_TOO_MANY / E_HOLD_UNKNOWN / E_HOLD_DISCRETE_VALUE
-    E_SLICE_EMPTY                  a selection with nothing to reduce: a projection over
-                                   zero rows. A slice over zero rows renders the empty
+    E_PROJECT_EMPTY                a projection over zero rows: nothing to reduce. A slice
+                                   over zero rows is not an error, it renders the empty
                                    state and exits 0 with W_EMPTY
     E_SLICE_INTERPOLATE_DISCRETE
     E_PROJECT_OPERATOR_MISSING / E_PROJECT_OPERATOR_UNKNOWN / E_PROJECT_QUANTILE
@@ -1969,7 +1971,7 @@ H18. No editing the data from the figure. A reading tool that can change the dat
      equal to the C-order flat index. Committed, so RNG drift shows as a byte diff.
 
 23.7 The matrix. docs/FEATURE-MATRIX.txt is committed verbatim as delivered, because gate
-     9b recounts its five numbers and section 4's claims must be checkable. It is never
+     9b recounts its six numbers and section 4's claims must be checkable. It is never
      edited by the build; a change to it is a change to the prior art record and needs its
      own commit message saying so.
 
@@ -2172,7 +2174,7 @@ H18. No editing the data from the figure. A reading tool that can change the dat
      9a. The lint gate of section 26 passes: 0 hits, 0 stale allowlist entries, 0
          forbidden files, 0 free-text caption slots, 0 claims without an entry in
          core/claims.rs. Prints files scanned, hits, allowlist entries, claims checked.
-     9b. The five counts of section 4 equal a recount of docs/FEATURE-MATRIX.txt performed
+     9b. The six counts of section 4 equal a recount of docs/FEATURE-MATRIX.txt performed
          by tools/oracle/oracle_claims.py, which parses the matrix's own "n of 163"
          annotations: 14, 5, 21, 0, 6, 1 against 0 mismatches. Prints each row, the spec's
          number, the recounted number, and the comparison.
@@ -2207,9 +2209,12 @@ H18. No editing the data from the figure. A reading tool that can change the dat
      A1c. A vector field with angular sigma: the drawn wedge's half angle equals the
           declared sigma to within 1e-9, and a legend states the wedge's meaning. Prints
           both angles.
-     A1d. The reduction's own standard error equals sigma / sqrt(n) per cell to within
-          1e-12 against the oracle, and appears as its own channel with its own legend.
-          Prints cells compared, max relative difference.
+     A1d. The reduction's own standard error equals sqrt(sum over the cell's contributing
+          samples of sigma_i^2) / n per cell, to within 1e-12 against the oracle. On
+          fixture A that reduces to sigma / sqrt(n) because fixture A's sigma is uniform;
+          the general form is the one the oracle computes and the one 19.2 states. It
+          appears as its own channel with its own legend. Prints cells compared, max
+          relative difference.
      A1e. Calibration: on fixture D, the 68% coverage of the stated interval is within
           5 percentage points of 0.68, and the PIT histogram's bin counts are written to
           the report. Prints coverage and the 10 bin counts.
@@ -2260,9 +2265,10 @@ H18. No editing the data from the figure. A reading tool that can change the dat
      from both inputs.
      Gate A3:
      A3a. Marginal and profile of fixture A differ where the maths says they must: the
-          profile's per-cell sigma equals sigma/sqrt(n) and the marginal's equals the sigma
-          of the marginal distribution, both to 1e-12 against the oracle, and the figure
-          labels both. Prints the two sigmas per cell.
+          profile's per-cell sigma equals sqrt(sum of sigma_i^2 over the cell) / n, which
+          is sigma/sqrt(n) only because fixture A's sigma is uniform, and the marginal's
+          equals the sigma of the marginal distribution; both to 1e-12 against the oracle,
+          and the figure labels both. Prints the two sigmas per cell.
      A3b. The operator comparison panel's difference field equals mean minus max cell by
           cell to 1e-12, and its channel has its own range and legend. Prints cells, max
           difference.
@@ -2647,7 +2653,7 @@ H18. No editing the data from the figure. A reading tool that can change the dat
 28.4 `cargo xtask claims` prints section 3's register with three columns added: the
      measured value, the command that produced it, and PASS or FAIL. It runs the gate
      reports in machine mode and reads their numbers objects. Gate 9b is the check that
-     section 4's five counts equal a recount of docs/FEATURE-MATRIX.txt performed by
+     section 4's six counts equal a recount of docs/FEATURE-MATRIX.txt performed by
      tools/oracle/oracle_claims.py, which parses the matrix's own "n of 163" annotations
      rather than trusting a second list.
 
