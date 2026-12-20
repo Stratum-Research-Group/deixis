@@ -6,11 +6,11 @@ A viewer for real measurements in many variables, which states on every figure e
 
 ## Why this exists
 
-There is a popular class of browser toy that plots "high-dimensional functions": you type JavaScript into a textarea, it returns a position and a colour per vertex, and the page calls the inputs plus the outputs a dimension count.
+We built Deixis after looking at a lot of toy visualisers that call themselves plotters of high-dimensional functions. They are fun, they are quick to pick up, and they share one shape: you type an expression, it returns a position and a colour per vertex, and the page presents the count of inputs plus outputs as a dimension count.
 
-That count is not a dimension count. A slider is a constant, not an axis. A colour is not a coordinate. Every picture such a tool makes is a slice, and it never says so. A viewer that hides which coordinates it collapsed will manufacture structure that is not in the data, and a reader has no way to tell.
+That count is not a dimension count. A slider is a constant, not an axis. A colour is not a coordinate. Every picture a tool like that makes is a slice, and none of them say so. A viewer that hides which coordinates it collapsed will manufacture structure that is not in the data, and a reader has no way to tell.
 
-Deixis is the same idea done honestly: real measurements in, a declared view out, and a table beside every image that holds exactly the numbers that were drawn.
+That is the gap we saw: there is no scientific version of that app. Something as immediate to use, but which ingests real measurements, declares on the figure what it held fixed and what it showed, and puts the table beside the image so a reader can check the picture without running the tool. Deixis is that.
 
 ## What v1 does
 
