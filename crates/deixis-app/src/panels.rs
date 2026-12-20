@@ -90,6 +90,10 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                     sess.palette_open = true;
                     ui.close();
                 }
+                if ui.button("Settings...").clicked() {
+                    sess.settings_open = true;
+                    ui.close();
+                }
             });
             ui.menu_button("Help", |ui| {
                 if ui.button("About Deixis").clicked() {

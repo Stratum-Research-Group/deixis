@@ -190,6 +190,7 @@ pub struct Session {
     pub parallel_raster: bool,
     pub incremental_levelset: bool,
     pub about_open: bool,
+    pub settings_open: bool,
 }
 
 impl Session {
@@ -256,6 +257,7 @@ impl Session {
             parallel_raster: true,
             incremental_levelset: true,
             about_open: false,
+            settings_open: false,
         })
     }
 
