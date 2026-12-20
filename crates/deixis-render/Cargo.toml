@@ -6,7 +6,6 @@ license.workspace = true
 
 [dependencies]
 deixis-core.workspace = true
-wgpu.workspace = true
 fontdue.workspace = true
 png.workspace = true
 bytemuck.workspace = true

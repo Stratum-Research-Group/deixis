@@ -155,13 +155,17 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                     Mode::Project => "Project",
                     Mode::Levelset => "Levelset",
                 };
+                let hover_str = sess
+                    .hover_coords
+                    .map(|[hx, hy]| format!(" | ({hx:.2}, {hy:.2})"))
+                    .unwrap_or_default();
                 let extra = sess
                     .status_message
                     .as_deref()
                     .map(|m| format!(" | {m}"))
                     .unwrap_or_default();
                 ui.label(format!(
-                    "mode: {mode_str} | rows: {} | zoom: {:.2}x | scene: {id_short}{extra}",
+                    "mode: {mode_str} | rows: {} | zoom: {:.2}x{hover_str} | scene: {id_short}{extra}",
                     sess.scene.dataset.rows, sess.camera.zoom
                 ));
             });
@@ -191,6 +195,11 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                 sess.camera = CameraState::default();
             }
             if resp.hovered() {
+                if let Some(pos) = resp.hover_pos() {
+                    let nx = ((pos.x - plot_rect.min.x) / plot_rect.width().max(1.0)) as f64;
+                    let ny = (1.0 - (pos.y - plot_rect.min.y) / plot_rect.height().max(1.0)) as f64;
+                    sess.hover_coords = Some([nx.clamp(0.0, 1.0), ny.clamp(0.0, 1.0)]);
+                }
                 let scroll = ui.input(|i| i.smooth_scroll_delta.y);
                 if scroll.abs() > 0.1 {
                     let factor = (1.0 + scroll * 0.002).clamp(0.8, 1.25) as f64;

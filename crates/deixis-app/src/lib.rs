@@ -94,6 +94,7 @@ pub struct Session {
     pub support: u32,
     pub channel_idx: usize,
     pub status_message: Option<String>,
+    pub hover_coords: Option<[f64; 2]>,
 }
 
 impl Session {
@@ -112,6 +113,7 @@ impl Session {
             support: 1,
             channel_idx: 0,
             status_message: None,
+            hover_coords: None,
         })
     }
 
@@ -137,20 +139,29 @@ impl Session {
             }
             Command::Project { operator, .. } => {
                 self.operator = operator;
+                self.scene = ingest_to_scene(&self.dataset, &self.holds, out_dir)?;
+                self.dirty = true;
             }
             Command::Isovalue { value } => {
                 self.isovalue = value;
+                self.scene = ingest_to_scene(&self.dataset, &self.holds, out_dir)?;
+                self.dirty = true;
             }
             Command::Support { threshold } => {
                 self.support = threshold;
+                self.scene = ingest_to_scene(&self.dataset, &self.holds, out_dir)?;
+                self.dirty = true;
             }
             Command::Export { out } => {
                 let _ = std::fs::create_dir_all(&out);
                 let msg = match self.export_format {
-                    ExportFormat::Png => match deixis_render::render_scene_pixels(&out) {
-                        Ok(px) => format!("exported PNG ({} bytes)", px.len()),
-                        Err(e) => format!("export PNG failed: {e}"),
-                    },
+                    ExportFormat::Png => {
+                        let p = out.join("render.png");
+                        match deixis_render::export_png(&self.scene, &p) {
+                            Ok(h) => format!("exported PNG ({}..)", &h[..8.min(h.len())]),
+                            Err(e) => format!("export PNG failed: {e}"),
+                        }
+                    }
                     ExportFormat::Svg => {
                         let p = out.join("render.svg");
                         match deixis_render::svg::export_svg(&self.scene, &out, &p) {
