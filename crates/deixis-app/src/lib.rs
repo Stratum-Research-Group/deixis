@@ -598,6 +598,33 @@ pub fn run_window(sess: Session, out_dir: PathBuf) -> std::result::Result<(), St
     }
 
     let event_loop = EventLoop::new().map_err(|e| e.to_string())?;
+    let egui_ctx = egui::Context::default();
+    let mut fonts = egui::FontDefinitions::default();
+    for path in [
+        "/usr/share/fonts/liberation/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/TTF/DejaVuSans.ttf",
+        "/usr/share/fonts/noto/NotoSans-Regular.ttf",
+    ] {
+        if let Ok(bytes) = std::fs::read(path) {
+            fonts.font_data.insert(
+                "system_sans".to_owned(),
+                std::sync::Arc::new(egui::FontData::from_owned(bytes)),
+            );
+            fonts
+                .families
+                .entry(egui::FontFamily::Proportional)
+                .or_default()
+                .insert(0, "system_sans".to_owned());
+            fonts
+                .families
+                .entry(egui::FontFamily::Monospace)
+                .or_default()
+                .insert(0, "system_sans".to_owned());
+            break;
+        }
+    }
+    egui_ctx.set_fonts(fonts);
     let mut app = App {
         sess,
         out_dir,
@@ -606,7 +633,7 @@ pub fn run_window(sess: Session, out_dir: PathBuf) -> std::result::Result<(), St
         device: None,
         queue: None,
         config: None,
-        egui_ctx: egui::Context::default(),
+        egui_ctx,
         egui_state: None,
         egui_renderer: None,
     };
