@@ -258,6 +258,15 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                 ui.checkbox(&mut sess.vsup_enabled, "VSUP uncertainty palette");
                 ui.checkbox(&mut sess.split_compare, "Split-view comparison");
                 ui.checkbox(&mut sess.show_gizmo_3d, "3D bounding-box gizmo");
+                ui.checkbox(&mut sess.show_uncertainty_band, "Uncertainty band overlay");
+                ui.checkbox(&mut sess.oit_shells, "OIT shell transparency");
+                ui.checkbox(&mut sess.pdfa_compliant, "PDF/A-1b archival export");
+                ui.horizontal(|ui| {
+                    ui.label("DPI:");
+                    ui.selectable_value(&mut sess.export_dpi, 150, "150");
+                    ui.selectable_value(&mut sess.export_dpi, 300, "300");
+                    ui.selectable_value(&mut sess.export_dpi, 600, "600");
+                });
                 ui.horizontal(|ui| {
                     ui.selectable_value(&mut sess.color_scale, ColorScale::Linear, "Lin");
                     ui.selectable_value(&mut sess.color_scale, ColorScale::Log, "Log");

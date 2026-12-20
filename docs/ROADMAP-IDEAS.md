@@ -39,7 +39,7 @@
 
 ## 3. Viewer, Rendering & Export
 
-23. **Error-bar / uncertainty-band overlays** on 1D/2D cuts.
+23. ~~**Error-bar / uncertainty-band overlays** on 1D/2D cuts.~~
 24. ~~**Small-multiples / trellis grid** across a 3rd or 4th axis.~~
 25. ~~**Logarithmic & symlog color scales** with matching tick formatters.~~
 26. ~~**Interactive color-range clamping** (`vmin` / `vmax` sliders) within figure-family bounds.~~
@@ -47,8 +47,8 @@
 28. ~~**Split-axis** (raw index + physical unit): two scales for one quantity, both labelled (unlike dual Y-axes, which are banned).~~
 29. ~~**3D wireframe + surface normal shading** toggle in `Mode::Levelset`.~~
 30. ~~**3D bounding-box & axis-triad gizmo** in `CentralPanel`.~~
-31. **Depth-peeling / order-independent transparency** for overlapping shells.
-32. **High-DPI / 300–600 DPI raster export** option for print figures.
+31. ~~**Depth-peeling / order-independent transparency** for overlapping shells.~~
+32. ~~**High-DPI / 300–600 DPI raster export** option for print figures.~~
 33. **LaTeX / PGFPlots** vector export backend.
 34. ~~**glTF / OBJ / STL** 3D mesh export from `Mode::Levelset`.~~
 35. ~~**Publication journal presets** (Nature, IEEE, APS column widths).~~
@@ -57,7 +57,7 @@
 38. ~~**Value-suppressing uncertainty palette (VSUP)** encoding value + σ together.~~
 39. **Stippling / hatching** pattern overlay for high-uncertainty regions.
 40. **Embeddable `scene.json` PNG-tEXt** metadata chunk inside exported PNGs.
-41. **PDF/A-1b** archival-compliant PDF export.
+41. ~~**PDF/A-1b** archival-compliant PDF export.~~
 42. ~~**SVG `<metadata>`** RDF/Dublin-Core provenance block.~~
 43. **Multi-panel figure composer** (2×2, 1×3, custom grid) with **shared colourbar** and **subfigure labels** (`(a)`, `(b)`, `(c)`, `(d)`).
 44. **Legend position selector** (inside-BL, inside-TR, outside-right, bottom) and **caption templates** (`caption_template.txt`).

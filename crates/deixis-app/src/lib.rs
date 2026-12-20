@@ -162,6 +162,10 @@ pub struct Session {
     pub color_scale: ColorScale,
     pub show_gizmo_3d: bool,
     pub cvd_preview: CvdPreview,
+    pub show_uncertainty_band: bool,
+    pub oit_shells: bool,
+    pub export_dpi: u32,
+    pub pdfa_compliant: bool,
 }
 
 impl Session {
@@ -208,6 +212,10 @@ impl Session {
             color_scale: ColorScale::Linear,
             show_gizmo_3d: false,
             cvd_preview: CvdPreview::None,
+            show_uncertainty_band: false,
+            oit_shells: false,
+            export_dpi: 300,
+            pdfa_compliant: false,
         })
     }
 
