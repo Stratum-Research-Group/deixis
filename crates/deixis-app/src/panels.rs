@@ -1,4 +1,4 @@
-use crate::{CameraState, Command, ExportFormat, Mode, Session, UiTheme, ViewTab};
+use crate::{CameraState, Command, ExportFormat, JournalPreset, Mode, Session, UiTheme, ViewTab};
 use deixis_core::project::Operator;
 use std::path::Path;
 
@@ -157,7 +157,14 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                 ui.add_space(4.0);
 
                 ui.label("Held Axes");
+                ui.add(
+                    egui::TextEdit::singleline(&mut sess.axis_filter).hint_text("filter axes..."),
+                );
+                let filter_lc = sess.axis_filter.trim().to_ascii_lowercase();
                 for (idx, ax) in sess.dataset.axes.axes.iter().enumerate() {
+                    if !filter_lc.is_empty() && !ax.name.to_ascii_lowercase().contains(&filter_lc) {
+                        continue;
+                    }
                     let held_val = sess
                         .holds
                         .iter()
@@ -220,6 +227,13 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                     ui.add(egui::DragValue::new(&mut sess.vmax).speed(0.05));
                 });
                 ui.checkbox(&mut sess.grayscale_preview, "Grayscale print preview");
+                ui.checkbox(&mut sess.wireframe_3d, "3D wireframe overlay");
+                ui.horizontal(|ui| {
+                    ui.selectable_value(&mut sess.journal_preset, JournalPreset::Custom, "Custom");
+                    ui.selectable_value(&mut sess.journal_preset, JournalPreset::Nature, "Nature");
+                    ui.selectable_value(&mut sess.journal_preset, JournalPreset::Ieee, "IEEE");
+                    ui.selectable_value(&mut sess.journal_preset, JournalPreset::Aps, "APS");
+                });
                 ui.horizontal(|ui| {
                     ui.selectable_value(&mut sess.ui_theme, UiTheme::Dark, "Dark");
                     ui.selectable_value(&mut sess.ui_theme, UiTheme::Light, "Light");

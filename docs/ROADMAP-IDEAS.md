@@ -45,13 +45,13 @@
 26. ~~**Interactive color-range clamping** (`vmin` / `vmax` sliders) within figure-family bounds.~~
 27. **Bivariate / 2-channel colour mixing** only when the caption names both variables and the legend shows both axes of the mix.
 28. **Split-axis** (raw index + physical unit): two scales for one quantity, both labelled (unlike dual Y-axes, which are banned).
-29. **3D wireframe + surface normal shading** toggle in `Mode::Levelset`.
+29. ~~**3D wireframe + surface normal shading** toggle in `Mode::Levelset`.~~
 30. **3D bounding-box & axis-triad gizmo** in `CentralPanel`.
 31. **Depth-peeling / order-independent transparency** for overlapping shells.
 32. **High-DPI / 300–600 DPI raster export** option for print figures.
 33. **LaTeX / PGFPlots** vector export backend.
 34. ~~**glTF / OBJ / STL** 3D mesh export from `Mode::Levelset`.~~
-35. **Publication journal presets** (Nature, IEEE, APS column widths).
+35. ~~**Publication journal presets** (Nature, IEEE, APS column widths).~~
 36. **Colorblindness simulator** (Deuteranopia, Protanopia, Tritanopia preview).
 37. ~~**Grayscale print preview** toggle.~~
 38. **Value-suppressing uncertainty palette (VSUP)** encoding value + σ together.
@@ -82,13 +82,13 @@
 45. ~~**Undo / Redo stack** for `Session` commands.~~
 46. ~~**Keyboard shortcuts** (`R` reset, `E` export, `1-4` mode switch, arrow keys for slice stepping).~~
 47. **Animation / sweep playback** (play/pause stepping along a held axis).
-48. **Cross-section line-profile tool** (drag a line across `plot_rect` to plot a 1D cut).
+48. ~~**Cross-section line-profile tool** (drag a line across `plot_rect` to plot a 1D cut).~~
 49. **Point/cell inspector tooltip** showing exact row index, raw values, and uncertainty.
 50. ~~**Bookmarkable camera & hold presets** saved to `scene.json`.~~
 51. ~~**Dark / Light / High-Contrast UI themes** independent of figure canvas.~~
 52. **Split-view comparison** (two scenes side-by-side with linked camera).
 53. ~~**Command palette** (`Ctrl+K`) for all `Command` variants.~~
-54. **Searchable axis & channel filter** for 50+ column datasets.
+54. ~~**Searchable axis & channel filter** for 50+ column datasets.~~
 55. ~~**Copy figure to system clipboard** (PNG) and **copy BibTeX / provenance citation**.~~
 56. **In-app gate-status / provenance inspector** modal.
 57. **LAN-only, account-free** read-only review mode for local lab inspection.

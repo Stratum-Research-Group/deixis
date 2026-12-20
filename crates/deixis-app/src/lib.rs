@@ -29,6 +29,14 @@ pub enum UiTheme {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum JournalPreset {
+    Custom,
+    Nature,
+    Ieee,
+    Aps,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExportFormat {
     Png,
     Svg,
@@ -127,6 +135,10 @@ pub struct Session {
     pub undo_stack: Vec<Vec<(String, f64)>>,
     pub redo_stack: Vec<Vec<(String, f64)>>,
     pub palette_open: bool,
+    pub wireframe_3d: bool,
+    pub journal_preset: JournalPreset,
+    pub line_profile: Option<[[f64; 2]; 2]>,
+    pub axis_filter: String,
 }
 
 impl Session {
@@ -161,6 +173,10 @@ impl Session {
             undo_stack: Vec::new(),
             redo_stack: Vec::new(),
             palette_open: false,
+            wireframe_3d: false,
+            journal_preset: JournalPreset::Custom,
+            line_profile: None,
+            axis_filter: String::new(),
         })
     }
 
