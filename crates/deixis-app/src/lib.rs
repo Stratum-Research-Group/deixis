@@ -102,6 +102,8 @@ pub struct Session {
     pub dataset_path_input: String,
     pub metadata_path_input: String,
     pub levelset_mesh: Option<deixis_core::levelset::Mesh>,
+    pub x_axis: usize,
+    pub y_axis: usize,
 }
 
 impl Session {
@@ -124,7 +126,23 @@ impl Session {
             dataset_path_input: String::new(),
             metadata_path_input: String::new(),
             levelset_mesh: None,
+            x_axis: 0,
+            y_axis: 1,
         })
+    }
+
+    pub fn rebuild_levelset_mesh(&mut self) {
+        if let deixis_core::dataset::load::Store::Grid(ref g) = self.dataset.store
+            && g.shape.len() == 3
+        {
+            let cx: Vec<f64> = (0..g.shape[0]).map(|i| i as f64).collect();
+            let cy: Vec<f64> = (0..g.shape[1]).map(|i| i as f64).collect();
+            let cz: Vec<f64> = (0..g.shape[2]).map(|i| i as f64).collect();
+            match deixis_core::levelset::marching_cubes(g, [&cx, &cy, &cz], self.isovalue) {
+                Ok(m) => self.levelset_mesh = Some(m),
+                Err(e) => self.status_message = Some(format!("levelset: {e}")),
+            }
+        }
     }
 
     pub fn apply(&mut self, cmd: Command, out_dir: &std::path::Path) -> Result<()> {
@@ -154,7 +172,17 @@ impl Session {
             }
             Command::Isovalue { value } => {
                 self.isovalue = value;
+                self.rebuild_levelset_mesh();
                 self.scene = ingest_to_scene(&self.dataset, &self.holds, out_dir)?;
+                self.dirty = true;
+            }
+            Command::Show { axes } => {
+                if let Some(&x) = axes.first() {
+                    self.x_axis = x;
+                }
+                if let Some(&y) = axes.get(1) {
+                    self.y_axis = y;
+                }
                 self.dirty = true;
             }
             Command::Support { threshold } => {

@@ -25,9 +25,21 @@ fn cross3(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
 /// Rasterize a 3D Mesh with fixed-v1 Lambertian lighting (18.3) and orthographic projection (18.1)
 /// into the plot area, returning the number of shaded pixels drawn.
 pub fn rasterize_mesh_3d(pixels: &mut [u8], mesh: &Mesh, base_rgb: [u8; 3]) -> usize {
+    rasterize_mesh_3d_orbit(pixels, mesh, base_rgb, 0.0, 0.0)
+}
+
+/// Rasterize a 3D Mesh with interactive orbit offsets (`orbit_az_rad`, `orbit_el_rad`)
+/// added to the fixed-v1 camera azimuth (35 deg) and elevation (25 deg).
+pub fn rasterize_mesh_3d_orbit(
+    pixels: &mut [u8],
+    mesh: &Mesh,
+    base_rgb: [u8; 3],
+    orbit_az_rad: f64,
+    orbit_el_rad: f64,
+) -> usize {
     let mut zbuf = vec![f64::INFINITY; (WIDTH * HEIGHT) as usize];
-    let az = 35.0_f64.to_radians();
-    let el = 25.0_f64.to_radians();
+    let az = 35.0_f64.to_radians() + orbit_az_rad;
+    let el = (25.0_f64.to_radians() + orbit_el_rad).clamp(-1.4, 1.4);
     let dir = [el.cos() * az.cos(), el.sin(), el.cos() * az.sin()];
     let up = [0.0, 1.0, 0.0];
     let right = normalize3(cross3(up, dir));

@@ -60,7 +60,35 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                     ui.selectable_value(&mut sess.mode, Mode::Figure, "Figure");
                     ui.selectable_value(&mut sess.mode, Mode::Slice, "Slice");
                     ui.selectable_value(&mut sess.mode, Mode::Project, "Project");
-                    ui.selectable_value(&mut sess.mode, Mode::Levelset, "Levelset");
+                    if ui
+                        .selectable_value(&mut sess.mode, Mode::Levelset, "Levelset")
+                        .clicked()
+                    {
+                        sess.rebuild_levelset_mesh();
+                    }
+                });
+                ui.add_space(4.0);
+
+                ui.label("Axes (X / Y)");
+                ui.horizontal_wrapped(|ui| {
+                    for (ai, ax) in sess.dataset.axes.axes.iter().enumerate() {
+                        if ui
+                            .selectable_label(sess.x_axis == ai, format!("X:{}", ax.name))
+                            .clicked()
+                        {
+                            pending = Some(Command::Show {
+                                axes: vec![ai, sess.y_axis],
+                            });
+                        }
+                        if ui
+                            .selectable_label(sess.y_axis == ai, format!("Y:{}", ax.name))
+                            .clicked()
+                        {
+                            pending = Some(Command::Show {
+                                axes: vec![sess.x_axis, ai],
+                            });
+                        }
+                    }
                 });
                 ui.add_space(4.0);
 
@@ -256,8 +284,13 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                 if sess.mode == Mode::Levelset
                     && let Some(ref mesh) = sess.levelset_mesh
                 {
-                    let _ =
-                        deixis_render::mesh3d::rasterize_mesh_3d(&mut rgba, mesh, [33, 145, 140]);
+                    let _ = deixis_render::mesh3d::rasterize_mesh_3d_orbit(
+                        &mut rgba,
+                        mesh,
+                        [33, 145, 140],
+                        sess.camera.orbit[0] as f64,
+                        sess.camera.orbit[1] as f64,
+                    );
                 }
                 let img = egui::ColorImage::from_rgba_unmultiplied([1600, 1000], &rgba);
                 let tex = ui
