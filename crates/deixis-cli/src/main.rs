@@ -113,6 +113,10 @@ enum Cmd {
         #[arg(long)]
         metadata: Option<PathBuf>,
     },
+    Diff {
+        a: PathBuf,
+        b: PathBuf,
+    },
 }
 
 fn parse_holds(raw: &[String]) -> Result<Vec<(String, f64)>, String> {
@@ -637,5 +641,53 @@ fn main() -> ExitCode {
                 ExitCode::from(e.exit_code() as u8)
             }
         },
+        Cmd::Diff { a, b } => {
+            let sa = match std::fs::read(&a).and_then(|bytes| {
+                deixis_core::scene::Scene::from_bytes(&bytes).map_err(|e| {
+                    std::io::Error::new(std::io::ErrorKind::InvalidData, e.to_string())
+                })
+            }) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("diff error reading {}: {e}", a.display());
+                    return ExitCode::from(1);
+                }
+            };
+            let sb = match std::fs::read(&b).and_then(|bytes| {
+                deixis_core::scene::Scene::from_bytes(&bytes).map_err(|e| {
+                    std::io::Error::new(std::io::ErrorKind::InvalidData, e.to_string())
+                })
+            }) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("diff error reading {}: {e}", b.display());
+                    return ExitCode::from(1);
+                }
+            };
+            println!(
+                "identity_sha256: {:?} vs {:?}",
+                sa.identity_sha256, sb.identity_sha256
+            );
+            println!(
+                "dataset.sha256:  {} vs {}",
+                sa.dataset.sha256, sb.dataset.sha256
+            );
+            println!("prng_seed:       {:?} vs {:?}", sa.prng_seed, sb.prng_seed);
+            println!("stochastic:      {} vs {}", sa.stochastic, sb.stochastic);
+            println!(
+                "support:         {} vs {}",
+                sa.support_threshold, sb.support_threshold
+            );
+            println!(
+                "views_evaluated: {} vs {}",
+                sa.search_path.len(),
+                sb.search_path.len()
+            );
+            if sa == sb {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::from(1)
+            }
+        }
     }
 }
