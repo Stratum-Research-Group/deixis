@@ -1,0 +1,2691 @@
+DEIXIS - FEATURE MATRIX AND MERGED FEATURE SET
+Survey of every tool that does any part of this job
+Compiled 20 December 2026
+
+0. WHAT THIS IS
+
+Deixis reads a measurement dataset with declared metadata, slices or projects it
+with a named operator, and draws a figure that states on its face what was held
+fixed, what was collapsed and by what operator, how many samples went into each
+cell, and it writes the CSV behind the image. This document answers two
+questions. First, what software already exists that does any part of that, and
+what does each of it actually do. Second, what should Deixis contain so that it
+is better than any one of them.
+
+163 tools are listed. Each one was opened on the day of compilation and every
+URL in this file resolved to a live page with content about that tool. The list
+is organised in thirteen families. Each entry gives the stack, the maintenance
+state, what the tool does, and its feature list, with the advanced features
+marked ADV. After the inventory comes a capability matrix, then the merged
+feature set in three tiers, then the places where a feature would break one of
+Deixis's own rules, then the honest statement of what nobody has.
+
+This document is not the spec. It is the input to spec v3.
+
+
+1. HOW TO READ AN ENTRY
+
+    A1  ParaView  |  https://www.paraview.org/
+        C++/Qt/Python over VTK. Active.
+        What it does, in one or two lines.
+        Feature list, semicolons between items.
+        ADV  the features a naive viewer would not have.
+
+ADV does not mean good. It means the feature is a deliberate piece of
+engineering that a first version would not think of, and that the absence of it
+is felt by a working scientist. A tool with no ADV line has no advanced feature
+that Deixis needs to think about.
+
+"Deixis would take" appears only in the merged feature set (section 4), where
+each feature carries the tool it came from and the work Deixis must do to have
+it. Per-tool entries do not repeat it, because the same feature appears in
+several tools and the mapping belongs in one place.
+
+
+2. THE INVENTORY IN ONE PAGE
+
+Family A  General-purpose scientific visualisation frameworks        18
+Family B  In-situ, image-based and large-data rendering               7
+Family C  n-D image, volume and microscopy viewers                   22
+Family D  Multivariate and statistical exploration                   22
+Family E  Uncertainty, inference and sensitivity                     23
+Family F  Level sets, meshes, volumes, particles                      9
+Family G  Molecular and structural                                    5
+Family H  Provenance and reproducibility infrastructure              11
+Family I  Declarative figure grammars and publishing                 21
+Family J  Instrument-style plotting and analysis                     11
+Family K  Realtime and telemetry                                      3
+Family L  Array, format and earth-science plumbing                    7
+Family M  Colour and colour-vision utilities                          4
+                                                                   ----
+                                                                    163
+
+What that inventory says, before any of the detail:
+
+Solved, and solved for years: slicing and projecting with a named operator;
+marginalising over undrawn axes with credible contours; value plus uncertainty
+in independent colour channels; support as a channel through per-pixel counting;
+image-based data products that carry their own parameter space; provenance
+capture in a visualisation pipeline; declarative figure grammars that regenerate
+a figure from a spec.
+
+Partly solved: uncertainty propagated through a dimension reduction (UADAPy);
+probabilistic isosurfaces (UVisBox, MAGIC, and the papers behind them, none of it
+in a shipping general tool); data embedded in a figure (pydfig, LLM-Native
+Figures, Cinema, and Vega's own dataset block, all recent and all partial).
+
+Not solved by any tool found: a single native binary that does the reduction,
+the rendering, the uncertainty propagation and the CSV export from one scene
+description, and states the reduction on the figure face in words and numbers a
+reviewer can check. That is the gap Deixis occupies, and section 6 says exactly
+how narrow it is.
+
+
+3. METHOD, AND WHAT "OPENED" MEANS
+
+Every tool was reached by its own site or repository page and the page text was
+read on 20 December 2026. Where the first URL failed (dead host, TLS error, 403,
+or a page that returns only a shell with no content) an alternate was tried and
+the one that worked is the one printed. Four tools were dropped for that reason
+rather than described from memory: PointillViz, OpenSceneGraph, ImageVis3D's
+original Utah page, and the GeoVISTA site. Where a fact below is about a
+capability I could not see on the page, it is not stated.
+
+Licences are recorded only where the page displayed one. They are not part of
+the decision for Deixis, which is being written from scratch in Rust, but phase
+2 records them for anything that might be adopted as a test oracle or a
+reference implementation.
+
+Version numbers are printed where the page displayed one. "Active" means the
+project site or repository shows current activity, a 2025 or 2026 release, or a
+release cadence that has not stopped. "Dormant" means the last visible release
+is years old. "Unknown" means the page gave no date either way and I did not
+infer one.
+
+=============================================================================
+THE INVENTORY, FAMILY BY FAMILY
+=============================================================================
+
+FAMILY A  GENERAL-PURPOSE SCIENTIFIC VISUALISATION FRAMEWORKS   18 tools
+=============================================================================
+
+A1  ParaView  |  https://www.paraview.org/
+    C++/Qt/Python over VTK. Active, Kitware, yearly releases.
+    Desktop application for general-purpose scientific visualisation: read,
+    filter, render, and inspect meshes, volumes, particles and time series.
+    200+ readers; slice, clip, threshold, contour, stream tracer, glyph, warp;
+    transfer-function volume rendering; time animation and camera animation;
+    multiple views in one layout with linked selection; spreadsheet and chart
+    views; Python scripting with trace-to-script; plugin filters; client-server
+    remote rendering; web clients through trame and Glance; VR; Cinema export;
+    Catalyst in-situ adaptor.
+    ADV  trace-to-script turns a GUI session into re-runnable code; Cinema
+    export writes a camera-and-parameter database of images; in-situ adaptor;
+    remote rendering; coordinated multi-view.
+
+A2  VisIt  |  https://wci.llnl.gov/simulation/computer-codes/visit
+    C++/Qt/Python, plugin architecture. Active, LLNL.
+    Interactive, scalable visualisation, animation and analysis, from one
+    workstation to 10^5 cores on a leadership-class machine.
+    Database plugins for 100+ formats; operators (slice, threshold, contour,
+    clip, reflect, transform) and a calculator for derived quantities; scalar and
+    vector fields on 2D/3D structured, adaptive and unstructured meshes;
+    animation over time; Python and CLI scripting; session files; host profiles
+    for remote batch rendering; parallel and distributed rendering; Cinema
+    export; keyframing; expressions.
+    ADV  expressions build new fields from existing ones inside the tool;
+    session files reproduce a whole visualisation; parallel rendering at scale;
+    host profiles.
+
+A3  VTK  |  https://vtk.org/
+    C++ with Python/Java/Tcl wrappers, WebAssembly build. Active, Kitware.
+    The library almost everything else in this document is built on.
+    Pipeline of sources, filters and mappers; polygon and volume rendering;
+    hardware and software volume rendering; ray tracing through OSPRay/ANARI;
+    parallel (MPI) pipeline; reader/writer set for most scientific formats;
+    interaction widgets; Qt and web integration; image processing; meshes;
+    glyphing; scalar bars; camera and light control; offscreen rendering.
+    ADV  the widget set (interactive handles in the scene); parallel pipeline;
+    ray-traced rendering of the same scene; a build that runs in a browser.
+
+A4  VTK-m  |  https://m.vtk.org/
+    C++ header library, device-portable. Active.
+    Visualisation algorithms written once and run on CPUs and accelerators
+    (CUDA, HIP, SYCL, OpenMP). It is the compute layer under Ascent and under
+    VisIt's newer filters.
+    Device-adapter abstraction; worklets; contour, slice, threshold, gradient,
+    clip; coordinate systems and cell metrics; ND histogram; contour tree;
+    particle advection; point-to-cell interpolation; in-situ friendly design.
+    ADV  same filter code on GPU and CPU; contour tree and ND histogram as
+    first-class data products rather than pictures.
+
+A5  VTK.js  |  https://kitware.github.io/vtk-js/docs/
+    JavaScript, WebGL. Active.
+    The VTK pipeline and rendering model in a browser, which is what most
+    medical and scientific web viewers are built from.
+    Readers (VTP, VTI, OBJ, STL, DICOM); volume rendering; slice views; widgets;
+    transfer functions; camera and light control; offscreen rendering; easy to
+    embed in a page.
+    ADV  a full render window in a web page with no server; widget handles.
+
+A6  yt  |  https://yt-project.org/
+    Python (NumPy, Cython). Active, community.
+    Analysis and visualisation of volumetric and multi-resolution data, born in
+    astrophysics and general enough to be used elsewhere.
+    Unit-aware field system with derived fields; slices, projections, profiles
+    and phase plots where the reduction is a named argument; weight fields;
+    volume rendering; SPH, AMR and octree data; yt_idv interactive GPU renderer;
+    analysis modules (clump finding, halo mass function, light cones); notebook
+    use; parallel analysis.
+    ADV  units carried through every operation; the reduction operator is an
+    argument of the plot call, so the figure knows how it was reduced; GPU
+    interactive renderer.
+
+A7  Inviwo  |  https://www.inviwo.org/
+    C++/OpenGL with Python. BSD. Active, Linkoping University.
+    Rapid prototyping framework for data-processing and visualisation
+    pipelines, with a visual network editor.
+    Processor network edited on screen; workspaces saved, modified and reused on
+    other data; Python integration for processors and for driving the network;
+    GPU volume raycasting; transfer functions; VTK bridge; plugin modules;
+    multiple canvases in one workspace.
+    ADV  the pipeline is itself a saved document, which is provenance by
+    construction; user code slots into the network as a processor.
+
+A8  OpenSpace  |  https://www.openspaceproject.com/
+    C++/OpenGL, Lua scene scripting. Active, Linkoping University with NASA and
+    ESA data.
+    Interactive visualisation of the known universe: planets, missions,
+    volumetric astro data, time-dependent sky.
+    Time as a first-class control, forwards and backwards; image and volume
+    assets; globes and maps; camera paths and scripted tours; Lua scene graph;
+    dome and VR output; session recording; mission profiles (New Horizons,
+    Rosetta, and others); screenspace and globe rendering.
+    ADV  time is an axis you scrub and the scene is a function of it; scripted
+    camera choreography; dome and VR output; the scene description is a script.
+
+A9  Mayavi  |  https://docs.enthought.com/mayavi/mayavi/
+    Python over VTK. Active.
+    3D scientific data visualisation and plotting in Python.
+    mlab one-liners and an object-oriented pipeline (sources, filters, modules);
+    volume rendering; glyphs; iso-surfaces; streamlines; custom colormaps;
+    animation and movie recording; offscreen rendering; mayavi2 application with
+    a pipeline tree; plugins; TVTK datasets.
+    ADV  both a one-line API and the full pipeline object model; offscreen batch
+    rendering for figure farms.
+
+A10  PyVista  |  https://pyvista.org/
+    Python over VTK. MIT. Active.
+    3D plotting and analysis made easy: a Pythonic layer on VTK with plotting,
+    mesh analysis and export.
+    Plotter with subplots; glyphs; slicing; threshold; contours; volume
+    rendering; composite and multiblock datasets; camera and lighting helpers;
+    export to HTML (vtk.js) and glTF; trame app integration; pyvista-xarray
+    bridge for labelled arrays; offscreen rendering; notebook widgets.
+    ADV  export to a self-contained HTML scene; export to glTF; a labelled-array
+    bridge so a DataArray becomes a plottable object.
+
+A11  Vistle  |  https://vistle.io/
+    C++/OpenGL, client-server. Active, HLRS.
+    Distributed data-parallel scientific visualisation, with VR as a first-class
+    output.
+    Module network; data-parallel execution across a cluster; remote
+    client-server rendering; VR and CAVE output; isosurface, cut, contour,
+    texture and volume modules; interactive control of a running session;
+    support for very large meshes.
+    ADV  the render runs where the data is and the user sits elsewhere; VR/CAVE
+    as a supported target, not a demo.
+
+A12  MegaMol  |  https://megamol.org/
+    C++/OpenGL, plugin modules. Active, University of Stuttgart.
+    Cross-platform visualisation framework aimed at particle-based, molecular
+    and materials data.
+    Plugin modules assembled into a render graph; project files describe the
+    graph; GPU raycasting; particle and atom rendering; isosurfaces; molecular
+    and materials-specific readers; multi-view and tiled output; in-situ and
+    remote variants used in HPC projects.
+    ADV  the render graph is a saved project, so a view is reproducible from a
+    file; purpose-built particle and molecular renderers.
+
+A13  SCIRun  |  https://sciinstitute.github.io/SCIRun/
+    C++/Qt, dataflow. Active (SCI Institute, University of Utah).
+    Problem-solving environment built as a dataflow network of modules, used for
+    bioelectric field simulation and visualisation.
+    Module network with typed ports; visualisation modules; field and mesh data
+    types; interactive viewers; network saved and reloaded; scriptable.
+    ADV  the network is the document: the computation and the picture live in
+    the same saved graph.
+
+A14  OpenWalnut  |  https://openwalnut.org/
+    C++/Qt/OpenGL, modular. Active (University of Leipzig).
+    Modular visualisation system for medical and bio-signal data.
+    Module graph; shared in-memory datasets so modules do not copy; navigation
+    slices; fibre and DTI toolboxes; ROI drawing; isosurfaces; multiple views.
+    ADV  zero-copy dataset sharing across modules; toolboxes as installable
+    feature sets.
+
+A15  Voreen  |  https://www.uni-muenster.de/Voreen/
+    C++/OpenGL, processor network, Python. Active (University of Munster).
+    Volume rendering framework, and the base of a large body of uncertainty
+    visualisation research.
+    Processor network with a visual editor; 1D, 2D and 3D transfer functions;
+    linked 2D/3D views; ROI and masking; volume rendering modes; Python
+    scripting; plugin processors; used for ensemble and uncertainty display.
+    ADV  multi-dimensional transfer functions; a processor network you can
+    extend without recompiling; linked views across 2D and 3D.
+
+A16  ViSUS and ImageVis3D  |  https://visus.org/
+    C++/OpenGL, out-of-core streaming. Active (SCI Institute).
+    Progressive-access visualisation of data far larger than memory.
+    IDX data format with multi-resolution hierarchy; streaming from disk or a
+    remote server; out-of-core volume rendering; transfer functions; time series;
+    ImageVis3D as the desktop viewer over it.
+    ADV  progressive streaming so the first useful image arrives before the data
+    does; a format designed for access patterns rather than storage.
+
+A17  F3D  |  https://f3d.app/
+    C++/OpenGL/VTK. BSD-3. Active.
+    Fast, minimal, scriptable 3D viewer for the command line, file managers and
+    CI.
+    Wide format support (VTK, glTF, STL, OBJ, STEP, DICOM, and more); animation
+    playback; physically based and ray-traced rendering; headless screenshot and
+    thumbnail generation; plugin SDK for file-manager integration; simple CLI.
+    ADV  headless rendering to an image from a script, which is how a figure
+    becomes a build artifact.
+
+A18  trame  |  https://kitware.github.io/trame/
+    Python, Vue.js front end over VTK/ParaView. Apache-2.0. Active, Kitware.
+    Framework for turning a visualisation script into a web application without
+    writing JavaScript.
+    Single-file app model; layouts and widgets; trame-vtk, trame-deckgl and other
+    widget bundles; server-side rendering with the client as a thin viewer;
+    multi-user; deployable as a desktop app or a service.
+    ADV  one script serves both a native window and a browser; the heavy work
+    stays server-side.
+
+=============================================================================
+FAMILY B  IN-SITU, IMAGE-BASED AND LARGE-DATA RENDERING            7 tools
+=============================================================================
+
+B1  Ascent  |  https://ascent.readthedocs.io/en/latest/
+    C++, built on VTK-m and Conduit. Active, LLNL, used on exascale machines.
+    Flyweight in-situ visualisation and analysis for multi-physics HPC
+    simulations: the simulation calls it, it renders and extracts without
+    writing the whole dataset to disk.
+    Actions described in a runtime document; renders to images; extracts (data,
+    histograms, contours); queries that trigger an action when a condition is
+    met; runs on GPUs through VTK-m; MPI-aware; the same script works in-situ and
+    post-hoc.
+    ADV  queries that fire a render only when something interesting happens;
+    extracts, so what leaves the machine is a data product rather than a picture;
+    the same pipeline runs inside and outside the simulation.
+
+B2  SENSEI  |  https://sensei-insitu.readthedocs.io/en/stable/
+    C++ interface, several backends. Active, DOE.
+    A common in-situ interface so a simulation can be written once and analysed
+    by whichever backend is available.
+    Adaptors for simulation codes; backends including Catalyst, Ascent, VisIt
+    libsim and a Python backend; analysis scripts in Python; data adaptors for
+    meshes and particles.
+    ADV  backend-agnostic: the analysis is portable across visualisation systems
+    instead of being locked to one.
+
+B3  Catalyst  |  https://www.kitware.com/accelerate-insight-with-in-situ-analysis-and-catalyst/
+    C++/Python, ParaView pipeline. Active, Kitware.
+    ParaView's in-situ bridge: the full ParaView filter and render pipeline made
+    callable from a running simulation.
+    Python scripts define the pipeline; renders and writes extracts; works with
+    Conduit-described data; Catalyst 2 separates the API from the ParaView
+    version; parallel.
+    ADV  a simulation can carry an arbitrary ParaView pipeline without shipping
+    data to disk.
+
+B4  Cinema and Cinema:Deep  |  https://cinemascience.github.io/
+    Specification plus toolkit (C++/Python/JavaScript). Active, LANL.
+    Image-based analysis: instead of moving the data, render a database of
+    images over a parameter space and explore the database.
+    Cinema databases (C/I/S/D family of specifications); a parameter space stored
+    beside the images; viewers that let you move through camera, time and filter
+    parameters; query by image; Cinema:Deep adds learned interpolation and
+    organisation over the image database; export from ParaView and VisIt.
+    ADV  the exported artifact is a parameterised image database, not a single
+    picture, so a reader can navigate the space the author chose; deep models
+    that answer queries the database did not render.
+
+B5  VAPOR  |  https://www.vapor.ucar.edu/
+    C++/Qt/OpenGL with Python API. Active, NCAR.
+    3D visualisation of geoscience and CFD simulation output, built around
+    time-varying volumetric data.
+    Volume rendering with transfer functions; flow integration (streamlines and
+    path lines in unsteady flow); animation over time; Python scripting and
+    Jupyter use; session files; terrain and georeferencing; WRF and NetCDF
+    readers.
+    ADV  unsteady flow integration as a first-class operation; session files that
+    reproduce a figure; Python driving the same renderer as the GUI.
+
+B6  ParaView Glance  |  https://kitware.github.io/paraview-glance/
+    JavaScript over VTK.js. Active.
+    Minimal web viewer for a scene exported from ParaView or VTK.
+    Loads VTP/VTI/OBJ/STL/glTF/DICOM; volume and surface rendering; camera
+    controls; runs entirely in the page.
+    ADV  a scene becomes a file a collaborator opens in a browser with no
+    install.
+
+B7  Tomviz  |  https://www.tomviz.org/
+    C++/Qt/Python, ITK. Active, Kitware.
+    Tomographic reconstruction and visualisation for nanoscale materials, with
+    the reconstruction pipeline inside the viewer.
+    Alignment and reconstruction operators; volume rendering; label maps;
+    animation; Python scripting with the same API as the GUI; live update from
+    instruments (3.1); data and pipeline saved together.
+    ADV  live data: the viewer updates as the instrument acquires; the
+    reconstruction history is part of the session.
+
+
+=============================================================================
+FAMILY C  N-D IMAGE, VOLUME AND MICROSCOPY VIEWERS               22 tools
+=============================================================================
+
+C1  napari  |  https://napari.org/
+    Python, Qt, GPU through vispy. Active, community, Chan Zuckerberg funded.
+    Fast interactive viewer for multi-dimensional images in Python.
+    nD display with axis sliders; layer model (image, labels, points, shapes,
+    tracks, surfaces, vectors); lazy slicing of arrays too large for memory;
+    GPU rendering; in-app IPython console so every GUI action has a Python
+    equivalent; plugins through magicgui; headless screenshot; 2D and 3D in the
+    same window.
+    ADV  the console beside the canvas: anything done by hand can be done by
+    code and vice versa; lazy slicing; a plugin API that other labs build
+    domain viewers from.
+
+C2  napari hub  |  https://napari-hub.org/
+    Web registry. Active.
+    The plugin index for napari: what exists, who maintains it, what it needs.
+    ADV  plugin discovery and compatibility metadata as infrastructure.
+
+C3  ImageJ and Fiji  |  https://imagej.net/software/fiji/
+    Java; Fiji is the batteries-included distribution. Active, community.
+    The reference open image-analysis application for microscopy.
+    nD image handling through ImgLib2; ROI manager with named regions; macro
+    language and Jython/JavaScript scripting; macro recorder; results tables;
+    histograms, profiles, plot windows; 3D Viewer; BigDataViewer; hundreds of
+    plugins (registration, deconvolution, tracking, colocalisation); batch mode.
+    ADV  the ROI manager, so a region is a named object that every later
+    operation refers to; the macro recorder, so an action becomes code; results
+    tables that stay data instead of becoming text.
+
+C4  Icy  |  https://icy.bioimageanalysis.org/
+    Java, VTK for 3D. Active, Institut Pasteur.
+    Open source image analysis software for bioimaging, built around protocols.
+    Sequence model for nD data; ROI and 3D ROI; visual protocol editor that
+    chains algorithms into a reusable pipeline; plugin repository; JavaScript
+    scripting; 3D viewer.
+    ADV  the visual protocol: an analysis is a document, not a menu sequence.
+
+C5  BigDataViewer  |  https://imagej.net/plugins/bdv/
+    Java, ImgLib2. Active, MPI-CBG.
+    Viewer for large nD image data, used as the display layer for several
+    microscopy pipelines.
+    Arbitrary slicing of multi-resolution data; many transformed sources
+    overlaid; multi-view and multi-window; affine transform composition; XML/HDF5
+    and N5/Zarr backends; browser (BigDataViewer Playground) variants.
+    ADV  arbitrary slicing through composed transforms, so the view is a
+    coordinate mapping rather than a stack of images.
+
+C6  3D Slicer  |  https://www.slicer.org/
+    C++/Qt/Python, plugins. Active, BWH and Kitware.
+    Image computing platform for medical imaging: read, segment, register,
+    visualise, measure.
+    DICOM handling; segmentation with editors; registration; markups and
+    measurements; volume and surface rendering with transfer functions; scene
+    file (.mrml) that holds data and display together; scripted modules in
+    Python; extension manager; subject hierarchy; web engine views; VR.
+    ADV  the scene file is the whole session; a user can write a module and it
+    appears in the application like a built-in.
+
+C7  MITK  |  https://www.mitk.org/
+    C++/Qt, BlueBerry plugin framework. Active, DKFZ.
+    Medical Imaging Interaction Toolkit: an application framework rather than
+    one application.
+    Plugin framework; data storage tree; multiple render windows with linked
+    cameras; transfer functions; segmentation and registration; Python bindings;
+    plugin and module generators; statistics module.
+    ADV  the framework is designed so a group builds its own application on it;
+    plugin generators for new modules.
+
+C8  ITK-SNAP  |  http://www.itksnap.org/
+    C++/Qt, ITK. Active, University of Pennsylvania.
+    Segmentation tool for 3D medical images with manual and semi-automatic
+    labelling.
+    Multi-label segmentation; active contour (snake) evolution; paintbrush and
+    polygon tools; 3D surface rendering of labels; linked orthogonal slice views;
+    workspace files; DICOM and NIfTI.
+    ADV  semi-automatic segmentation: the user seeds and an algorithm expands,
+    which is the difference between drawing and measuring.
+
+C9  MeVisLab  |  https://www.mevislab.de/
+    C++/Qt, module network, Python. Commercial with free tier. Active, MeVis.
+    Development environment for medical imaging applications built from a module
+    network.
+    Module network editor; GUI designer; Python scripting; DICOM; volume
+    rendering with advanced transfer functions; measurement and interaction
+    modules; deployable as a standalone application.
+    ADV  a GUI designer over a module network: an application can be assembled
+    without writing one.
+
+C10  Imaris  |  https://imaris.oxinst.com/
+    C++ commercial. Active, Oxford Instruments.
+    Microscopy image analysis and 3D/4D visualisation, built around objects
+    rather than pixels.
+    Surface, filament, spot and cell tracking objects with per-object
+    measurements; time series; animation and movie export; statistics on
+    objects; measurement points; extension API (ImarisXT); batch.
+    ADV  objects carry measurements, so the figure and the numbers come from the
+    same segmentation.
+
+C11  Amira and Avizo  |  https://www.thermofisher.com/us/en/home/electron-microscopy/products/software-em-3d-vis/amira-software.html
+    C++ commercial. Active, Thermo Fisher.
+    3D imaging software for biology, materials and geoscience, with
+    reconstruction and measurement workflows.
+    Segmentation and labelling; surface generation and simplification; volume
+    rendering; measurement and analysis; animation; project files; workflow
+    automation; Avizo is the materials-science packaging.
+    ADV  reconstruction, segmentation and measurement in one document, which is
+    why it is still the default in electron microscopy.
+
+C12  ilastik  |  https://www.ilastik.org/
+    Python (vigra, scikit-learn), Qt. Active, EMBL.
+    Interactive machine-learning segmentation and analysis for microscopy.
+    Pixel classification with live preview; object classification; tracking;
+    autocontext; headless mode for batch; Fiji and napari integration;
+    uncertainty display of classifier confidence.
+    ADV  live preview of a trained classifier over the whole image; headless
+    batch so a trained pipeline runs over thousands of images.
+
+C13  Neuroglancer  |  https://github.com/google/neuroglancer
+    TypeScript/WebGL. Active, Google.
+    Web viewer for very large 3D and 4D volumetric data, the reference viewer for
+    connectomics-scale datasets.
+    Multi-resolution chunked volumes; arbitrary coordinate spaces with composed
+    transforms; image, segmentation, point and annotation layers; per-layer
+    shaders; proofreading tools; the entire state of the view encoded in the URL;
+    Python integration; supports Zarr, N5, precomputed and DICOM.
+    ADV  the URL is the session: a view with its layers, colours and position is
+    a link that reproduces exactly; user-supplied shaders per layer.
+
+C14  webKnossos  |  https://webknossos.org/
+    Scala/JavaScript, WebGL. Active, scalable minds.
+    Browser-based 3D microscopy with collaborative annotation and proofreading.
+    Skeleton and volume annotation; flight and oblique modes; task distribution
+    to annotators; dataset sharing and publishing; REST API; Zarr and WKW
+    backends; time series.
+    ADV  annotation as a distributed workflow with tasks and quality control; a
+    published dataset is a link.
+
+C15  CATMAID  |  https://catmaid.readthedocs.io/en/stable/
+    Python/Django with a JavaScript client. Active, community.
+    Collaborative annotation toolkit for massive image data, built for neural
+    circuit reconstruction.
+    Skeleton tracing; connector nodes and synapses; a graph of annotated
+    structure; multiple users on one dataset; API and export; tile sources.
+    ADV  the annotation is a graph, so the analysis and the display share one
+    structure.
+
+C16  Vitessce  |  https://vitessce.io/
+    JavaScript/React, Python and R wrappers. MIT. Active, Harvard Medical School.
+    Web framework for visual integration of spatial single-cell and imaging
+    data.
+    Coordinated multiple views (scatterplot, spatial, heatmap, genome browser,
+    image); a JSON view config declares the views, the data sources and the
+    coordination; plugins; Zarr and OME-TIFF sources; embeddable in a page.
+    ADV  the config is the figure: what is shown and how views are linked is a
+    declarative document, not a set of clicks.
+
+C17  Vizarr  |  https://github.com/hms-dbmi/vizarr
+    JavaScript (deck.gl). Active.
+    Minimal viewer for OME-Zarr images in the browser.
+    Multiscale image layers; channel controls and colormaps; viewport state in
+    the URL; no server needed.
+    ADV  the view state is in the URL; reads the same Zarr the analysis reads.
+
+C18  HiGlass  |  https://higlass.io/
+    JavaScript, tile server in Python. Active, Harvard.
+    Genome browser and linked multi-view viewer for large genomic matrices.
+    Synchronised 1D and 2D tracks; view config JSON; tile server for large
+    matrices; linked zooming and location across views; plugin tracks.
+    ADV  a view config file that reproduces a multi-view layout exactly.
+
+C19  NiiVue  |  https://niivue.com/
+    JavaScript, WebGL2. Active, University of South Carolina.
+    Web viewer for neuroimaging: voxels, meshes, tractography, drawing.
+    Volume and mesh rendering; tractography; drawing and ROI; a documented
+    JavaScript API so the scene can be driven from code; scripting and embedding;
+    NIfTI, mesh and tract formats.
+    ADV  the same scene is reachable from a script and from the UI.
+
+C20  VolView  |  https://volview.kitware.com/
+    JavaScript over VTK.js. Active, Kitware.
+    Browser radiology viewer with clinical-style tools and no server.
+    DICOM and NIfTI; layouts; paint and contour tools; measurements; window and
+    level; volume rendering with presets; runs entirely client-side.
+    ADV  clinical interaction tools with zero installation.
+
+C21  CELLxGENE  |  https://cellxgene.cziscience.com/
+    Python/JavaScript. Active, Chan Zuckerberg Initiative.
+    Explorer for single-cell datasets, with statistics computed next to the plot.
+    Embedding scatter plots; gene expression colouring; differential expression
+    computed on the current selection; cell type annotation; dataset portal.
+    ADV  the statistic is computed for the selection the reader made, in the same
+    view, rather than being a number from a paper.
+
+C22  MatterViz  |  https://github.com/janosh/matterviz
+    Svelte/TypeScript/Three.js, Python wrapper. MIT. Active.
+    Interactive browser visualisations for materials science, as reusable
+    components.
+    Crystal structures and trajectories; volumetric data; band structures and
+    density of states; phase diagrams and convex hulls; Fermi surfaces and
+    Brillouin zones; 2D/3D plotting library; runs in a page, a notebook and a
+    VS Code extension.
+    ADV  domain plot types as components that can be dropped into any page; the
+    same figure in three hosts.
+
+=============================================================================
+FAMILY D  MULTIVARIATE AND STATISTICAL EXPLORATION               22 tools
+=============================================================================
+
+D1  GGobi  |  https://github.com/ggobi/ggobi
+    C/GTK. Dormant (descendant of XGobi; the ideas outlived the code).
+    Interactive exploration of multivariate data through multiple linked views.
+    Scatterplots, parallel coordinates, barcharts and spine plots in one window;
+    brushing in any view propagates to all; grand tour and guided tour animation;
+    plugin architecture; XML data format; colour and glyph mapping.
+    ADV  the guided tour: the projection is chosen by an algorithm that seeks
+    structure, and the reader watches it move; brushing across heterogeneous
+    views.
+
+D2  XmdvTool  |  https://davis.wpi.edu/xmdv/
+    C++/Qt. Dormant in practice (last research activity mid-2010s).
+    Interactive visual exploration of multivariate data, the reference
+    implementation of several classic techniques.
+    Scatterplots, star glyphs, parallel coordinates, dimensional stacking and
+    pixel-oriented displays; brushing in screen, data and structure space;
+    zooming, panning and distortion; dimension masking and reordering;
+    hierarchical clustering with tree-maps and modified Tukey box plots;
+    customisable colour assignment.
+    ADV  brushing in structure space (select a cluster, not a region); dimension
+    masking and reordering as first-class controls; five coordinated display
+    methods over one dataset.
+
+D3  Mondrian  |  https://cran.r-project.org/package=Mondrian
+    Java. Dormant.
+    Data visualisation tool for exploratory data analysis in the GGobi
+    tradition.
+    Scatterplots and scatterplot matrices; parallel coordinates; barcharts;
+    linked highlighting; query by brushing; subsetting.
+    ADV  the query is drawn, not typed: a selection is a geometric object in the
+    plot.
+
+D4  Glue  |  https://glueviz.org/
+    Python (NumPy, Matplotlib, SciPy). Active.
+    Multi-dimensional linked-data exploration: brushing and linking across many
+    datasets and many views.
+    Scatterplots, histograms, images (2D and 3D); selections propagate to every
+    view; user-defined logical links between datasets; full Python scripting;
+    subset extraction; statistics of the selection; astronomy and medical use.
+    ADV  user-specified links between different datasets, so a selection in one
+    dataset can be resolved in another; the link is a declared object.
+
+D5  Voyager 2  |  https://vega.github.io/voyager/
+    JavaScript, Vega-Lite underneath. Active, University of Washington.
+    Browsable recommendation for multivariate data: partial chart specifications
+    are completed by a recommender.
+    Faceted small multiples; wildcard fields in the specification; automatic
+    chart recommendations ranked by statistical interestingness; related-views
+    suggestions; export of the resulting Vega-Lite spec.
+    ADV  the specification can be partial and the tool fills the rest; the
+    recommendation is ranked by a statistical test, not by taste.
+
+D6  Datashader  |  https://datashader.org/
+    Python, Numba, Dask, CUDA. Active, HoloViz.
+    Graphics pipeline for very large datasets: aggregate into a raster with an
+    explicit reduction, then shade it.
+    Canvas with a named aggregation per pixel (count, any, sum, mean, min, max,
+    std, var, first, last); separate shading stage with colormaps and transfer
+    functions; Dask and GPU distribution; spreads (dynspread) to make sparse
+    counts visible; range and axis handling; export of the aggregated array.
+    ADV  the reduction is a named argument of the pipeline, so the image knows
+    what it is; the count channel is the support channel; it works at billions
+    of points because it never draws a point.
+
+D7  HoloViews  |  https://holoviews.org/
+    Python, version 1.23.2. Active, HoloViz.
+    Annotate data and let it visualise itself: declarative elements over many
+    plotting backends.
+    Element types (Curve, Image, Points, HeatMap, ...); operations that transform
+    elements; layouts and overlays; streams bound to widgets for interactivity;
+    DynamicMap for data-dependent views; backends including Bokeh, Matplotlib and
+    Plotly.
+    ADV  streams: a widget is bound to a parameter of the plot function, so
+    interaction is declarative; the same declaration renders through different
+    backends.
+
+D8  hvPlot  |  https://hvplot.holoviz.org/
+    Python, version 0.13.0. Active, HoloViz.
+    A .hvplot() accessor on pandas and xarray objects that produces HoloViews
+    plots.
+    One call per plot type; grouping and faceting arguments; widgets for
+    dimensions; Datashader integration for large data; explorer GUI that builds a
+    plot interactively and emits the code for it.
+    ADV  the explorer generates the code from the interaction, so the click
+    becomes a reproducible call.
+
+D9  Panel  |  https://panel.holoviz.org/
+    Python. Active, HoloViz.
+    Data apps in Python: widgets, layouts and templates around a plot.
+    Widget set; reactive and param-based linking; templates; servable apps;
+    HoloViews, hvPlot, Datashader and Matplotlib integration; pipelines;
+    authentication; embedding in notebooks and pages.
+    ADV  a figure becomes an application without a front-end rewrite; the widget
+    state is code.
+
+D10  Tableau  |  https://www.tableau.com/products/desktop
+    C++/Java commercial. Active, Salesforce.
+    Visual analytics application built on a drag-and-drop grammar of graphics.
+    Connect to many sources; shelves for dimensions and measures; dashboards;
+    actions that filter one view from another; parameters; calculated fields;
+    story points; statistics and trend lines; extensions API; public sharing.
+    ADV  dashboard actions: a selection in one view drives the others, which is
+    coordinated multiple views without code; story points sequence a narrative
+    through states of the same workbook.
+
+D11  Spotfire  |  https://www.spotfire.com/
+    Commercial, in-memory engine. Active, Cloud Software Group.
+    Analytics platform with a strong in-memory engine and guided analytics.
+    In-memory data engine; marking (linked brushing) across views; filters and
+    property controls; data functions in Python and R; mods (extensions);
+    automation services; on-demand detail views.
+    ADV  property controls plus data functions make a parameterised analytic
+    application; on-demand views fetch detail for the current selection only.
+
+D12  JMP  |  https://www.jmp.com/support/help/en/19.2/jmp/linked-analyses.shtml
+    Commercial, C++. Active, SAS.
+    Statistical discovery software where graphs and statistics are linked.
+    Graph Builder with drag-and-drop zones; linked analyses where a selection in
+    one report filters every other report; data filter; column switcher;
+    profiler for models; design of experiments; JSL scripting language.
+    ADV  the column switcher swaps one variable for another without rebuilding
+    the analysis, which is the interactive form of "same plot, different axis";
+    the profiler explores a fitted model's response surface interactively.
+
+D13  Orange  |  https://orangedatamining.com/
+    Python/Qt, visual programming. Active, University of Ljubljana.
+    Data mining and visualisation as a workflow of widgets.
+    Widget canvas with typed links; visualisation widgets (scatterplot, box plot,
+    mosaic, heatmap); statistics and model widgets; saved workflows; add-ons;
+    Python scripting inside widgets.
+    ADV  the workflow is the document; add-ons extend the widget set.
+
+D14  loon  |  https://great-northern-diver.github.io/loon/
+    R over Tcl/Tk. Active, Iowa State University.
+    Extensible interactive statistical data visualisation for exploratory
+    analysis.
+    Linked plots with brushing; navigation graph recording which plots you moved
+    between; context menus; l_save and l_export; colour and glyph mapping; a
+    teaching-oriented API.
+    ADV  the navigation graph: the path a reader took through the views is
+    recorded as a graph and can be saved, which is provenance of exploration
+    rather than of computation.
+
+D15  cranvas  |  https://ggobi.github.io/cranvas.org/
+    R over Qt. Dormant.
+    Interactive graphics for R in the GGobi style.
+    Linked plots; brushing and linking; mutaframes (data frames that notify
+    plots when they change); qtbase widgets; plumbr for recording and replaying
+    interactions in tests.
+    ADV  mutaframes: the data object notifies the views, so a change propagates
+    without the user re-plotting; plumbr records interaction sequences for
+    testing.
+
+D16  crosstalk  |  https://rstudio.github.io/crosstalk/
+    R and JavaScript. Active, Posit.
+    Shared selection and filter state between HTML widgets on one page.
+    A selection handle that several widgets read and write; filter handles;
+    no server needed; works with plotly, leaflet, DT and others.
+    ADV  linked brushing in a static page, with the selection as a shared object
+    rather than a callback.
+
+D17  tourr  |  https://cran.r-project.org/package=tourr
+    R. Active.
+    Tour methods for exploring high-dimensional data as animated projections.
+    Grand tour, guided tour, little tour, local tour; projection pursuit indices;
+    display methods; animation; saveable tour paths.
+    ADV  the projection is an animation, so a high-dimensional structure is read
+    as motion; guided tours optimise an index while the reader watches.
+
+D18  detourr  |  https://cran.r-project.org/package=detourr
+    R with a JavaScript display. Active.
+    Tours in the browser.
+    Tour displays rendered in HTML; slice and sage tours; little tour; embedding
+    of tour state in a page.
+    ADV  a tour that runs in a shared page rather than in a local R session.
+
+D19  spinifex  |  https://cran.r-project.org/package=spinifex
+    R. Active.
+    Manual and guided tours with explicit control of the projection path.
+    Manual tour where the user steers the basis; tour paths defined as data;
+    grand tour; projection pursuit; animation frames.
+    ADV  the path through projection space is a declared object, so the sequence
+    of views is itself reproducible.
+
+D20  liminal  |  https://sa-lee.github.io/liminal/
+    R. Active.
+    Multivariate visualisation with tours and non-linear embeddings.
+    Tour displays; links between a tour and an embedding; limn_tour; integration
+    with UMAP, t-SNE and PCA objects; interactive display.
+    ADV  a tour and an embedding shown together, which exposes what the
+    embedding distorted.
+
+D21  High-D  |  https://www.high-d.com/
+    Web application. Commercial. Active.
+    Parallel-coordinates analytics for high-dimensional tables.
+    Parallel coordinates with all columns at once; hover detail with the overview
+    kept in context; outlier detection; hierarchical clustering with
+    aggregation; brushing; story export.
+    ADV  aggregation of lines into clusters before drawing, so the picture stays
+    readable at scale; detail on demand without losing the overview.
+
+D22  imMens  |  https://github.com/uwdata/imMens
+    JavaScript/WebGL research prototype. Dormant.
+    Real-time visual querying of billions of data points through precomputed
+    data cubes and GPU rendering.
+    Binned data tiles; data cube aggregation; brushing at interactive rates;
+    coordinated views; the architecture that later informed Datashader and
+    similar systems.
+    ADV  the data cube: aggregation happens before the query, which is why
+    brushing stays interactive at billions of rows.
+
+
+=============================================================================
+FAMILY E  UNCERTAINTY, INFERENCE AND SENSITIVITY                 23 tools
+=============================================================================
+
+E1  GetDist  |  https://getdist.readthedocs.io/en/latest/
+    Python, matplotlib. Active, cosmologists' standard.
+    Analysis and plotting of Monte Carlo samples, with marginalisation as the
+    default operation.
+    1D and 2D marginalised posteriors with kernel density estimation; triangle
+    plots; best-fit and credible limits; subplot plotter for arbitrary panels;
+    LaTeX and text tables of limits; a GUI program; settings object controlling
+    every aspect; three-dimensional plots.
+    ADV  every panel is a marginalisation over the parameters not drawn, and the
+    tool knows which; the same samples produce both the figure and the table of
+    numbers.
+
+E2  corner.py  |  https://corner.readthedocs.io/en/latest/
+    Python, matplotlib. Active.
+    Scatterplot matrix of one- and two-dimensional projections of samples.
+    corner.corner over a sample array; quantile contours; truths marked on every
+    panel; overplotting of several sample sets; configurable ranges and labels;
+    returns the figure for further editing.
+    ADV  truths drawn on every projection at once, so the reader sees where the
+    generating value falls in each marginal.
+
+E3  ArviZ  |  https://python.arviz.org/en/stable/
+    Python, xarray based. Active.
+    Exploratory analysis of Bayesian models: a data schema plus plots plus
+    diagnostics.
+    InferenceData schema for posterior, prior, sample stats and observed data;
+    posterior, trace, forest, pair, energy, rank and posterior predictive plots;
+    model comparison (LOO, WAIC); convergence diagnostics (R-hat, ESS);
+    conversion from many samplers; matplotlib and bokeh backends.
+    ADV  the InferenceData schema is a real data model for inference output, so
+    plots and statistics read the same object; diagnostics computed next to the
+    plot that shows the problem.
+
+E4  BAT  |  https://github.com/bat/bat
+    C++ with R and Julia interfaces. Maintained but frozen; BAT.jl is the
+    successor.
+    Bayesian analysis toolkit for fitting models to data.
+    Prior and likelihood definition; MCMC and mode finding; marginalised
+    posterior plots; p-value and goodness of fit; error bands; 1D and 2D
+    visualisation; batch.
+    ADV  the fit, the marginalisation and the plot are one call chain, so the
+    figure cannot drift from the model.
+
+E5  SuperPlot  |  https://superplot.readthedocs.io/en/latest/
+    Python, GUI plus CLI. Active.
+    Plotting and analysis of MultiNest and PolyChord output.
+    Marginalised posterior pdf and credible regions with kernel density
+    estimation; marginalised profile likelihood and confidence intervals;
+    best-fit, mean, median and mode; three-dimensional scatter; summary table of
+    statistics; export as PDF and as a pickled object; command line interface to
+    the same functions.
+    ADV  posterior and profile likelihood side by side: two different reductions
+    of the same samples, drawn as different objects, which is exactly the
+    distinction Deixis exists to make explicit.
+
+E6  ChainConsumer  |  https://samreay.github.io/ChainConsumer/
+    Python. Active.
+    Consumes MCMC chains and produces posterior plots and summaries.
+    Posterior surface plots; chain walks for mixing; parameter summary tables in
+    LaTeX; model comparison by AIC, BIC and DIC; smoothing; multiple chains
+    overlaid.
+    ADV  the walk plot: the chain itself is shown as a trajectory, so
+    convergence is visible rather than asserted.
+
+E7  anesthetic  |  https://anesthetic.readthedocs.io/en/latest/
+    Python, version 2.16.0. Active.
+    Post-processing for nested sampling.
+    1D and 2D plots with KDE; posterior statistics; live-point handling;
+    read/write of samples; a GUI over the same objects; nested-sampling-aware
+    weights.
+    ADV  the GUI and the API share one object model, so a plot made by hand is
+    reproducible in code.
+
+E8  pygtc  |  https://pygtc.readthedocs.io/en/latest/
+    Python, matplotlib. Active.
+    Giant triangle confusogram: the triangle plot as a single call.
+    1D posteriors on the diagonal with optional priors; pairwise projections in
+    the lower triangle; multiple chains overlaid; publication styling; truths.
+    ADV  priors and posteriors drawn in the same panel, which makes the effect of
+    the data visible.
+
+E9  bayesplot  |  https://mc-stan.org/bayesplot/
+    R, ggplot2. Active, Stan.
+    Plotting library for Bayesian models after fitting.
+    Posterior draws; MCMC diagnostics; posterior and prior predictive checks;
+    interval and ribbon plots; ggplot objects returned so they can be extended;
+    a consistent naming scheme.
+    ADV  posterior predictive checks as a first-class plot family: the model is
+    checked against data in the same visual language.
+
+E10  ggdist  |  https://mjskay.github.io/ggdist/
+    R, ggplot2. Active.
+    Geoms and stats for distributions and uncertainty, frequentist and Bayesian.
+    Slab and interval geoms; half-eye plots; gradient intervals; quantile
+    dotplots; eye plots; point and interval; distribution and sample
+    representations.
+    ADV  the quantile dotplot: uncertainty shown as countable outcomes rather
+    than as a blur, which changes how a reader reasons about risk; gradient
+    intervals encode density along the interval.
+
+E11  DUToolkit  |  https://cran.r-project.org/package=DUToolkit
+    R, version 1.0.3, on ggdist and ggplot2. Active (2026).
+    Visualising and quantifying decision uncertainty across policy options.
+    Uncertainty from baseline and alternative scenarios; visual representations
+    of decision risk; quantitative risk measures; comparison across options.
+    ADV  it plots the decision, not the parameter: the uncertainty that matters
+    is the one attached to a choice.
+
+E12  UADAPy  |  https://github.com/UniStuttgart-VISUS/uadapy
+    Python. MIT. Active, University of Stuttgart.
+    Uncertainty-aware data analysis, including uncertainty propagation through
+    dimension reduction.
+    A Distribution class wrapping scipy distributions; TimeSeries for uncertain
+    series; UAPCA, UAMDS and UASTL as uncertainty-propagating reductions; a
+    plotting API for distributions; iso-contour plotting for distributions at
+    chosen quantiles with automatic grid, orientation and density sampling.
+    ADV  the dimension reduction is uncertainty-aware, so the projection carries
+    its own error instead of hiding it; iso-contours drawn at quantiles of a
+    density rather than at fixed levels.
+
+E13  UVisBox  |  https://github.com/ouermijudicael/UVisBox
+    Python. MIT. Active (2025), SCI Institute, University of Utah.
+    A library of uncertainty visualisation methods, several of them not
+    implemented anywhere else.
+    Uncertainty tubes for 3D trajectories; contour boxplots; functional and
+    curve boxplots; squid glyphs, cone glyphs and uncertainty lobes for vector
+    fields; probabilistic marching squares, cubes, triangles and tetrahedra;
+    VSUP colormap.
+    ADV  probabilistic isosurfaces: instead of one iso-surface, the crossing
+    probability per cell, which is the honest answer when the field is uncertain;
+    boxplots defined for curves and functions rather than for scalars.
+
+E14  WebUVisBox  |  https://github.com/JixianLi/webuvisbox
+    React, Three.js, D3. MIT. Active (2025-2026).
+    Scenario-based web framework for interactive 3D uncertainty visualisation.
+    Real-time 3D rendering; statistical charts alongside the 3D view;
+    drag-and-drop panel layout; reactive state shared across components;
+    scenario templates for ensembles and scalar fields; renderers for tracing
+    agent behaviour.
+    ADV  the same uncertainty methods delivered in a browser with a layout the
+    reader can rearrange; scenario templates rather than one fixed application.
+
+E15  VSUP  |  https://idl.uw.edu/papers/uncertainty-palettes
+    Research system and palette design (CHI 2018). Reference implementation in
+    JavaScript.
+    Value-Suppressing Uncertainty Palettes: a tree-structured colour budget that
+    allocates more colours where uncertainty is low and fewer where it is high,
+    so a high-uncertainty cell cannot be read finely.
+    ADV  the palette itself enforces the epistemic limit: you cannot over-read a
+    value the data does not support.
+
+E16  MAGIC  |  https://github.com/tusharathawale/MAGIC
+    C++/Python, 2025. Research code.
+    Marching-cubes isosurface uncertainty for Gaussian uncertain data with
+    spatial correlation.
+    Isosurface uncertainty visualisation accounting for correlation between
+    samples; probabilistic marching cubes with correlated input; notebooks and
+    examples.
+    ADV  spatial correlation in the input uncertainty, which every independent
+    per-cell probabilistic method assumes away.
+
+E17  Uncertainty Toolbox  |  https://github.com/uncertainty-toolbox/uncertainty-toolbox
+    Python. MIT. Active.
+    Predictive uncertainty quantification: calibration, metrics and
+    visualisation.
+    Calibration curves; PIT and error plots; sharpness and scoring rules;
+    miscalibration area; interval and quantile metrics; diagnostic plots.
+    ADV  calibration as a picture: whether the stated uncertainty means what it
+    says is shown, not assumed.
+
+E18  PyTUQ  |  https://sandialabs.github.io/pytuq/
+    Python, version 1.0.0. Active, Sandia.
+    Uncertainty quantification toolbox: surrogates, sampling, propagation,
+    sensitivity, calibration.
+    Polynomial chaos and other surrogates; sampling methods; forward propagation;
+    global sensitivity; Bayesian calibration; plotting of results and of
+    surrogate error.
+    ADV  surrogate error is plotted alongside the surrogate's prediction, so the
+    cheap model's own uncertainty is visible.
+
+E19  UQLab  |  https://www.uqlab.com/
+    MATLAB and Python, BSD-3. Active, ETH Zurich.
+    Framework for uncertainty quantification.
+    Probabilistic input modelling with copulas; model coupling including
+    third-party solvers; surrogate models (polynomial chaos, Kriging);
+    sensitivity, reliability and Bayesian inversion; plotting of each stage.
+    ADV  the whole chain from input marginals to inversion is one framework, so
+    the uncertainty is not lost between tools.
+
+E20  Dakota  |  https://dakota.sandia.gov/
+    C++ with Python. Active, Sandia.
+    Parameter study, optimisation, uncertainty quantification and sensitivity
+    over black-box models.
+    Sampling and design of experiments; surrogate models; global sensitivity;
+    optimisation under uncertainty; parallel execution; tabulated and plotted
+    output; restart and checkpointing.
+    ADV  the study is a declarative input file, so the analysis is reproducible
+    from a text file that names every choice.
+
+E21  SALib  |  https://salib.readthedocs.io/en/latest/
+    Python. Active.
+    Sensitivity analysis library.
+    Sobol, Morris, FAST and other methods; a problem dictionary that names
+    parameters and bounds; separate sample and analyse stages; result plotting.
+    ADV  the sample and analyse split makes the experimental design an explicit
+    object rather than a hidden step.
+
+E22  Chaospy  |  https://chaospy.readthedocs.io/en/master/
+    Python. Active.
+    Polynomial chaos and quadrature with distributions as first-class objects.
+    Distribution arithmetic; quadrature rules; spectral projection; polynomial
+    chaos expansions; sampling; correlation handling.
+    ADV  distributions that combine arithmetically, so an uncertain expression is
+    written the way the equation is written.
+
+E23  Uncertainpy  |  https://uncertainpy.readthedocs.io/en/latest/
+    Python. Active.
+    Uncertainty quantification and sensitivity analysis for models with
+    features.
+    Feature extraction from model output; propagation through Chaospy;
+    sensitivity analysis; plots of feature uncertainty.
+    ADV  the uncertainty is attached to features of the output (a peak, a
+    period) rather than to the raw array, which is what a reader of the figure
+    actually cares about.
+
+=============================================================================
+FAMILY F  LEVEL SETS, MESHES, VOLUMES AND PARTICLES              9 tools
+=============================================================================
+
+F1  scikit-image  |  https://scikit-image.org/
+    Python. Active, community.
+    Image processing in Python, including the geometry primitives most
+    level-set work is built on.
+    marching_cubes and marching_cubes_lewiner returning vertices, faces, normals
+    and values; marching squares; measure and regionprops; morphology; filters;
+    registration; segmentation; mesh and contour utilities.
+    ADV  the marching cubes implementation returns the field value and the
+    normal at every vertex, which is what a downstream figure needs to colour a
+    surface by the quantity that generated it.
+
+F2  PyMCubes  |  https://github.com/pmneila/PyMCubes
+    Python with a C++ core. Active.
+    Marching cubes and marching tetrahedra over volumetric arrays.
+    cube marching; tetrahedra marching (no ambiguous cases); smoothing of the
+    resulting surface; export to OBJ/PLY; works on NumPy volumes.
+    ADV  marching tetrahedra as the alternative when the cube ambiguity matters;
+    smoothing integrated into extraction.
+
+F3  OpenVDB  |  https://www.openvdb.org/
+    C++ with Python. Active, Academy Software Foundation.
+    Sparse hierarchical volume data structure plus level-set and filtering tools.
+    Sparse voxel tree; level sets with narrow band; boolean operations on level
+    sets; filtering; mesh to volume and volume to mesh; point conversion;
+    multi-resolution grids; GPU-friendly layouts.
+    ADV  level sets as a data structure with boolean algebra, so surfaces can be
+    combined before they are drawn.
+
+F4  MeshLab  |  https://www.meshlab.net/
+    C++/Qt. Active, ISTI-CNR.
+    Processing and editing system for large unstructured meshes.
+    Cleaning, filtering, remeshing, simplification; texture and colour handling;
+    alignment; measurement; quality mapping by scalar; export to many formats;
+    batch scripts.
+    ADV  per-vertex and per-face quality values mapped to colour, so a mesh
+    carries the error of its own construction.
+
+F5  CloudCompare  |  https://www.cloudcompare.org/
+    C++/Qt. Active.
+    Point cloud and mesh processing and comparison.
+    Alignment; distance computation between clouds (C2C, M3C2); scalar fields on
+    points; segmentation; classification; profiles; statistics of distances;
+    many formats.
+    ADV  cloud-to-cloud distance as a first-class scalar field: the difference
+    between two measurements becomes a colour, not a number in a table.
+
+F6  Open3D  |  https://www.open3d.org/
+    C++ with Python. Active, Intel.
+    Library for 3D data processing: point clouds, meshes, RGBD, reconstruction.
+    Point cloud and mesh operations; registration; reconstruction; visualisation
+    windows; GPU support; tensor-based geometry; raycasting.
+    ADV  the geometry pipeline and the renderer share one data model, so what is
+    computed is what is drawn.
+
+F7  vedo  |  https://vedo.embl.es/
+    Python over VTK. Active.
+    Analysis and visualisation of 3D objects, point clouds and volumetric data
+    with a compact API.
+    Mesh and point cloud objects; slicing and cutting; iso-surfaces; volumetric
+    rendering; glyphs; annotations; measurement; export to HTML and to
+    screenshots; many scientific formats.
+    ADV  objects carry their own analysis methods, so a figure is built from the
+    objects it is about.
+
+F8  Polyscope  |  https://polyscope.run/
+    C++ with Python bindings. Active.
+    A viewer and UI for 3D geometry, designed to be dropped into an existing
+    program.
+    Register meshes, point clouds, curves and volumes; per-vertex and per-face
+    scalar quantities with colormaps; vector quantities; slice planes; camera
+    control; screenshot and save state; no build system required.
+    ADV  save state: the view, the quantities and their colour maps are written
+    to a file that can be restored, which is a figure specification by another
+    name.
+
+F9  OVITO  |  https://www.ovito.org/
+    C++/Qt with Python. Active.
+    Scientific data visualisation and analysis for particle and molecular
+    simulation data.
+    Particle rendering with many representations; bond and angle analysis;
+    coordination and centrosymmetry parameters; dislocation and surface
+    identification; time series; Python scripting; per-particle properties as
+    colour channels; export of images and data.
+    ADV  computed per-particle properties become colour channels in the same
+    view, so the analysis result and the picture are one object.
+
+F10 METHOD NOTE: Taubin smoothing
+    Taubin smoothing is not a tool; it is the lambda-mu filter that shrinks a
+    mesh far less than Laplacian smoothing while removing high-frequency
+    roughness. It appears inside MeshLab, PyMCubes, VTK-based pipelines and most
+    iso-surface post-processing. It is listed here because a level set extracted
+    from noisy data is not presentable until it is smoothed, and because the
+    choice of smoothing changes the surface a reader sees. Deixis must state on
+    the figure when a smoothing filter has been applied, for the same reason it
+    states every other operator.
+
+
+=============================================================================
+FAMILY G  MOLECULAR AND STRUCTURAL                                 5 tools
+=============================================================================
+
+G1  VMD  |  https://www.ks.uiuc.edu/Research/vmd/
+    C++/OpenGL with Tcl and Python. Active, University of Illinois.
+    Visual Molecular Dynamics: display, animate and analyse molecular dynamics
+    trajectories.
+    Representations (licorice, ribbons, surfaces, isosurfaces, volumetric);
+    trajectory playback; atom selections as a language; Tcl and Python
+    scripting; plugins for analysis; ray tracing; multiple molecules in one
+    scene.
+    ADV  atom selections are a query language, so a subset is a named expression
+    that every later operation reuses; trajectory playback as the primary view.
+
+G2  ChimeraX  |  https://www.cgl.ucsf.edu/chimerax/
+    C++/Python. Active, UCSF.
+    Molecular visualisation and analysis for cryo-EM, crystallography and
+    integrative structures.
+    Volume rendering and segmentation; atomic models and maps fitted together;
+    sessions; command language and Python API; scenes and movies; ray tracing;
+    VR; many format readers; model building.
+    ADV  sessions capture models, maps, views and scenes so a figure is
+    reproducible; the command language is the same as the API.
+
+G3  PyMOL  |  https://pymol.org/
+    C++/Python. Active (open source build plus commercial).
+    Molecular graphics system with a scripting-first design.
+    Representations and cartoon rendering; ray tracing; alignments; surfaces;
+    movies; a Python API and command line; sessions; plugin support.
+    ADV  the command line is the primary interface, so a figure is a script.
+
+G4  Mol*  |  https://molstar.org/
+    TypeScript/WebGL. Active, PDBe and RCSB.
+    Web molecular viewer built for large structures and for state.
+    Structure and volume rendering; assemblies; state tree describing the whole
+    scene; plugin architecture; animations; accessible colour handling; used as
+    the viewer inside major databases.
+    ADV  the state tree: the scene is a serialisable document, which is why a
+    Mol* view can be embedded in a database page and restored exactly.
+
+G5  NGL  |  https://nglviewer.org/
+    JavaScript/WebGL with Python bindings. Active.
+    Web molecular viewer with a scripting API.
+    Representations for proteins, nucleic acids and small molecules; surfaces;
+    trajectories; selection language; embeddable in notebooks and pages.
+    ADV  the same scene is reachable from a notebook and from a page.
+
+=============================================================================
+FAMILY H  PROVENANCE AND REPRODUCIBILITY INFRASTRUCTURE          11 tools
+=============================================================================
+
+H1  VisTrails  |  https://www.vistrails.org/
+    Python/C++/Qt. Dormant (the reference system of the provenance literature).
+    Scientific workflow system whose distinguishing feature is provenance of the
+    workflow itself, not only of one run.
+    Workflow versions form a tree, so a change is a node rather than an
+    overwrite; parameter exploration as a spreadsheet of runs; provenance
+    explorer to compare two versions and see what changed; workflow upgrades;
+    provenance stored with the results.
+    ADV  the version tree: the history of how a figure came to look like that is
+    a first-class object that can be inspected and diffed.
+
+H2  ProvONE and Provenance Web Services  |  https://openprovenance.org/
+    Specification plus services. Active as a standard.
+    A provenance model for scientific workflows, extending W3C PROV with
+    workflow structure, and web services to store and query it.
+    Data model for programs, executions, data and their relations; provenance
+    storage; query interfaces; alignment with W3C PROV.
+    ADV  a standard vocabulary, so provenance from different tools can be
+    compared rather than merely stored.
+
+H3  YesWorkflow  |  https://github.com/yesworkflow-org/yw
+    Java/Python. Research, semi-active.
+    Extracts workflow structure from comments in ordinary scripts and renders it
+    as a graph.
+    Annotation syntax for data, process and port; graph extraction without
+    running anything; provenance queries against the extracted model;
+    visualisation of the graph.
+    ADV  provenance recovered from a script that was never written for it, with
+    no change to execution.
+
+H4  noWorkflow  |  https://github.com/gems-uff/noworkflow
+    Python. Active, research.
+    Transparent capture of the provenance of Python scripts by instrumenting
+    execution.
+    Captures function definitions and calls, variable values and dependencies,
+    file accesses and command-line arguments; stores it in a database; queries
+    and diffs between executions; a viewer.
+    ADV  capture without cooperation from the author: the script does not know
+    it is being recorded.
+
+H5  ProvenanceWidgets  |  https://provenancewidgets.github.io/
+    JavaScript library. Research (IEEE VIS 2024/2025).
+    UI controls that record the interactions a reader makes and can overlay the
+    resulting provenance on the interface itself.
+    Drop-in widgets that log their state; a provenance store; overlay of the
+    interaction history on the controls; export.
+    ADV  the provenance is of the reading, not only of the computation, and it is
+    drawn on the interface.
+
+H6  signac  |  https://signac.readthedocs.io/en/latest/
+    Python. Active, University of Michigan.
+    Framework for file-based data and workflow management with state points and
+    job documents.
+    Workspaces; state points identifying each job; job documents recording
+    parameters and results; querying across the workspace; integrated with
+    workflow tools; built for millions of files.
+    ADV  every result carries the parameters that produced it as a queryable
+    document.
+
+H7  DVC  |  https://dvc.org/
+    Python/Go. Active.
+    Data version control: git for data and pipeline stages.
+    Data and model versioning with content hashes; pipeline stages with declared
+    dependencies and outputs; a lock file pinning every input; remote storage;
+    experiment tracking; comparison across runs.
+    ADV  the lock file: the exact inputs of every stage are pinned and diffable.
+
+H8  Snakemake  |  https://snakemake.readthedocs.io/en/stable/
+    Python, version 9.27.2. Active.
+    Workflow management built on rules and file dependencies.
+    Rules with inputs, outputs and shells or scripts; wildcards; containers and
+    environments per rule; cluster and cloud execution; reports generated from
+    the run; provenance of what ran and why.
+    ADV  the report generator turns the run into a self-contained document with
+    the code, the parameters and the results.
+
+H9  Nextflow  |  https://www.nextflow.io/
+    Groovy-based DSL on the JVM. Active.
+    Dataflow programming for scalable computational pipelines.
+    Process and channel model; containerised execution; portability across
+    schedulers and clouds; resume by content hash; execution reports (timeline,
+    trace, summary); DSL2 modules.
+    ADV  resume by content hash, so a rerun reuses exactly the steps whose inputs
+    did not change.
+
+H10  Kepler  |  https://kepler-project.org/
+    Java, based on Ptolemy II. Active, community.
+    Scientific workflow system with explicit models of computation.
+    Actor-oriented workflows; directors that choose the execution model
+    (synchronous dataflow, discrete event); many actors for data access and
+    analysis; provenance capture; a reporting suite.
+    ADV  the execution model is a declared choice, which matters when a pipeline
+    mixes streaming and batch steps.
+
+H11  Quarto  |  https://quarto.org/
+    Markdown plus execution engines. Active, Posit.
+    Publishing system for reproducible documents that contain code and its
+    output together.
+    Executable code blocks in R, Python, Julia and others; multiple output
+    formats from one source; freeze so computation is not repeated; cross
+    references; parameterised reports.
+    ADV  freeze: a document records that its numbers were computed once from a
+    named state, and re-rendering does not silently change them.
+
+=============================================================================
+FAMILY I  DECLARATIVE FIGURE GRAMMARS AND PUBLISHING             21 tools
+=============================================================================
+
+I1  Vega-Lite  |  https://vega.github.io/vega-lite/
+    JSON specification compiled to Vega. Active, University of Washington.
+    A high-level grammar of interactive graphics: the figure is a document.
+    Encodings (x, y, colour, size, shape, opacity); transforms including
+    aggregate with a named op, bin, calculate, filter, window; faceting and
+    repeat; layered and concatenated composition; parameters and selections for
+    interaction; conditions; inline or referenced data; compiles to Vega.
+    ADV  the aggregate operator is named in the specification, so the figure
+    carries the reduction that produced it; the whole figure is a file that
+    regenerates it.
+
+I2  Vega  |  https://vega.github.io/vega/
+    JSON specification plus a runtime. Active.
+    The lower-level visualisation grammar that Vega-Lite compiles to.
+    Dataflow of transforms; scales; marks; signals for interaction state;
+    event handling; layouts; SVG and canvas renderers; headless rendering.
+    ADV  signals expose the interaction state as named values, so what the
+    reader did is data.
+
+I3  VegaFusion  |  https://vegafusion.io/
+    Rust core with Python and JavaScript bindings. Active.
+    Server-side aggregation and rendering for Vega, so a large dataset does not
+    have to reach the browser.
+    Plans and optimises Vega transforms; evaluates them server-side; returns
+    only what the chart needs; works with Altair.
+    ADV  the aggregation happens where the data is, and the transform plan is
+    explicit.
+
+I4  Observable Plot  |  https://observablehq.com/plot/
+    JavaScript, built on D3. Active.
+    Concise exploratory charting with marks and transforms.
+    Mark types (dot, line, bar, area, rule, text, cell, density); transforms
+    (bin, group, stack, normalize, window, map); faceting; scales and legends;
+    automatic inference of encodings; interactive gestures.
+    ADV  transforms are composable and named, so the chart's arithmetic is
+    visible in the code that draws it.
+
+I5  Observable Framework  |  https://observablehq.com/framework/
+    JavaScript, static site generator. Active.
+    Data apps and dashboards built from markdown, with data loaders that run at
+    build time.
+    Data loaders in any language writing files; pages that read those files;
+    charts and inputs; build to static assets; version-controlled data
+    snapshots.
+    ADV  the data loader pins a snapshot at build time, so a published page
+    shows the data as of its build and says so.
+
+I6  ggplot2  |  https://ggplot2.tidyverse.org/
+    R. Active, Posit.
+    The grammar of graphics implementation that most of statistics uses.
+    Layers of geoms and stats; mappings; facets; scales; coordinate systems;
+    themes; position adjustments; extension system.
+    ADV  the stat layer computes a summary and the geom displays it, so the
+    reduction is part of the declaration rather than a separate step.
+
+I7  plotnine  |  https://plotnine.org/
+    Python, version 0.15.9, a ggplot2 port. Active.
+    Grammar of graphics for Python.
+    Geoms, stats, facets, scales, themes, coordinate systems; the same mental
+    model as ggplot2; matplotlib output.
+    ADV  brings the stat-and-geom split to Python, which is the cleanest existing
+    expression of "this layer is a reduction".
+
+I8  matplotlib  |  https://matplotlib.org/
+    Python. Active.
+    The foundational Python plotting library, and the renderer under several
+    others in this list.
+    Figures, axes and artists; every element addressable as an object; many
+    backends including headless; animation; colour maps and normalisations;
+    metadata written into saved files; contour and imshow; 3D toolkit.
+    ADV  artists are objects, so a figure can be inspected and edited
+    programmatically; savefig can write metadata into the file, which is the
+    smallest possible version of a self-describing figure.
+
+I9  Plotly  |  https://plotly.com/python/
+    JavaScript core with Python and R bindings. Active.
+    Interactive charts with hover, zoom and animation.
+    plotly.express and graph_objects; hover templates that can carry any field;
+    WebGL traces for large point counts; frames for animation; subplots;
+    selections; HTML export; Dash for applications.
+    ADV  the hover template: arbitrary fields can be attached to a mark and read
+    on demand, which is a way of keeping the data behind the picture; frames
+    make time an explicit sequence.
+
+I10  Altair  |  https://altair-viz.github.io/
+    Python generating Vega-Lite, version 6.4.0. Active.
+    Declarative statistical visualisation in Python.
+    Chart objects that serialise to Vega-Lite JSON; aggregate, bin, transform;
+    faceting; interactive selections; conditions; export of the spec.
+    ADV  the Python object and the JSON specification are the same thing, so a
+    figure can be archived as a spec rather than as pixels.
+
+I11  Bokeh  |  https://bokeh.org/
+    Python and JavaScript. Active, NumPy and HoloViz adjacent.
+    Interactive visualisation for the browser from Python.
+    Glyph API; ColumnDataSource shared by glyphs; linked selection and linked
+    panning across plots; widgets and callbacks; Bokeh server for Python-driven
+    interaction; WebGL for large data.
+    ADV  the ColumnDataSource: one data object feeds every glyph, which is how
+    selection can propagate; the server keeps the data and computation in
+    Python.
+
+I12  D3  |  https://d3js.org/
+    JavaScript. Active, Observable.
+    Low-level library for bespoke visualisation: bind data to the document and
+    control every mark.
+    Selections and data joins; scales; shapes and paths; axes; transitions;
+    forces; geographic projections; fetch and parse of many data formats.
+    ADV  nothing is hidden: every mark's position is an expression, so the
+    mapping from data to pixels is readable in the source.
+
+I13  Makie  |  https://docs.makie.org/stable/
+    Julia, GPU backends (GLMakie, WGLMakie, CairoMakie). Active.
+    Plotting ecosystem for Julia with one codebase across GPU, web and static
+    backends.
+    Recipes and plot types; layouts; Observables for reactive interaction;
+    themes; 3D and volume; animations; publication output through Cairo.
+    ADV  Observables make interactivity part of the language, so a widget is a
+    variable; the same plot code renders to a window, a browser or a PDF.
+
+I14  Lets-Plot  |  https://lets-plot.org/
+    Kotlin multiplatform with Python and R bindings. Active, JetBrains.
+    Grammar of graphics that runs on the JVM, in Python and in JavaScript.
+    Layers, mappings, scales, facets, tooltips; sampling for large data;
+    interactive pan and zoom; static and HTML output.
+    ADV  one grammar across three runtimes, so a figure definition is portable.
+
+I15  Veusz  |  https://veusz.github.io/
+    Python/Qt. Active.
+    Scientific plotting package with a document model.
+    Plot document tree (pages, graphs, axes, widgets); data imported and kept
+    linked; scripting; plugin interface; vector and bitmap output; error bars;
+    multiple axes.
+    ADV  the document tree is the figure: every element is a named node that can
+    be edited, scripted or diffed.
+
+I16  LabPlot  |  https://labplot.kde.org/
+    C++/Qt. Active, KDE.
+    Interactive data analysis and visualisation for science and engineering.
+    Project with spreadsheets, worksheets and notes; curve fitting and
+    statistics; live data sources (SQL, MQTT, serial, file watching); Python
+    scripting; 2D and 3D plots; colour-vision checks.
+    ADV  live data sources: a plot can track an instrument or a database and
+    update, which makes the figure a monitor rather than a snapshot.
+
+I17  Datawrapper  |  https://www.datawrapper.de/
+    Web service. Active.
+    Publishing tool for charts, maps and tables aimed at newsrooms.
+    Chart and map types; annotations and highlights; responsive output; embed
+    codes; accessibility checks including colour-vision simulation; the
+    published chart offers its own data download; CSV and API input.
+    ADV  accessibility and colour-vision checks are built into the publish step
+    rather than left to the author; the published chart carries a download of its
+    own data.
+
+I18  Flourish  |  https://flourish.studio/
+    Web service. Active.
+    Template-driven interactive charts and stories for publishing.
+    Template library; animation between data states; scroll-driven stories;
+    maps; embeddable output; data upload and update.
+    ADV  animation between two states of the same chart, which shows a change
+    rather than describing it.
+
+I19  RAWGraphs  |  https://www.rawgraphs.io/
+    JavaScript, client-side. Active.
+    Paste data, choose a chart, export vector graphics.
+    Chart catalogue including unusual layouts (alluvial, circular dendrogram,
+    hexagonal binning); mapping of columns to channels; export to SVG and PNG;
+    all processing in the browser.
+    ADV  the export is editable vector, so the figure can be finished in a
+    drawing tool; no data leaves the machine.
+
+I20  pydfig  |  https://pypi.org/project/pydfig/
+    Python, MIT, version 0.2.0 (2026). New.
+    Self-describing scientific figures: the figure file carries the exact data
+    that produced it.
+    Embeds exact data, SMILES strings and structure files inside SVG or PNG;
+    decodes losslessly to JSON for machine readers and to HTML for people;
+    published schema (dfig-2.0); no OCR and no pixel digitisation needed.
+    ADV  the figure file is a data carrier: a reader, human or model, recovers
+    the numbers rather than estimating them from pixels.
+
+I21  LLM-Native Figures  |  https://llm-native-figure.com/
+    Research system and paper (2026).
+    A figure object that carries its own provenance: visual, code, data and the
+    operations that produced it, in one artifact.
+    Figure defined as a tuple of visual, code, data and operations; brushing a
+    group re-computes the linked chart; a bidirectional mapping so code drives
+    the chart and interaction drives the code; addressable by models; published
+    as a spec.
+    ADV  the interaction is mapped back to the operation, so what a reader did
+    can be replayed as code; the figure is addressable, meaning a model can query
+    it without guessing from pixels.
+
+=============================================================================
+FAMILY J  INSTRUMENT-STYLE PLOTTING AND ANALYSIS                  11 tools
+=============================================================================
+
+J1  Origin and OriginPro  |  https://www.originlab.com/
+    C++ commercial. Active, OriginLab.
+    Data analysis and graphing for laboratory scientists, with the analysis and
+    the graph in one project.
+    Workbook and matrix data; multi-layer graphs; analysis templates that repeat
+    an analysis across many datasets; peak analysis; statistics; curve fitting;
+    themes; batch plotting; LabTalk and Python scripting; publication export.
+    ADV  analysis templates: a whole analysis chain is applied to a new dataset
+    in one action, and the resulting graph is identical in form.
+
+J2  Igor Pro  |  https://www.wavemetrics.com/
+    C++ commercial with its own language. Active, WaveMetrics.
+    Technical graphing and data analysis built around named data objects.
+    Waves as first-class data objects; graph and layout windows; Igor procedures
+    as the scripting language; curve fitting; signal processing; image
+    processing; statistics; publication output.
+    ADV  the data object and the graph share one namespace, so a figure is a
+    program over named data rather than a sequence of plot calls.
+
+J3  GraphPad Prism  |  https://www.graphpad.com/
+    Commercial. Active, GraphPad.
+    Statistics and graphing for experimental biologists, with the test attached
+    to the graph.
+    Data tables with error bars; nonlinear regression; t tests, ANOVA and
+    multiple comparisons; results sheets linked to the data; graph families that
+    redraw when the data change; publication output.
+    ADV  the statistical test and the graph are one object, so changing the data
+    re-runs the test that the figure displays.
+
+J4  gnuplot  |  http://www.gnuplot.info/
+    C, command line. Active.
+    Portable command-line driven graphing utility.
+    Scripted plots; dozens of output terminals including vector formats; data
+    file plotting with inline transformations; fitting; multiplot; 3D surfaces;
+    contour and image plots.
+    ADV  the script is the figure and every terminal is a target, which is why it
+    survives in build systems.
+
+J5  Grace  |  https://plasma-gate.weizmann.ac.il/Grace/
+    C/X11, formerly xmgrace. Dormant but stable.
+    Interactive 2D plotting with a readable project file.
+    Plot types (XY, bar, pie, polar, 2D contour, vector); multiple graphs per
+    page; batch mode; data transformations; a project file that is a text
+    document.
+    ADV  the project file is plain text and diffable, so a figure can be reviewed
+    like code.
+
+J6  PyQtGraph  |  https://www.pyqtgraph.org/
+    Python/Qt/OpenGL. Active.
+    Scientific graphics and GUI library built for speed and for live data.
+    Fast line, scatter and image plots; widgets for embedding; ROI objects that
+    emit signals when moved; crosshairs and region selection; OpenGL views;
+    export of images; real-time updates.
+    ADV  ROI objects are interactive graphics that produce data, so a selection
+    made by hand becomes a value a program consumes.
+
+J7  VisPy  |  https://vispy.org/
+    Python/OpenGL. Active.
+    Scientific visualisation from plots to applications, on the GPU.
+    Scene graph; high-level plotting interface; custom shaders; image and volume
+    visuals; collections for large point sets; Qt and notebook backends.
+    ADV  a scene graph with shader access from Python, so a visual can be
+    extended without leaving the language.
+
+J8  Datoviz  |  https://datoviz.org/
+    C engine with Python/NumPy bindings, Vulkan, version 0.4. Active.
+    GPU visualisation for large, dynamic scientific data, as a library you build
+    an application on.
+    Direct control of scene objects and the rendering pipeline; 2D and 3D;
+    point clouds at millions of points; meshes and volumetric textures; offscreen
+    rendering; interactive applications; experimental WebGPU subset.
+    ADV  offscreen rendering to an image from the same scene description the
+    interactive window uses; performance headroom for data that changes every
+    frame.
+
+J9  fastplotlib  |  https://github.com/fastplotlib/fastplotlib
+    Python on pygfx/WGPU (Vulkan, DX12, Metal). Apache-2.0. Active, late alpha.
+    Next-generation fast plotting for large-scale exploratory work.
+    Graphic objects (line, scatter, image, text) that can be updated in place;
+    layouts and subplots; animations; interactive widgets; GPU rendering; works
+    in notebooks and Qt.
+    ADV  update in place: a plot can follow streaming data without rebuilding the
+    scene, which is what makes a live figure possible.
+
+J10  MATLAB  |  https://www.mathworks.com/products/matlab/plot-gallery.html
+    Commercial, C++ core with its own language, R2026b. Active, MathWorks.
+    Technical computing environment whose graphics are objects you can address.
+    Plot gallery covering line, scatter, distribution, geographic, contour,
+    vector, surface, volume and animation; graphics objects with handles; data
+    brushing and linkdata so a selection propagates to the variables; app
+    designer; exportgraphics; colormaps; GPU arrays.
+    ADV  data brushing with linkdata: a selection made on a figure becomes a
+    selection in the data, which is the two-way version of linked views.
+
+J11  Mathematica  |  https://www.wolfram.com/mathematica/
+    Commercial, Wolfram Language. Active, Wolfram Research.
+    Technical computing system in which a graphic is a symbolic expression.
+    Graphics and Graphics3D as expressions that can be transformed
+    programmatically; Manipulate for parameter-bound views; Dynamic for live
+    values; Dataset; Quantity for units; Export to many formats; notebooks.
+    ADV  Manipulate binds a parameter to a view so the reader explores the
+    function, not a picture of it; quantities carry units through the arithmetic.
+
+
+=============================================================================
+FAMILY K  REALTIME AND TELEMETRY                                   3 tools
+=============================================================================
+
+K1  Rerun  |  https://rerun.io/
+    Rust core with Rust, C++ and Python SDKs. Active, commercial open source.
+    Multimodal data logging and visualisation built on a time-indexed data store.
+    Log entities (images, point clouds, 3D boxes, meshes, scalars, text) against
+    a timeline; viewer reconstructs the scene at any time; blueprints separate
+    the layout from the data; no fixed schema; SDKs for several languages; the
+    store is queryable.
+    ADV  everything is indexed by time, so a recording can be scrubbed and the
+    state at any instant reconstructed; the layout is a separate document from
+    the data.
+
+K2  Foxglove  |  https://foxglove.dev/
+    TypeScript/React, MCAP format. Active, commercial.
+    Data platform and viewer for robotics and physical-AI logs.
+    3D panel, plot panel, image panel, raw message panel; layouts saved and
+    shared; MCAP container with embedded schemas; extension API for custom
+    panels; live connection to a running system.
+    ADV  MCAP keeps the message schema inside the file, so an old log is still
+    readable; a layout is a shareable document that reproduces a view.
+
+K3  PlotJuggler  |  https://www.plotjuggler.io/
+    C++/Qt. Active.
+    Time-series plotting for live and recorded telemetry.
+    Streaming plots from many sources (CSV, ULog, ROS, MQTT and others); a
+    transform editor with an expression language for derived series; layouts;
+    plugins; data replay.
+    ADV  the transform editor builds derived quantities as expressions over the
+    streams, so the arithmetic behind a curve is visible and editable.
+
+=============================================================================
+FAMILY L  ARRAY, FORMAT AND EARTH-SCIENCE PLUMBING                7 tools
+=============================================================================
+
+L1  xarray  |  https://xarray.dev/
+    Python. Active.
+    N-dimensional labelled arrays: the data model most gridded science is
+    written in.
+    Named dimensions and coordinates; indexing by label; groupby and resample;
+    arithmetic that aligns by label; NetCDF, Zarr and GRIB backends; Dask for
+    out-of-core and parallel; DataTree for hierarchies; plot() hooks that
+    dispatch on dimensionality.
+    ADV  named dimensions make a reduction unambiguous: "mean over time" cannot
+    silently mean the wrong axis; the plot hook chooses the display from the data
+    shape.
+
+L2  Zarr  |  https://zarr.dev/
+    Python (and other implementations). Active.
+    Chunked, compressed N-dimensional arrays stored as ordinary files or objects.
+    Chunked storage; compression and filters; parallel and partial reads and
+    writes; cloud object stores; OME-Zarr and other conventions on top; multi
+    resolution.
+    ADV  the chunk layout is chosen for the access pattern, so a slice of a
+    terabyte is cheap; a store is readable without a database.
+
+L3  HDFView  |  https://www.hdfgroup.org/downloads/hdfview/
+    Java. Active, HDF Group.
+    Viewer and editor for HDF5 files.
+    Tree view of groups and datasets; table and image views of dataset content;
+    metadata and attribute inspection; plotting; editing.
+    ADV  the structure of the file is inspectable, which is the first thing
+    anyone does with a dataset they did not create.
+
+L4  Panoply  |  https://www.giss.nasa.gov/tools/panoply/
+    Java. Active, NASA GISS.
+    NetCDF, HDF and GRIB data viewer for earth science.
+    Longitude-latitude maps; zonal and meridional slices; line plots; Hovmoller
+    diagrams; animations over time; scale and offset handling; colormaps;
+    comparison and combination of two arrays in one plot.
+    ADV  the difference between two arrays plotted as its own field inside the
+    viewer; animation over the time dimension without writing code.
+
+L5  ncview  |  https://cirrus.ucsd.edu/ncview/
+    C/X11. Active, Scripps.
+    Very fast, very plain viewer for NetCDF files.
+    Immediate display of any variable; 1D, 2D and 3D views; animation over the
+    unlimited dimension; colormaps; min/max and range display; minimal
+    dependencies.
+    ADV  the first look: a file opens and animates in seconds, which is what
+    makes it the standard first step before any real analysis.
+
+L6  QGIS  |  https://qgis.org/
+    C++/Qt/Python. Active, OSGeo.
+    Geographic information system with a full cartographic output pipeline.
+    Layer stack with many raster and vector formats; expression-based symbology;
+    processing toolbox with hundreds of algorithms; plugins; print layouts that
+    compose a map sheet with legend, scale bar and credits; temporal controller
+    for time animation; Python API.
+    ADV  the print layout is a figure document with every element placed; the
+    temporal controller animates a time-aware layer stack.
+
+L7  Gwyddion  |  http://gwyddion.net/
+    C/GTK with Python. Active.
+    Data analysis for scanning probe microscopy (AFM, STM, SNOM and relatives).
+    Line profiles; roughness and grain statistics; masking; level correction;
+    colour maps including false-colour height; 3D view; Python scripting; batch
+    processing.
+    ADV  the quantitative surface statistics are computed and displayed next to
+    the image, so the picture and the number are one object.
+
+
+=============================================================================
+FAMILY M  COLOUR AND COLOUR-VISION UTILITIES                       4 tools
+=============================================================================
+
+M1  viridis  |  https://sjmgarnier.github.io/viridis/
+    R package, also the matplotlib default map. Active.
+    Colourblind-friendly, perceptually uniform colour maps.
+    viridis, magma, inferno, plasma, cividis; available across R, Python and
+    other languages; designed so that equal data steps are equal perceptual
+    steps.
+    ADV  a default that is already safe: the reader does not have to know about
+    colour vision to get a readable figure.
+
+M2  colorcet  |  https://colorcet.com/
+    Python and JavaScript (CET, Peter Kovesi). Active.
+    Perceptually uniform colour maps, including maps designed for colour-vision
+    deficiency and for cyclic and diverging data.
+    Linear and diverging maps; cyclic maps for phase; colour-vision-safe
+    variants; validation of uniformity and of CVD discriminability; usable
+    directly as matplotlib maps.
+    ADV  the maps are validated, not merely designed: uniformity and
+    discriminability are measured.
+
+M3  ColorBrewer  |  https://colorbrewer2.org/
+    Web tool (Cynthia Brewer). Active.
+    Colour advice for maps and charts, chosen under explicit constraints.
+    Sequential, diverging and qualitative palettes; filters for colourblind
+    safety, print friendliness and photocopy safety; class counts from three to
+    twelve; export of the palette values.
+    ADV  the palette is chosen by constraint rather than by taste, and the
+    constraint is stated.
+
+M4  Color Oracle  |  https://colororacle.org/
+    Desktop application, Windows/macOS/Linux. Active.
+    Full-screen colour-vision deficiency simulator.
+    Simulates deuteranopia, protanopia and tritanopia over any application;
+    instant toggle; no image import needed.
+    ADV  it checks the actual figure as a colour-vision-deficient reader would
+    see it, rather than a swatch.
+
+=============================================================================
+4. THE MATRIX
+=============================================================================
+
+Fifty-four capabilities, each with the tools that actually have it. A tool
+appears only if the capability is a real part of what it does, not something it
+could be made to do. "n of 163" is the count of tools in this survey that have
+it, which is the honest measure of how occupied each piece of ground is.
+
+4.1 DATA AND REDUCTION
+
+M01  Named reduction operator, visible in the call or the spec          14/163
+     yt, Datashader, Vega-Lite, Vega, ggplot2, plotnine, Altair, Plotly,
+     Observable Plot, HoloViews, hvPlot, Cinema, SuperPlot, xarray.
+     Note: "visible in the call" is not the same as "printed on the figure".
+
+M02  Support or sample count as a channel                                5/163
+     Datashader, imMens, Cinema, HiGlass, Gwyddion (per-area counts).
+
+M03  Uncertainty as its own visual channel                              21/163
+     VSUP, UADAPy, UVisBox, WebUVisBox, GetDist, corner, ArviZ, BAT,
+     SuperPlot, ChainConsumer, anesthetic, pygtc, bayesplot, ggdist,
+     DUToolkit, MAGIC, Uncertainty Toolbox, PyTUQ, UQLab, ilastik,
+     uncertainty displays in Voreen.
+
+M04  Reduction stated on the figure face, in words                     0/163
+     Nothing found prints "collapsed over L with the mean of N samples".
+     Facet strips (ggplot2, Tableau, Voyager) name the value held fixed but
+     not the operator or the count. Cinema stores the parameters beside the
+     image, in a database, not on the image.
+
+M05  Dataset metadata declared and validated on load                     6/163
+     xarray, Panoply, ncview, VAPOR, ParaView, Slicer.
+
+M06  Units carried through the pipeline                                  4/163
+     yt, xarray, Mathematica (Quantity), VisIt (expressions with units).
+
+M07  Labelled dimensions in the data model                              8/163
+     xarray, HoloViews, ArviZ (InferenceData), Vitessce, HiGlass, Anesthetic,
+     napari (axis labels), PyVista (pyvista-xarray).
+
+4.2 INTERACTION AND VIEWS
+
+M08  Linked brushing across views                                       16/163
+     GGobi, XmdvTool, Mondrian, Glue, loon, cranvas, crosstalk, Bokeh,
+     Tableau, Spotfire, JMP, High-D, ParaView, VisIt, Voreen, Orange.
+
+M09  Coordinated multiple views with shared pan and zoom                11/163
+     Glue, HiGlass, Vitessce, Neuroglancer, Voreen, ParaView, VisIt, Inviwo,
+     Slicer, MITK, OpenWalnut.
+
+M10  Brushing in structure or cluster space                              3/163
+     XmdvTool, High-D, GGobi (tour-guided selection).
+
+M11  Selection as a named object (ROI manager, region list)              9/163
+     Fiji, Icy, napari, Slicer, MITK, ITK-SNAP, Imaris, Gwyddion, PyQtGraph.
+
+M12  Selection becomes data (two-way)                                    4/163
+     MATLAB (data brushing with linkdata), Spotfire (marking into data
+     functions), PyQtGraph (ROI signals), ProvenanceWidgets (control state).
+
+M13  Dimension or column switcher                                        4/163
+     JMP, Tableau (swap a shelf), Voyager (wildcard fields), LabPlot.
+
+M14  Projection animation (tour)                                         5/163
+     tourr, detourr, spinifex, liminal, GGobi.
+
+4.3 RENDERING
+
+M15  Transfer functions, including multi-dimensional                    13/163
+     VTK, ParaView, VisIt, Voreen, MeVisLab, MITK, Slicer, Amira, VAPOR,
+     Tomviz, Inviwo, MegaMol, ViSUS/ImageVis3D.
+
+M16  GPU compute for filtering and rendering, not only drawing          11/163
+     VTK-m, Ascent, Datashader (CUDA), Datoviz, fastplotlib, VisPy,
+     PyQtGraph, Makie (GLMakie), Neuroglancer, VTK.js, trame-served VTK.
+
+M17  Ray tracing or physically based rendering                           6/163
+     VTK (OSPRay/ANARI), ParaView, VisIt, F3D, ChimeraX, VMD.
+
+M18  Data larger than memory (out-of-core, streaming, LOD)               7/163
+     ViSUS/ImageVis3D, Neuroglancer, BigDataViewer, webKnossos, Zarr-backed
+     viewers, xarray with Dask, Datashader with Dask.
+
+M19  Volume, surface, mesh and points in one scene                      17/163
+     ParaView, VisIt, VTK, Inviwo, Voreen, MegaMol, OVITO, vedo, PyVista,
+     Polyscope, MeshLab, CloudCompare, Open3D, Mol*, ChimeraX, napari,
+     Slicer.
+
+M20  Per-layer shader access                                             2/163
+     Neuroglancer, VisPy.
+
+4.4 TIME
+
+M21  Time as a scrub axis                                               13/163
+     OpenSpace, VAPOR, Rerun, Foxglove, PlotJuggler, ParaView, VisIt,
+     ncview, Panoply, Tomviz, BigDataViewer, webKnossos, Imaris.
+
+M22  Animation or movie export                                           9/163
+     ParaView, VisIt, VAPOR, OpenSpace, Mayavi, Tomviz, Fiji, matplotlib,
+     Makie.
+
+M23  Live or streaming data updating the view                            7/163
+     fastplotlib, Rerun, PlotJuggler, Foxglove, LabPlot, Tomviz (live
+     update), Napari (live layers).
+
+4.5 UNCERTAINTY
+
+M24  Marginalised posteriors and credible regions                        9/163
+     GetDist, corner, ArviZ, BAT, SuperPlot, ChainConsumer, anesthetic,
+     pygtc, bayesplot.
+
+M25  Probabilistic iso-surfaces or iso-contours                          3/163
+     UVisBox, MAGIC, and the research code behind the 2011 probabilistic
+     marching cubes paper. No general-purpose tool has it.
+
+M26  Uncertainty-propagating dimension reduction                          1/163
+     UADAPy (UAPCA, UAMDS, UASTL).
+
+M27  Uncertainty-aware colour mapping                                    2/163
+     VSUP, UVisBox (which ships VSUP).
+
+M28  Calibration and reliability diagnostics                             3/163
+     Uncertainty Toolbox, ArviZ, bayesplot.
+
+M29  Decision-level uncertainty                                          1/163
+     DUToolkit.
+
+M30  Uncertainty in a glyph or a band for fields                          4/163
+     UVisBox, WebUVisBox, MAGIC, Voreen.
+
+4.6 PROVENANCE AND REPRODUCIBILITY
+
+M31  Session or state file that reproduces the view                     13/163
+     Inviwo, Slicer, Mol*, Polyscope, HiGlass, Vitessce, Neuroglancer (URL),
+     Vizarr (URL), ParaView (state file), VisIt (session), VAPOR, Tomviz,
+     Mathematica (notebook).
+
+M32  Workflow version tree                                               1/163
+     VisTrails.
+
+M33  Provenance captured automatically without the author's help          5/163
+     noWorkflow, YesWorkflow, ProvenanceWidgets, loon (navigation graph),
+     signac.
+
+M34  Interaction provenance (the reader's path)                          3/163
+     loon, ProvenanceWidgets, LLM-Native Figures.
+
+M35  Content-hash pinning of inputs                                      4/163
+     DVC, Nextflow (resume by hash), signac, Snakemake.
+
+M36  Report generated from the run                                       5/163
+     Snakemake, Nextflow, Quarto, SuperPlot (summary table), Datawrapper
+     (published data download).
+
+M37  Declarative figure specification that regenerates the figure        14/163
+     Vega-Lite, Vega, Altair, Observable Plot, Observable Framework,
+     ggplot2, plotnine, Lets-Plot, HoloViews, Veusz, Cinema (parameter
+     space), Mol* (state tree), Vitessce (view config), HiGlass (view config).
+
+M38  Data embedded in the figure file itself                             3/163
+     pydfig, LLM-Native Figures, Cinema (images plus parameter table as one
+     artifact).
+
+M39  Figure addressable by a machine (schema, JSON)                      5/163
+     Vega-Lite, LLM-Native Figures, pydfig, Vitessce, Cinema.
+
+4.7 EXPORT AND DELIVERY
+
+M40  Data export beside the image from the same scene                     6/163
+     Cinema (parameter table), Datawrapper (chart data download), pydfig
+     (embedded data), ParaView (save data), Veusz (linked data), SuperPlot
+     (summary file).
+
+M41  Self-contained HTML scene export                                    4/163
+     PyVista, ParaView Glance, Vega-Lite (HTML output), Plotly.
+
+M42  Print layout or figure composition document                         5/163
+     QGIS (print layout), Veusz (document tree), Grace, LabPlot, Igor Pro.
+
+M43  Shareable URL encoding the view state                               3/163
+     Neuroglancer, Vizarr, HiGlass.
+
+M44  Multi-user annotation or collaboration                              4/163
+     webKnossos, CATMAID, Slicer (via scene exchange), Vitessce.
+
+4.8 COLOUR AND ACCESSIBILITY
+
+M45  Perceptually uniform default colour map                             5/163
+     viridis, colorcet, matplotlib, Datawrapper, ParaView (with the right
+     preset).
+
+M46  Colour-vision checks built into the tool                            3/163
+     Datawrapper, LabPlot, colorcet.
+
+M47  Measured colormap validation                                        1/163
+     colorcet (uniformity and CVD discriminability measured, not asserted).
+
+4.9 SCRIPTING AND EXTENSIBILITY
+
+M48  Scripting API that mirrors the GUI                                  21/163
+     ParaView, VisIt, Inviwo, Slicer, MITK, MeVisLab, Amira, Imaris, Fiji,
+     Icy, napari, Tomviz, Mayavi, PyVista, VAPOR, ChimeraX, PyMOL, OVITO,
+     VMD, Mol*, Rerun.
+
+M49  Plugin system                                                       20/163
+     ParaView, VisIt, VTK, Inviwo, Voreen, MegaMol, MITK, MeVisLab, Slicer,
+     Fiji, Icy, napari, OVITO, Mol*, ChimeraX, VMD, PyMOL, F3D, PlotJuggler,
+     Orange.
+
+M50  Headless batch rendering                                           11/163
+     F3D, ParaView (pvbatch), VisIt, VTK, PyVista, Mayavi, matplotlib,
+     Datoviz, Cinema, Plotly (kaleido), Makie.
+
+M51  Notebook integration                                                 9/163
+     napari, PyVista, fastplotlib, NGL, VAPOR, ArviZ, HoloViews, Makie,
+     Mathematica.
+
+4.10 ANNOTATION AND HONESTY
+
+M52  Caption or annotation text placed on the figure                     8/163
+     Cinema (per-image text), Fiji, ImageJ, matplotlib (annotations),
+     Datawrapper, Flourish, Plotly (annotations), Gwyddion.
+
+M53  Metadata written into the image file                                3/163
+     matplotlib (savefig metadata), pydfig (data chunk), Cinema (sidecar).
+
+M54  A warning or flag when the view is a reduction or an estimate       1/163
+     Cinema:Deep, which knows it is showing an interpolated frame, and marks
+     it. Nothing else flags a reduction at all.
+
+What the matrix says in one line: the top three rows of demand (named
+reduction, support channel, uncertainty channel) are all occupied, and the
+bottom two (stating the reduction on the figure, flagging the reduction) are
+empty. Deixis is not a new visualisation method. It is the missing half of a
+method everyone already uses.
+
+=============================================================================
+5. THE MERGED FEATURE SET
+=============================================================================
+
+Every feature worth having from any of the 163, assigned to a tier, with the
+tool it came from and what Deixis must build to have it. Tier 1 is what v1 must
+ship or the tool is not honest. Tier 2 is what makes it better than any single
+tool in this survey. Tier 3 is worth having and does not belong in v1.
+
+Rules used to assign tiers:
+  Tier 1  without it a figure can be read as something it is not, or the
+          figure cannot be checked at all.
+  Tier 2  it materially extends what a scientist can do with one dataset, and
+          at most a handful of the 163 have it.
+  Tier 3  it is real value that costs more than it returns before v1 exists.
+
+
+5.1 TIER 1 - CORE (v1 must have)
+
+T1-01  Named reduction operator
+  from    yt weight_field; Datashader agg=; Vega-Lite aggregate op; ggplot2 stat
+  what    the operator is an enumerated field of the scene, never a default
+  build   enum in the scene schema; one function per operator; a Python oracle
+          per operator; the name printed in the caption and in the CSV header
+
+T1-02  Named slice with held-fixed coordinates
+  from    ParaView slice; VisIt operator; napari axis sliders; HyperSlice lineage
+  what    every axis is either drawn, collapsed with an operator, or fixed at a
+          value, and the three sets are explicit
+  build   axis role enum; fixed values recorded in the scene; refusal if an axis
+          has no role
+
+T1-03  Support channel: samples per cell
+  from    Datashader count; imMens data cube; Cinema parameter table
+  what    every cell carries the number of samples behind it, and the number is
+          available to the reader
+  build   count grid computed in the same pass as the reduction; second legend;
+          printed range in the caption
+
+T1-04  Uncertainty channel, independently mapped
+  from    VSUP; UADAPy; UVisBox; ArviZ
+  what    value, uncertainty and support are three channels with three mappings,
+          not one colour with a blur
+  build   three-channel render pass; two extra colormaps in the allowlist; three
+          legends with units
+
+T1-05  Uncertainty propagated through the reduction
+  from    UADAPy; PyTUQ; UQLab; SuperPlot (marginalisation)
+  what    the sigma of a cell is the sigma of the operator applied to the
+          samples, not the sigma of one sample
+  build   analytic propagation where defined (mean, sum, weighted mean); a
+          documented bootstrap otherwise; a declared RNG stream
+
+T1-06  Caption block printed on the figure
+  from    nothing complete; facet strips (ggplot2, Tableau) are the nearest
+  what    a fixed block of text stating axes drawn, axes fixed, axis collapsed,
+          operator, N range, uncertainty method, toolchain hash
+  build   caption renderer with a fixed line grammar; every line derived from
+          the scene, none typed by the author
+
+T1-07  CSV export of the reduced grid from the same scene
+  from    Cinema parameter table; Datawrapper data download; pydfig
+  what    the numbers behind the image are written by the same pass that drew it
+  build   one writer; CSV columns named after the axes and the operator; the
+          same hash as the image
+
+T1-08  Deterministic scene hash
+  from    Cinema; ParaView state; DVC lock
+  what    the same data and the same scene produce the same image and the same
+          hash, and the hash is printed on the figure
+  build   canonical serialisation of the scene; hash over the preimage defined
+          in the spec; hash printed in the caption and in the CSV header
+
+T1-09  Scene file that reproduces the view
+  from    Inviwo workspace; Slicer .mrml; Mol* state tree; HiGlass view config
+  what    a figure can be reopened and re-rendered from a file, months later
+  build   scene schema with every field required or defaulted explicitly;
+          round-trip test in the gate
+
+T1-10  Refusal to draw an unsupported cell
+  from    nothing; this is a Deixis rule
+  what    a cell with zero samples is drawn as absent and named as absent, not
+          interpolated and not coloured as a low value
+  build   support threshold in the scene, default 1; a fourth render state;
+          caption states the threshold and the number of suppressed cells
+
+T1-11  Units on every axis and in the caption
+  from    yt; xarray; Mathematica Quantity
+  what    the figure states what it is measured in, and the reduction does not
+          silently mix units
+  build   unit strings in the dataset metadata; refusal on mismatch; unit text
+          in axis labels and caption
+
+T1-12  Perceptually uniform, colour-vision-safe colormaps only
+  from    viridis; colorcet; ColorBrewer
+  what    the default mapping is safe, and unsafe maps are not on the allowlist
+  build   colormap allowlist with 256-entry tables; a check that the map is
+          monotonic in lightness; a CVD simulation in the gate
+
+T1-13  Second and third legends with their own scales
+  from    Datashader (count legend); UVisBox; ggdist
+  what    the support and uncertainty channels are legible without a manual
+  build   legend geometry in the caption block; ranges printed; no legend
+          without its units
+
+T1-14  Level set with the level named on the figure
+  from    VTK marching cubes; scikit-image; PyMCubes
+  what    an iso-surface states the value it was extracted at, and whether it
+          was smoothed
+  build   marching cubes with vertex welding; smoothing as a declared operator
+          with its parameter; the level and the filter printed in the caption
+
+T1-15  Headless export and native window from one scene
+  from    F3D; Datoviz offscreen; ParaView pvbatch
+  what    the picture in the window and the picture in the paper are the same
+          picture, from the same code path
+  build   one renderer, two front ends; a test that compares the exported image
+          to the on-screen framebuffer
+
+T1-16  CLI with explicit flags and explicit refusals
+  from    gnuplot; F3D; Dakota (input file as declaration)
+  what    every choice is a flag or a scene field, and an ambiguous request is
+          refused rather than guessed
+  build   argument parser with defaults printed in help; a closed error list;
+          exit codes that distinguish refusal from failure
+
+T1-17  Small multiples over a parameter
+  from    ggplot2 facet; Voyager; Tableau
+  what    one figure can show a sweep, with the swept value named in each panel
+  build   panel layout in the scene; a strip per panel stating the fixed value
+          and the sample count behind it
+
+T1-18  Panel strip that states the fixed value and its N
+  from    ggplot2 facet strips (value only); Cinema (parameter only)
+  what    the strip carries the value and the number of samples, so a sparse
+          panel is visible as sparse
+  build   strip renderer; N pulled from the same grid as the caption
+
+T1-19  Value and operator named in the colour bar title
+  from    nothing consistently; Plotly hover templates; yt axis labels
+  what    the colour bar says "mean chi over L (n=8)", not "chi"
+  build   legend title built from the scene, not from a label field
+
+T1-20  Dataset metadata validated on load
+  from    xarray; Slicer DICOM; NetCDF conventions
+  what    a dataset that does not declare its axes, units and sigma is refused,
+          not guessed
+  build   dataset.json schema; validation with named failures; no inference of
+          axes from shape
+
+T1-21  Refusal of duplicate coordinates and colliding cells
+  from    nothing; this is a Deixis rule
+  what    two samples at one coordinate either get an operator applied or the
+          load fails, never a silent overwrite
+  build   duplicate detection at ingest; an explicit policy field in the scene
+
+T1-22  Triple output: image, CSV, scene, one hash
+  from    Cinema; pydfig; LLM-Native Figures
+  what    the three artifacts are written together and reference each other
+  build   one output writer; the hash in all three; a verify verb that checks
+          they still agree
+
+T1-23  Read-back verification verb
+  from    Cinema viewers; ParaView state reload; DVC
+  what    the tool can be asked whether an image still matches its scene and
+          its data, and answers yes or no
+  build   verify verb that re-renders and compares bytes and hashes; a nonzero
+          exit on mismatch
+
+T1-24  Text in the figure is generated, never typed
+  from    nothing; this is a Deixis rule
+  what    the author cannot write a caption that disagrees with the scene
+  build   caption template with typed slots; a lint that rejects free text in
+          the caption field; a gate that recomputes every caption number
+
+5.2 TIER 2 - ADVANCED (what makes it better than any single tool here)
+
+T2-01  Probabilistic level set
+  from    UVisBox (probabilistic marching cubes/tetrahedra); MAGIC (correlated)
+  what    when the field is uncertain, the surface is not one surface: each cell
+          has a crossing probability, and the figure shows that probability
+  build   per-cell crossing probability from sigma and the level; a second
+          channel for probability; an interval of levels rather than one; the
+          gate compares against a Monte Carlo oracle
+
+T2-02  Uncertainty-suppressing colour budget
+  from    VSUP (Correll, Moritz, Heer, CHI 2018)
+  what    the palette allocates more distinguishable colours where uncertainty
+          is low and fewer where it is high, so a cell the data cannot support
+          cannot be read finely
+  build   tree-structured palette with a per-level colour budget; the mapping
+          arithmetic defined in the spec; a test that high-sigma cells collapse
+          to one colour
+
+T2-03  Support-suppressed rendering with the threshold named
+  from    Datashader dynspread and count legends; nothing suppresses by rule
+  what    cells below the support threshold are drawn as hatched or blank, and
+          the caption says how many were suppressed and at what threshold
+  build   threshold in the scene; a fourth render state; the count in the caption
+
+T2-04  Marginal and profile side by side
+  from    SuperPlot (the only tool found that draws both)
+  what    the same samples reduced two ways, drawn as two objects, so the reader
+          sees that "the uncertainty on L" depends on which reduction you mean
+  build   two reductions of one sample set in one scene; both labelled; a test
+          that they differ where they should
+
+T2-05  Operator comparison panel
+  from    Panoply (two arrays in one plot); CloudCompare (distance field)
+  what    mean and max of the same axis drawn beside their difference, with the
+          difference field as its own channel
+  build   a second reduction in the scene; a difference grid; a panel type that
+          states both operators
+
+T2-06  Uncertainty-propagating dimension reduction
+  from    UADAPy (UAPCA, UAMDS, UASTL)
+  what    when five axes must become two, the projection carries its own
+          uncertainty instead of hiding it
+  build   one uncertainty-aware reduction as a named operator; its error
+          propagated to the 2D coordinates; the method named on the figure
+
+T2-07  Ensemble representations as declared choices
+  from    UVisBox (contour boxplots, functional boxplots); ggdist (bands)
+  what    a band, a set of contours or a spaghetti plot are three different
+          claims, and the figure says which one it is
+  build   ensemble as a first-class dataset type; three render modes; the mode
+          named in the caption
+
+T2-08  Vector-field uncertainty glyphs
+  from    UVisBox (squid glyphs, cone glyphs, uncertainty lobes)
+  what    a vector with an angular uncertainty is drawn with that uncertainty,
+          not as an arrow that looks exact
+  build   glyph geometry from mean direction and angular sigma; a legend for the
+          wedge; a gate against a computed angular spread
+
+T2-09  Calibration of the stated uncertainty
+  from    Uncertainty Toolbox (PIT, calibration curves); ArviZ; bayesplot
+  what    the figure can be asked whether its own sigma means what it says, and
+          the answer is a second figure
+  build   PIT histogram and coverage plot as a companion output; a coverage
+          number in the caption when the data allows it
+
+T2-10  Axis switcher that regenerates the caption
+  from    JMP column switcher; Voyager wildcard fields
+  what    swapping which axis is drawn changes the meaning of the figure, and
+          the caption changes with it
+  build   axis reassignment in the scene; caption regenerated from the scene;
+          the hash changes; no cached caption
+
+T2-11  Selection in structure space
+  from    XmdvTool
+  what    a reader can select a cluster rather than a region, and the selection
+          is a statement about the data, not about the screen
+  build   clustering as a declared operator with its parameters named; selection
+          stored as a predicate in the scene
+
+T2-12  Linked selection across panels, with the link declared
+  from    Glue (user-defined links); Tableau actions; Spotfire marking
+  what    a selection in one panel constrains the others, and the link is a
+          declared object, not an implicit behaviour
+  build   link declarations in the scene; the selection predicate printed; a
+          test that the same link gives the same result headless
+
+T2-13  Interaction provenance
+  from    loon (navigation graph); ProvenanceWidgets
+  what    the path a reader took through the views can be recorded and replayed
+  build   an optional interaction log beside the scene; replay in headless mode;
+          off by default, because it is data about a person
+
+T2-14  Operation log of the author's reductions
+  from    VisTrails (version tree); ParaView trace; Inviwo workspace
+  what    the scene carries the ordered list of operators applied, with their
+          parameters, so a reader can see how the figure was built
+  build   append-only operation list in the scene; every entry hashed; printed
+          in the caption when it fits and in the CSV header always
+
+T2-15  Scene as a link
+  from    Neuroglancer; Vizarr; HiGlass
+  what    a figure can be handed over as a URL that reproduces the view
+  build   canonical scene encoding, compressed and base64 in a fragment; no
+          server; a decoder that validates before rendering
+
+T2-16  Self-contained HTML export of the scene
+  from    PyVista export_html; ParaView Glance
+  what    a collaborator with a browser sees the same figure, including the
+          third axis, without installing anything
+  build   a static HTML writer that embeds the reduced grid and a small renderer;
+          the caption and CSV embedded in the same file
+
+T2-17  Data embedded in the image file
+  from    pydfig (dFIG); LLM-Native Figures; Cinema sidecars
+  what    the PNG or SVG carries the reduced grid and the scene, so the figure is
+          checkable without the tool
+  build   a chunk in PNG (tEXt/iTXt) and a metadata block in SVG, both holding
+          the same canonical JSON; a decoder; a test that decodes and re-renders
+
+T2-18  Machine-readable figure object
+  from    LLM-Native Figures; Vega-Lite
+  what    the figure is also an object with view, reduction, data and hashes,
+          addressable by a program or a model
+  build   a JSON schema for the figure object; the image and CSV as its
+          renderings; a validator
+
+T2-19  Frozen snapshot of the data at figure time
+  from    Observable Framework data loaders; Quarto freeze; DVC lock
+  what    the figure states the data it was built from, so a later data change
+          does not silently change the picture
+  build   input hash per source file in the scene; verify reports drift; the
+          caption states the snapshot
+
+T2-20  Live view that freezes on export
+  from    fastplotlib (update in place); Rerun; LabPlot live sources
+  what    the window can follow a growing dataset, and the exported figure is a
+          frozen frame that says which window of time it is
+  build   a monitor mode separate from the export path; the time window and the
+          sample count in the caption; the hash covers the frozen slice only
+
+T2-21  Time as a scrubbable axis
+  from    OpenSpace; VAPOR; Rerun; ncview
+  what    when the dataset has a time axis, the reader can move along it and the
+          caption states the window and the instant
+  build   time axis role in the scene; the window printed in the caption; export
+          writes one instant or a declared aggregate over the window
+
+T2-22  Tour over more than three axes
+  from    tourr; detourr; spinifex; liminal; GGobi
+  what    when there are too many axes to draw, the projection moves and the
+          figure states the projection at each frame
+  build   a tour operator with a declared path; per-frame projection matrix
+          printed or written to the CSV; a deterministic path so a frame is
+          reproducible
+
+T2-23  Out-of-core read
+  from    ViSUS/ImageVis3D; Zarr chunking; xarray with Dask
+  what    a dataset larger than memory still produces a figure of the slice that
+          was asked for
+  build   chunked reader; only the chunks intersecting the request are read; the
+          count of chunks read printed in the report
+
+T2-24  GPU compute for the reduction, not only the drawing
+  from    VTK-m; Datashader on CUDA
+  what    the reduction is the expensive part at scale, and it runs where the
+          bandwidth is
+  build   wgpu compute pass for the reduction; a CPU path with identical
+          arithmetic; the gate compares them bit for bit or within tolerance
+
+T2-25  Per-layer shader for a specialised encoding
+  from    Neuroglancer; VisPy
+  what    a domain encoding the tool did not anticipate can be written as a
+          shader without forking the tool
+  build   a WGSL fragment slot per layer with a declared uniform block; the
+          shader text hashed into the scene
+
+T2-26  Colour-vision simulation as a gate, not an afterthought
+  from    Color Oracle; Datawrapper; colorcet
+  what    every exported figure is checked as a deuteranope sees it, and the
+          check is reported
+  build   a simulation pass in the gate; a pass or fail on channel separability;
+          the result in the gate report
+
+T2-27  Print layout document
+  from    QGIS print layouts; Veusz document tree; Grace
+  what    the figure is composed for a page, with its legends and caption placed,
+          rather than cropped from a window
+  build   a layout in the scene (page, panels, caption box); the export honours
+          it; the layout is part of the hash
+
+T2-28  Batch figure farm
+  from    F3D headless; ParaView pvbatch; Cinema
+  what    a list of scenes renders to a list of figures with no window and no
+          human
+  build   a batch verb over a scene list; deterministic output names; a manifest
+          of what was written
+
+T2-29  Report generated from the run
+  from    Snakemake reports; SuperPlot summary file; Quarto
+  what    the run produces a document with the figure, the numbers and the
+          parameters, not only a picture
+  build   a report writer over the same scene; every number recomputed from the
+          CSV rather than copied
+
+T2-30  Difference field between two datasets
+  from    CloudCompare (cloud to cloud distance); Panoply (two arrays)
+  what    the change between two measurements is its own field with its own
+          channel, and the comparison is declared
+  build   a two-input scene type; the difference operator named; sigma of the
+          difference propagated from both inputs
+
+T2-31  Per-object measurement channel
+  from    Imaris; OVITO; Gwyddion
+  what    when the data has objects, the figure colours the objects by a measured
+          property and the measurement is named
+  build   object segmentation as a declared operator; per-object property table;
+          the property name and its unit in the legend
+
+T2-32  Detail on demand that keeps the overview
+  from    High-D; Plotly hover templates
+  what    a reader can ask what a mark is without the figure losing its shape
+  build   hover payload from the CSV row; never the only place a fact lives; the
+          exported figure does not depend on it
+
+T2-33  Text alternative generated from the scene
+  from    Datawrapper accessibility checks; the practice of alt text in publishing
+  what    the figure ships with a sentence that says what it shows, generated
+          from the same scene so it cannot drift
+  build   a description template over the caption fields; written into the image
+          metadata and the HTML export
+
+T2-34  Smoothing declared with its parameter
+  from    MeshLab; PyMCubes; Taubin's lambda-mu filter
+  what    a smoothed surface is not the measured surface, and the figure says so
+  build   smoothing as an operator with its parameter; the parameter in the
+          caption; the option to draw unsmoothed and smoothed side by side
+
+T2-35  Level of detail declared
+  from    ViSUS; Neuroglancer
+  what    a figure drawn from a coarse level of a pyramid says which level it
+          came from
+  build   level as a scene field; the level and its voxel size in the caption; a
+          refusal to mix levels in one panel
+
+T2-36  Refusal when the operator is undefined for the data type
+  from    nothing; this is a Deixis rule
+  what    a mean over a categorical axis is not a number, and the tool says so
+          instead of producing one
+  build   operator applicability matrix over axis types; a load-time check; a
+          named error rather than a plot
+
+T2-37  A line saying what the figure is not
+  from    nothing
+  what    the caption states the axes that are absent from the picture and what
+          was done to them, in one sentence a reader cannot skip
+  build   a second caption line generated from the axis roles; no free text
+
+T2-38  Uncertainty of the reduction itself
+  from    PyTUQ (surrogate error); Uncertainty Toolbox (interval metrics)
+  what    a mean of eight samples has its own standard error, and the figure can
+          show it rather than only the spread of the samples
+  build   standard error or bootstrap interval on the operator's output as a
+          separate channel; the method named
+
+T2-39  Support-aware scaling
+  from    Datashader dynspread; imMens
+  what    a cell with one sample is not drawn the same as a cell with a thousand
+  build   alpha or hatching keyed to the count grid; a legend for it; the rule
+          in the caption
+
+T2-40  Provenance manifest with input hashes
+  from    DVC lock file; Nextflow resume; signac job documents
+  what    the figure ships with the hashes of the files it read and the scene it
+          used, so drift is detectable without the tool
+  build   a manifest written beside the image; the verify verb reads it; the
+          manifest is itself hashed into the caption
+
+5.3 TIER 3 - LATER (real value, not before v1 exists)
+
+T3-01  VR and dome output                 from OpenSpace, Vistle, Slicer, ChimeraX
+T3-02  Remote and client-server render    from Vistle, ParaView, trame
+T3-03  In-situ hook for simulators        from Ascent, SENSEI, Catalyst
+T3-04  Cinema-style image database        from Cinema, Cinema:Deep
+T3-05  Multi-user annotation              from webKnossos, CATMAID
+T3-06  Domain plot types                  from MatterViz (bands, hulls, Fermi surfaces)
+T3-07  Molecular and structural readers   from Mol*, ChimeraX, PyMOL, VMD
+T3-08  Standard provenance model          from ProvONE, W3C PROV
+T3-09  Workflow version tree              from VisTrails
+T3-10  Movie export with the caption in   from ParaView, VAPOR, Mayavi
+T3-11  Mesh processing suite              from MeshLab, OpenVDB, Open3D
+T3-12  Annotation layers in the scene     from napari, Slicer, ITK-SNAP
+T3-13  Spreadsheet view of the data       from ParaView, Fiji, Orange
+T3-14  Derived fields from expressions    from VisIt expressions, yt derived fields
+T3-15  Notebook embedding of the scene    from NGL, fastplotlib, PyVista
+T3-16  Plugin API for domain extensions   from napari, ParaView, Mol*
+T3-17  Import of foreign scene formats    from Glance (vtkjs), PyVista (glTF)
+T3-18  Statistical overlay, test named    from Prism, JMP, bayesplot
+T3-19  Palette chosen under constraints   from ColorBrewer
+T3-20  Segmentation inside the viewer     from ITK-SNAP, ilastik, Slicer
+
+Count: 24 core, 40 advanced, 20 later, 84 features.
+
+
+=============================================================================
+6. WHERE A FEATURE WOULD BREAK A DEIXIS RULE
+=============================================================================
+
+Nine features from the list above conflict with the rule that a figure must not
+be readable as something it is not. Each one is still worth having; each one
+needs a condition written into the spec before it is built.
+
+6.1 Learned interpolation (Cinema:Deep, and any surrogate from PyTUQ or UQLab)
+    A model's output is not a measurement. If Deixis ever interpolates a frame
+    the data did not produce, the frame must say so, and the caption must name
+    the model and the training set. Until that text exists, the feature stays
+    out. Cinema:Deep itself marks its interpolated frames, which is the right
+    behaviour and the model to copy.
+
+6.2 Smoothing (Taubin, MeshLab, PyMCubes)
+    A smoothed iso-surface is a different surface. Allowed, declared, with the
+    filter and its parameters printed. The unsmoothed surface must remain
+    reachable from the same scene.
+
+6.3 Level of detail (ViSUS, Neuroglancer)
+    A coarse level shows a different object at the same coordinates. Allowed
+    only with the level printed, and never mixed across panels of one figure.
+
+6.4 Tour animation (tourr, detourr)
+    A moving projection invites the reader to see a shape that does not exist in
+    any single frame. Allowed only with the projection printed per frame and the
+    path recorded in the scene, so any frame can be reproduced.
+
+6.5 Detail on demand (High-D, Plotly hover)
+    A fact that exists only under the cursor does not exist in a printed paper.
+    Hover may add; it may never be the only place a number lives. The CSV is the
+    record, and the caption is the summary.
+
+6.6 Live data (fastplotlib, Rerun, LabPlot)
+    A figure with a hash cannot be live. The resolution is two modes: monitor,
+    which has no hash and no export, and figure, which freezes a window and says
+    which window. The two must be separate code paths with separate promises.
+
+6.7 Interaction provenance (loon, ProvenanceWidgets)
+    A record of what a reader looked at is data about a person. It is off by
+    default, it is stored beside the scene and not in it, and it never travels
+    with a shared figure unless the reader exports it deliberately.
+
+6.8 Axis switching (JMP column switcher, Voyager wildcards)
+    Swapping which axis is drawn changes what the figure means. Allowed, with the
+    caption regenerated and the hash changed. A cached caption is a lie waiting
+    to be printed.
+
+6.9 A generated narration of the figure (the LLM-facing direction of
+    LLM-Native Figures and pydfig)
+    A sentence written by a model about a figure is not a measurement either. If
+    Deixis ever emits one, it is generated from the figure object by a template
+    with typed slots, and it is reproducible from the scene hash. Free prose
+    about a figure is out of scope permanently.
+
+Two more, which are not features but temptations:
+
+6.10 Editing the data from the figure (MATLAB data brushing with linkdata,
+     Spotfire marking into data functions). Out of scope. A reading tool that
+     can change the dataset has to be trusted in a way a reading tool should not
+     be.
+
+6.11 A pretty default that hides the reduction. Every tool in this survey has
+     one, which is why the problem exists. Deixis cannot have a mode where the
+     caption is off. If a reader wants a clean figure, the caption moves, it
+     does not disappear.
+
+=============================================================================
+7. WHAT IS ACTUALLY UNSOLVED
+=============================================================================
+
+Deixis makes six claims. Here is who covers each one, and how much of it.
+
+7.1 Claim by claim
+
+(1) Read a measurement dataset with declared metadata.
+    Solved, many times over. xarray, Zarr, HDFView, Panoply, ncview, ParaView,
+    VisIt, napari, Slicer, and every reader in this document.
+
+(2) Slice or project with a named operator.
+    Solved. yt makes the weight field an argument of the plot call. Datashader
+    makes the aggregation a named argument of the pipeline. Vega-Lite and
+    ggplot2 name the aggregate in the specification. ParaView and VisIt have had
+    Slice and Project for twenty years. HyperSlice (van Wijk, 1993) is the
+    origin of holding all but two axes fixed, and XmdvTool and napari implement
+    its interaction.
+
+(3) Value, uncertainty and support in three independently mapped channels.
+    Solved in pairs, never in threes. VSUP maps value and uncertainty in one
+    palette. Datashader maps support and nothing else. UADAPy and UVisBox map
+    uncertainty onto a value channel. No tool found draws all three with three
+    legends and three scales.
+
+(4) Propagate uncertainty through the reduction and through a level set.
+    Solved in pieces, in different languages, by research code. UADAPy
+    propagates through dimension reduction. UVisBox implements probabilistic
+    marching cubes, squares, triangles and tetrahedra. MAGIC handles correlated
+    Gaussian input. None of them is a viewer, none of them also does the
+    reduction that produced the field, and none of them ships in a general tool.
+
+(5) State on the figure what was held fixed and what was reduced.
+    Not solved by anything. This is the one claim where the answer is simply
+    nobody. Facet strips name the fixed value; they do not name the operator or
+    the count. Cinema stores the parameter space in a database beside the
+    images; the image does not say it. Vega-Lite's specification names the
+    operator; the rendered figure does not print it. The nearest thing to a
+    precedent is Cinema:Deep marking which frames are interpolated, and that is
+    a single flag, not a statement of the reduction.
+
+(6) Emit the CSV behind the image from the same scene.
+    Partly solved. Cinema writes a parameter table with the images. Datawrapper
+    publishes a chart that offers its own data download. pydfig embeds the exact
+    data in the file. None of those three is exporting the output of a declared
+    reduction with its uncertainty and its support.
+
+7.2 The honest verdict
+
+Five of the six claims are occupied, four of them thoroughly, and a reviewer
+who wanted to say "this already exists" would have real material: ParaView plus
+a script, or yt plus Datashader, or a Jupyter notebook with GetDist, covers most
+of what a working scientist needs on any given day. What no tool does is the
+combination, and within the combination one piece is genuinely empty: the figure
+that states its own reduction in words and numbers that a reader can check
+without running anything.
+
+That is a narrow claim, and it is the only one that survives this survey. The
+rest of Deixis is engineering: doing the occupied parts well enough in one
+binary that the empty part has somewhere to live.
+
+7.3 The risk to the project, stated plainly
+
+The risk is not that someone has already built this. It is that the empty part
+is empty because nobody wanted it, and that a scientist under deadline will
+take the ParaView figure and write the reduction in the methods section by
+hand. That is a real possibility and no survey can settle it. What can be said
+is that the same argument was made about provenance until VisTrails and about
+data availability until pydfig and Cinema, and in both cases the tool came
+second and the requirement came first. Journals now ask for the data behind the
+figure. Nothing yet asks for the reduction. Deixis is a bet that they will.
+
+7.4 The twelve worth stealing from, ranked by how much of Deixis they already
+    contain
+
+  1  yt              reduction as a named argument, units through everything
+  2  Datashader      named aggregation, support channel, explicit pipeline stages
+  3  SuperPlot       two reductions of one dataset, drawn side by side
+  4  UADAPy          uncertainty propagated through the reduction
+  5  UVisBox         probabilistic level sets, boxplots for curves
+  6  VSUP            a palette that refuses to over-read uncertain cells
+  7  Cinema          parameter space exported beside the images
+  8  pydfig          the data inside the figure file
+  9  LLM-Native      the figure as an object with its operations
+ 10  Inviwo, Slicer  the scene as a document that reproduces the view
+ 11  Cinema:Deep     marking what is interpolated
+ 12  Datawrapper     accessibility and data download at the publish step
+
+7.5 Where Deixis will be weaker than what already exists, on day one
+
+Interactive slicing will be slower than napari. Volume rendering will be worse
+than ParaView. Nothing here will handle a billion points as well as Datashader.
+The 3D beyond level sets will be thin. Those are the costs of one binary with a
+narrow claim, and the spec should say so rather than pretend otherwise.
+
+
+=============================================================================
+8. COMPLETENESS
+=============================================================================
+
+8.1 What this list is
+
+163 tools in thirteen families. Every URL was opened on 20 December 2026 and
+every entry is written from the page, not from memory. The per-family counts in
+section 2 add to 163; F10 in family F is a method note about Taubin smoothing
+and is not counted as a tool.
+
+The list is complete for the families named, and the families were chosen to
+cover the whole job rather than the obvious tools: data and reduction,
+rendering, interaction, uncertainty, level sets, provenance, figure grammars,
+instrument-style plotting, realtime, array plumbing and colour.
+
+8.2 Where I stopped, and why
+
+Five rings are outside this document on purpose:
+
+  (a) Commercial clinical and industrial suites whose public pages do not state
+      capabilities: OsiriX and Horos, Weasis, MountainsMap, the Avizo sibling
+      packages, Ginkgo. They are in the same class as Imaris and Amira, which
+      are included because their pages do state what they do.
+
+  (b) Business intelligence beyond three tools. Power BI, Looker and Superset
+      have the same capability set as Tableau and Spotfire (linked views,
+      dashboards, actions, parameters) and add nothing to the matrix. If you
+      want them listed for completeness they can be added in an hour; they will
+      not change a single row.
+
+  (c) Libraries with no visual output: NumPy, SciPy, pandas, Dask, Polars. They
+      are the substrate, not the job.
+
+  (d) Domain viewers with no reduction, no uncertainty and no export: phylogeny
+      viewers, chemistry editors, sequence browsers.
+
+  (e) Four tools whose sites were dead or returned a shell with no content:
+      PointillViz (bioRxiv wrapper), GeoVISTA, OpenSceneGraph, and ImageVis3D's
+      original Utah page. The last is covered through ViSUS, which is the same
+      codebase. The other three are dropped rather than described from memory.
+
+8.3 What would extend it, if you want the next ring
+
+Power BI, Looker and Superset for completeness. OsiriX, Horos and Weasis for
+clinical viewing. MountainsMap and the Gwyddion plugin set for surface
+metrology. The Julia ecosystem around Makie (AlgebraOfGraphics, GeoMakie,
+WGLMakie). The IEEE VIS 2025 and 2026 tool papers, which are where the next
+UVisBox will come from. And a second pass on the 2026 releases: three of the
+tools here (pydfig, WebUVisBox, DUToolkit) were published in the last twelve
+months, which suggests the rate is not slowing.
+
+8.4 What could not be verified on this pass
+
+Licences are recorded only where the page displayed one. Exact version numbers
+are given only where the page displayed one. Maintenance state is a judgement
+from visible activity, not from a release log. None of these matter for a
+build decision, which is why they are not padded with guesses.
+
+8.5 What this document is not
+
+It is not the spec. It does not choose an architecture, a scene schema, a
+caption grammar, a crate list or a gate. Those belong to spec v3, which takes
+sections 5 and 6 as its input and is not written yet.
+
+End of document.

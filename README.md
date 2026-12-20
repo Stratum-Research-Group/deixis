@@ -63,7 +63,7 @@ Target machine is an RTX 5060 Ti 16 GB and a Ryzen 5 7600X. No CUDA and no GPU k
 
 ## Status
 
-Specification complete, implementation not started. The build spec is `docs/BUILD-SPEC-v2.txt` and it is the contract: five stages, each with a gate that prints the numbers it compared, and nothing proceeds on a stage that has not passed. v1 is kept in `docs/BUILD-SPEC-v1.txt` as history.
+Specification complete, implementation not started. The build spec is `docs/BUILD-SPEC-v3.txt` and it is the contract: five stages, each with a gate that prints the numbers it compared, and nothing proceeds on a stage that has not passed. v1 and v2 are kept in `docs/` as history, and `docs/FEATURE-MATRIX.txt` is the prior-art survey the scope is drawn from.
 
 ## Name
 
