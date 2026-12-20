@@ -6,7 +6,8 @@ type keep their relationship at any output scale.
 
     python3 scripts/build_logo.py
 
-Writes assets/deixis_logo_light.png and assets/deixis_logo_dark.png.
+Writes assets/brand/deixis-lockup.png: black artwork on a solid white plate,
+so the same file reads correctly in both GitHub themes.
 """
 from pathlib import Path
 import numpy as np
@@ -55,7 +56,7 @@ def block_metrics(cap_d):
     return bot - top, sz_d, sz_s
 
 
-def build(ink, out):
+def build(ink, out, plate=None):
     s = SCALE
     target = (RULE_B - RULE_T) * FILL
     lo, hi = 40.0, 200.0
@@ -114,10 +115,13 @@ def build(ink, out):
     pad = int(round(PAD * s))
     out_img = Image.new("RGBA", (bb[2] - bb[0] + 2 * pad, bb[3] - bb[1] + 2 * pad), (0, 0, 0, 0))
     out_img.alpha_composite(canvas.crop(bb), (pad, pad))
+    if plate is not None:
+        flat = Image.new("RGBA", out_img.size, plate + (255,))
+        flat.alpha_composite(out_img)
+        out_img = flat.convert("RGB")
     out_img.save(out)
     print(f"{out.name}: {out_img.size[0]}x{out_img.size[1]}")
 
 
 if __name__ == "__main__":
-    build((0, 0, 0), ASSETS / "brand" / "deixis-lockup-dark-on-light.png")
-    build((255, 255, 255), ASSETS / "brand" / "deixis-lockup-light-on-dark.png")
+    build((0, 0, 0), ASSETS / "brand" / "deixis-lockup.png", plate=(255, 255, 255))
