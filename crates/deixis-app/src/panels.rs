@@ -59,6 +59,64 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
     }
     let mut pending: Option<Command> = None;
 
+    egui::Panel::top("deixis_menu").show(ui, |ui| {
+        egui::MenuBar::new().ui(ui, |ui| {
+            ui.menu_button("File", |ui| {
+                if ui.button("Export Figure (E)").clicked() {
+                    pending = Some(Command::Export {
+                        out: out_dir.to_path_buf(),
+                    });
+                    ui.close();
+                }
+                if ui.button("Reset (R)").clicked() {
+                    pending = Some(Command::Reset);
+                    ui.close();
+                }
+            });
+            ui.menu_button("View", |ui| {
+                if ui.button("Figure").clicked() {
+                    sess.view_tab = ViewTab::Figure;
+                    ui.close();
+                }
+                if ui.button("scene.json Inspector").clicked() {
+                    sess.view_tab = ViewTab::Inspector;
+                    ui.close();
+                }
+                if ui.button("Provenance & Gates").clicked() {
+                    sess.gate_modal_open = true;
+                    ui.close();
+                }
+                if ui.button("Command Palette (Ctrl+K)").clicked() {
+                    sess.palette_open = true;
+                    ui.close();
+                }
+            });
+            ui.menu_button("Help", |ui| {
+                if ui.button("About Deixis").clicked() {
+                    sess.about_open = true;
+                    ui.close();
+                }
+            });
+        });
+    });
+
+    if sess.about_open {
+        egui::Window::new("About Deixis")
+            .collapsible(false)
+            .resizable(false)
+            .show(ui.ctx(), |ui| {
+                ui.heading(format!("Deixis v{}", env!("CARGO_PKG_VERSION")));
+                ui.label("Deterministic measurement-field & level-set provenance viewer.");
+                ui.label(
+                    "Every figure carries its dataset SHA-256, scene SHA-256, and operation chain.",
+                );
+                ui.separator();
+                if ui.button("Close").clicked() {
+                    sess.about_open = false;
+                }
+            });
+    }
+
     if let Some(path) = ui.input(|i| i.raw.dropped_files.first().map(|f| f.path().to_path_buf())) {
         pending = Some(Command::Load {
             data_path: path,

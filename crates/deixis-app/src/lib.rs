@@ -189,6 +189,7 @@ pub struct Session {
     pub use_mmap: bool,
     pub parallel_raster: bool,
     pub incremental_levelset: bool,
+    pub about_open: bool,
 }
 
 impl Session {
@@ -254,6 +255,7 @@ impl Session {
             use_mmap: false,
             parallel_raster: true,
             incremental_levelset: true,
+            about_open: false,
         })
     }
 
