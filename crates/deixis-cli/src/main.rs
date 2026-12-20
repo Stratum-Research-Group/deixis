@@ -140,6 +140,10 @@ enum Cmd {
     Manifest {
         dir: PathBuf,
     },
+    Report {
+        scene_dir: PathBuf,
+        out_html: PathBuf,
+    },
 }
 
 fn parse_holds(raw: &[String]) -> Result<Vec<(String, f64)>, String> {
@@ -828,5 +832,35 @@ fn main() -> ExitCode {
                 ExitCode::from(3)
             }
         },
+        Cmd::Report {
+            scene_dir,
+            out_html,
+        } => {
+            let scene_bytes = match std::fs::read(scene_dir.join("scene.json")) {
+                Ok(b) => b,
+                Err(e) => {
+                    eprintln!("report error reading scene.json: {e}");
+                    return ExitCode::from(3);
+                }
+            };
+            let scene = match deixis_core::scene::Scene::from_bytes(&scene_bytes) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::from(e.exit_code() as u8);
+                }
+            };
+            let html = format!(
+                "<!doctype html><html><body><h1>Deixis Report: {}</h1><pre>{}</pre></body></html>\n",
+                scene.dataset.name,
+                scene.to_bibtex()
+            );
+            if let Err(e) = std::fs::write(&out_html, html) {
+                eprintln!("report write error: {e}");
+                return ExitCode::from(1);
+            }
+            println!("report ok: {}", out_html.display());
+            ExitCode::SUCCESS
+        }
     }
 }

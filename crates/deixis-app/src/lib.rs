@@ -139,6 +139,8 @@ pub struct Session {
     pub journal_preset: JournalPreset,
     pub line_profile: Option<[[f64; 2]; 2]>,
     pub axis_filter: String,
+    pub split_axis: bool,
+    pub gate_modal_open: bool,
 }
 
 impl Session {
@@ -177,6 +179,8 @@ impl Session {
             journal_preset: JournalPreset::Custom,
             line_profile: None,
             axis_filter: String::new(),
+            split_axis: false,
+            gate_modal_open: false,
         })
     }
 

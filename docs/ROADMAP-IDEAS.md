@@ -44,7 +44,7 @@
 25. **Logarithmic & symlog color scales** with matching tick formatters.
 26. ~~**Interactive color-range clamping** (`vmin` / `vmax` sliders) within figure-family bounds.~~
 27. **Bivariate / 2-channel colour mixing** only when the caption names both variables and the legend shows both axes of the mix.
-28. **Split-axis** (raw index + physical unit): two scales for one quantity, both labelled (unlike dual Y-axes, which are banned).
+28. ~~**Split-axis** (raw index + physical unit): two scales for one quantity, both labelled (unlike dual Y-axes, which are banned).~~
 29. ~~**3D wireframe + surface normal shading** toggle in `Mode::Levelset`.~~
 30. **3D bounding-box & axis-triad gizmo** in `CentralPanel`.
 31. **Depth-peeling / order-independent transparency** for overlapping shells.
@@ -83,14 +83,14 @@
 46. ~~**Keyboard shortcuts** (`R` reset, `E` export, `1-4` mode switch, arrow keys for slice stepping).~~
 47. **Animation / sweep playback** (play/pause stepping along a held axis).
 48. ~~**Cross-section line-profile tool** (drag a line across `plot_rect` to plot a 1D cut).~~
-49. **Point/cell inspector tooltip** showing exact row index, raw values, and uncertainty.
+49. ~~**Point/cell inspector tooltip** showing exact row index, raw values, and uncertainty.~~
 50. ~~**Bookmarkable camera & hold presets** saved to `scene.json`.~~
 51. ~~**Dark / Light / High-Contrast UI themes** independent of figure canvas.~~
 52. **Split-view comparison** (two scenes side-by-side with linked camera).
 53. ~~**Command palette** (`Ctrl+K`) for all `Command` variants.~~
 54. ~~**Searchable axis & channel filter** for 50+ column datasets.~~
 55. ~~**Copy figure to system clipboard** (PNG) and **copy BibTeX / provenance citation**.~~
-56. **In-app gate-status / provenance inspector** modal.
+56. ~~**In-app gate-status / provenance inspector** modal.~~
 57. **LAN-only, account-free** read-only review mode for local lab inspection.
 
 ---
@@ -99,7 +99,7 @@
 
 58. ~~**CI GitHub Action** (`.github/workflows/`) running `make gates` on every PR *(precondition)*.~~
 59. **`deixis watch`** daemon that re-exports figures whenever a script updates data.
-60. **`deixis report`** generating a multi-figure HTML/PDF summary plate.
+60. ~~**`deixis report`** generating a multi-figure HTML/PDF summary plate.~~
 61. **Python / C FFI bindings** (`deixis-py` / `libdeixis.so`) for notebook integration.
 62. **TOML/YAML batch recipes** with parameterized sweeps.
 63. **Signed provenance bundles** (Ed25519 signature over `scene.json` + `render.*` hashes).

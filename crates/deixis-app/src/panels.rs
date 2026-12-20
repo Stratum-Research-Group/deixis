@@ -78,6 +78,22 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
             }
         });
     }
+    if sess.gate_modal_open {
+        egui::Window::new("Provenance & Gate Inspector")
+            .collapsible(false)
+            .show(ui.ctx(), |ui| {
+                ui.label(format!(
+                    "scene_sha256: {}",
+                    sess.scene.identity_sha256.as_deref().unwrap_or("none")
+                ));
+                ui.label(format!("dataset_sha256: {}", sess.scene.dataset.sha256));
+                ui.label(format!("stochastic: {}", sess.scene.stochastic));
+                ui.label(format!("evaluated views: {}", sess.search_path.len()));
+                if ui.button("Close").clicked() {
+                    sess.gate_modal_open = false;
+                }
+            });
+    }
     if sess.palette_open {
         egui::Window::new("Command Palette (Ctrl+K)")
             .collapsible(false)
@@ -228,6 +244,10 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                 });
                 ui.checkbox(&mut sess.grayscale_preview, "Grayscale print preview");
                 ui.checkbox(&mut sess.wireframe_3d, "3D wireframe overlay");
+                ui.checkbox(&mut sess.split_axis, "Split-axis (index + unit)");
+                if ui.button("Provenance / Gates").clicked() {
+                    sess.gate_modal_open = !sess.gate_modal_open;
+                }
                 ui.horizontal(|ui| {
                     ui.selectable_value(&mut sess.journal_preset, JournalPreset::Custom, "Custom");
                     ui.selectable_value(&mut sess.journal_preset, JournalPreset::Nature, "Nature");
@@ -409,7 +429,10 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                 if let Some(pos) = resp.hover_pos() {
                     let nx = ((pos.x - plot_rect.min.x) / plot_rect.width().max(1.0)) as f64;
                     let ny = (1.0 - (pos.y - plot_rect.min.y) / plot_rect.height().max(1.0)) as f64;
-                    sess.hover_coords = Some([nx.clamp(0.0, 1.0), ny.clamp(0.0, 1.0)]);
+                    let cx = nx.clamp(0.0, 1.0);
+                    let cy = ny.clamp(0.0, 1.0);
+                    sess.hover_coords = Some([cx, cy]);
+                    resp.on_hover_text(format!("({cx:.3}, {cy:.3})"));
                 }
                 let scroll = ui.input(|i| i.smooth_scroll_delta.y);
                 if scroll.abs() > 0.1 {
