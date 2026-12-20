@@ -59,6 +59,19 @@
 40. **Embeddable `scene.json` PNG-tEXt** metadata chunk inside exported PNGs.
 41. **PDF/A-1b** archival-compliant PDF export.
 42. **SVG `<metadata>`** RDF/Dublin-Core provenance block.
+43. **Multi-panel figure composer** (2×2, 1×3, custom grid) with **shared colourbar** and **subfigure labels** (`(a)`, `(b)`, `(c)`, `(d)`).
+44. **Legend position selector** (inside-BL, inside-TR, outside-right, bottom) and **caption templates** (`caption_template.txt`).
+45. **Aspect-ratio presets** (`16:9`, `4:3`, `1:1`, `2:1`), **custom font-family** selector, **transparent background**, and **dark-mode** slide export.
+46. **Rug plot** ticks, **marginal histograms / KDE**, **min/max callout arrows**, and physical **scale bar** inside `plot_rect`.
+47. **Bézier contour smoothing** in SVG/PDF and **terminal plot** (`deixis peek`) for SSH sessions.
+
+---
+
+## 3b. Viewer Performance & Level-Set Geometry
+
+- **SIMD fast path** (`std::simd` / AVX2 / NEON) for `to_f32` and colormap lookup, **Rayon parallel** tile rasterization, and **zero-allocation** hot-loop rendering.
+- **Async background worker pool**, **cancellation tokens**, and **incremental level-set updates** when `isovalue` changes by a small delta.
+- **Dual contouring**, **marching tetrahedra**, **surface nets**, and **connected-component labeling** with per-component volume/area table.
 
 ---
 
