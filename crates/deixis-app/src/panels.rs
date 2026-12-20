@@ -261,6 +261,9 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                 ui.checkbox(&mut sess.show_uncertainty_band, "Uncertainty band overlay");
                 ui.checkbox(&mut sess.oit_shells, "OIT shell transparency");
                 ui.checkbox(&mut sess.pdfa_compliant, "PDF/A-1b archival export");
+                ui.checkbox(&mut sess.bivariate_mix, "Bivariate 2-channel mix");
+                ui.checkbox(&mut sess.stipple_uncertainty, "Stipple high uncertainty");
+                ui.checkbox(&mut sess.embed_png_metadata, "Embed scene.json in PNG");
                 ui.horizontal(|ui| {
                     ui.label("DPI:");
                     ui.selectable_value(&mut sess.export_dpi, 150, "150");
@@ -300,6 +303,7 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                     ui.selectable_value(&mut sess.export_format, ExportFormat::Png, "PNG");
                     ui.selectable_value(&mut sess.export_format, ExportFormat::Svg, "SVG");
                     ui.selectable_value(&mut sess.export_format, ExportFormat::Pdf, "PDF");
+                    ui.selectable_value(&mut sess.export_format, ExportFormat::PgfPlots, "PGF");
                 });
                 ui.horizontal(|ui| {
                     if ui.button("Export").clicked() {

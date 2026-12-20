@@ -56,6 +56,7 @@ pub enum ExportFormat {
     Png,
     Svg,
     Pdf,
+    PgfPlots,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -166,6 +167,9 @@ pub struct Session {
     pub oit_shells: bool,
     pub export_dpi: u32,
     pub pdfa_compliant: bool,
+    pub bivariate_mix: bool,
+    pub stipple_uncertainty: bool,
+    pub embed_png_metadata: bool,
 }
 
 impl Session {
@@ -216,6 +220,9 @@ impl Session {
             oit_shells: false,
             export_dpi: 300,
             pdfa_compliant: false,
+            bivariate_mix: false,
+            stipple_uncertainty: false,
+            embed_png_metadata: true,
         })
     }
 
@@ -315,6 +322,17 @@ impl Session {
                         match deixis_render::pdf::export_pdf(&self.scene, &out, &p) {
                             Ok(h) => format!("exported PDF ({}..)", &h[..8.min(h.len())]),
                             Err(e) => format!("export PDF failed: {e}"),
+                        }
+                    }
+                    ExportFormat::PgfPlots => {
+                        let p = out.join("render.tex");
+                        let tex = format!(
+                            "% Deixis PGFPlots\n\\begin{{tikzpicture}}\n\\begin{{axis}}[title={{{}}}]\n\\end{{axis}}\n\\end{{tikzpicture}}\n",
+                            self.scene.dataset.name
+                        );
+                        match std::fs::write(&p, tex) {
+                            Ok(()) => "exported PGFPlots (render.tex)".to_string(),
+                            Err(e) => format!("export PGFPlots failed: {e}"),
                         }
                     }
                 };
