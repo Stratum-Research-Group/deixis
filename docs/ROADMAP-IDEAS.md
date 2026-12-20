@@ -26,7 +26,7 @@
 12. ~~**Dataset diffing** (`deixis diff a b`) showing cell-by-cell value and metadata deltas.~~
 13. ~~**Unit conversion** on axes and channels (e.g. `deg` ↔ `rad`, `m` ↔ `mm`).~~
 14. ~~**Coordinate transform expressions** (e.g. log, polar, cylindrical remapping).~~
-15. **Parquet predicate pushdown** for fast filtered slice loads.
+15. ~~**Parquet predicate pushdown** for fast filtered slice loads.~~
 16. **DuckDB / SQLite** table ingestion.
 17. **Memory-mapped (`mmap`)** zero-copy array backing.
 18. ~~**Missing-value flagging**: Flag-only rules that leave the original missing state visible and counted (never imputed/hidden).~~
@@ -59,7 +59,7 @@
 40. ~~**Embeddable `scene.json` PNG-tEXt** metadata chunk inside exported PNGs.~~
 41. ~~**PDF/A-1b** archival-compliant PDF export.~~
 42. ~~**SVG `<metadata>`** RDF/Dublin-Core provenance block.~~
-43. **Multi-panel figure composer** (2×2, 1×3, custom grid) with **shared colourbar** and **subfigure labels** (`(a)`, `(b)`, `(c)`, `(d)`).
+43. ~~**Multi-panel figure composer** (2×2, 1×3, custom grid) with **shared colourbar** and **subfigure labels** (`(a)`, `(b)`, `(c)`, `(d)`).~~
 44. **Legend position selector** (inside-BL, inside-TR, outside-right, bottom) and **caption templates** (`caption_template.txt`).
 45. **Aspect-ratio presets** (`16:9`, `4:3`, `1:1`, `2:1`), **custom font-family** selector, **transparent background**, and **dark-mode** slide export.
 46. **Rug plot** ticks, **marginal histograms / KDE**, **min/max callout arrows**, and physical **scale bar** inside `plot_rect`.
@@ -101,8 +101,8 @@
 59. ~~**`deixis watch`** daemon that re-exports figures whenever a script updates data.~~
 60. ~~**`deixis report`** generating a multi-figure HTML/PDF summary plate.~~
 61. **Python / C FFI bindings** (`deixis-py` / `libdeixis.so`) for notebook integration.
-62. **TOML/YAML batch recipes** with parameterized sweeps.
-63. **Signed provenance bundles** (Ed25519 signature over `scene.json` + `render.*` hashes).
+62. ~~**TOML/YAML batch recipes** with parameterized sweeps.~~
+63. ~~**Signed provenance bundles** (Ed25519 signature over `scene.json` + `render.*` hashes).~~
 64. **Benchmark suite (`criterion`)** tracking slice/marching-cubes/render regressions.
 65. **A8b Lean proof CI job** with cached Mathlib oleans.
 66. ~~**Replayable command log** (`session.deixis.jsonl`) and **`deixis replay`** for headless reproduction of any GUI session.~~

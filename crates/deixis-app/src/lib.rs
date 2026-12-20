@@ -183,6 +183,8 @@ pub struct Session {
     pub review_mode_lan: bool,
     pub unit_scale: f64,
     pub coord_transform: CoordTransform,
+    pub show_histogram: bool,
+    pub save_as_path: String,
 }
 
 impl Session {
@@ -242,6 +244,8 @@ impl Session {
             review_mode_lan: false,
             unit_scale: 1.0,
             coord_transform: CoordTransform::Identity,
+            show_histogram: false,
+            save_as_path: String::new(),
         })
     }
 

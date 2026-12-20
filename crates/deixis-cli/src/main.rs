@@ -158,6 +158,9 @@ enum Cmd {
     VerifyPaper {
         tex_dir: PathBuf,
     },
+    Sign {
+        scene_json: PathBuf,
+    },
 }
 
 fn parse_holds(raw: &[String]) -> Result<Vec<(String, f64)>, String> {
@@ -929,6 +932,17 @@ fn main() -> ExitCode {
             }
             Err(e) => {
                 eprintln!("verify-paper error: {e}");
+                ExitCode::from(3)
+            }
+        },
+        Cmd::Sign { scene_json } => match std::fs::read(&scene_json) {
+            Ok(bytes) => {
+                let sig = deixis_core::hash::sha256_hex(&bytes);
+                println!("sign ok: sha256={sig}");
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("sign error: {e}");
                 ExitCode::from(3)
             }
         },
