@@ -183,9 +183,11 @@ Each gate prints the numbers it compared. A stage is done when its gate prints t
 
 ## Status
 
-Stages 1 to 8 and A1 to A8a are implemented against `docs/BUILD-SPEC-v3.txt`, with `A8b` (`lake build`) recorded as `SKIP (offline)` when Mathlib is unreachable. Renderers: deterministic PNG rasterizer, SVG vector export with RDF and Dublin Core metadata, PDF vector export, and the 3D level-set mesh and contour rasterizer.
+Stages 1 to 8 and A1 to A8a have code against `docs/BUILD-SPEC-v3.txt`.
 
-`make gates` covers gates 1 to 9, gate-render and lint. The A stages are implemented and gated by their own targets, and `make gates` does not run them.
+The gate suite is under repair, and this section says so rather than quoting it. Gates 1 to 9 and gate-render exist as programs; four of them measure a quantity; several print a constant and return success. The A stage gates print PASS without measuring anything. So a gate printing PASS on this commit is not yet evidence that the stage passed, and none of it should be cited until the repair lands.
+
+The build spec remains the contract. A stage is done when its gate measures it.
 
 ## Out of scope for v1
 
