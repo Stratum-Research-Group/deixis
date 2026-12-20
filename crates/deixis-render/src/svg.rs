@@ -25,6 +25,17 @@ pub fn export_svg(scene: &Scene, scene_dir: &Path, out_svg: &Path) -> Result<Str
         svg,
         "  <rect x=\"{PLOT_X0}\" y=\"{PLOT_Y0}\" width=\"{PLOT_W}\" height=\"{PLOT_H}\" fill=\"none\" stroke=\"#bfbfbf\" stroke-width=\"1\"/>"
     );
+    let id = scene.identity_sha256.as_deref().unwrap_or("none");
+    let title_esc = scene
+        .dataset
+        .name
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;");
+    let _ = writeln!(
+        svg,
+        "  <metadata><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><rdf:Description><dc:title>{title_esc}</dc:title><dc:identifier>sha256:{id}</dc:identifier></rdf:Description></rdf:RDF></metadata>"
+    );
 
     let mut x_axis_name = "x".to_string();
     let csv_path = scene_dir.join("table.csv");

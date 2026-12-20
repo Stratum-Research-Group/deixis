@@ -277,6 +277,10 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
             });
             if sess.view_tab == ViewTab::Inspector {
                 egui::ScrollArea::vertical().show(ui, |ui| {
+                    if ui.button("Copy BibTeX").clicked() {
+                        ui.ctx().copy_text(sess.scene.to_bibtex());
+                        sess.status_message = Some("copied BibTeX".to_string());
+                    }
                     ui.heading("scene.json");
                     if let Ok(bytes) = sess.scene.to_canonical_bytes()
                         && let Ok(text) = std::str::from_utf8(&bytes)

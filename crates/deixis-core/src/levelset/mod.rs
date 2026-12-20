@@ -386,3 +386,17 @@ pub fn resample_points(
     let grid = Grid::new(vec![n, n, n], data, states)?;
     Ok((grid, counts))
 }
+
+impl Mesh {
+    /// Export the 3D level-set mesh in Wavefront OBJ format (#34).
+    pub fn to_obj(&self) -> String {
+        let mut out = String::new();
+        for p in &self.positions {
+            out.push_str(&format!("v {} {} {}\n", p[0], p[1], p[2]));
+        }
+        for t in &self.triangles {
+            out.push_str(&format!("f {} {} {}\n", t[0] + 1, t[1] + 1, t[2] + 1));
+        }
+        out
+    }
+}

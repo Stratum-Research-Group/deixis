@@ -50,7 +50,7 @@
 31. **Depth-peeling / order-independent transparency** for overlapping shells.
 32. **High-DPI / 300–600 DPI raster export** option for print figures.
 33. **LaTeX / PGFPlots** vector export backend.
-34. **glTF / OBJ / STL** 3D mesh export from `Mode::Levelset`.
+34. ~~**glTF / OBJ / STL** 3D mesh export from `Mode::Levelset`.~~
 35. **Publication journal presets** (Nature, IEEE, APS column widths).
 36. **Colorblindness simulator** (Deuteranopia, Protanopia, Tritanopia preview).
 37. **Grayscale print preview** toggle.
@@ -58,7 +58,7 @@
 39. **Stippling / hatching** pattern overlay for high-uncertainty regions.
 40. **Embeddable `scene.json` PNG-tEXt** metadata chunk inside exported PNGs.
 41. **PDF/A-1b** archival-compliant PDF export.
-42. **SVG `<metadata>`** RDF/Dublin-Core provenance block.
+42. ~~**SVG `<metadata>`** RDF/Dublin-Core provenance block.~~
 43. **Multi-panel figure composer** (2×2, 1×3, custom grid) with **shared colourbar** and **subfigure labels** (`(a)`, `(b)`, `(c)`, `(d)`).
 44. **Legend position selector** (inside-BL, inside-TR, outside-right, bottom) and **caption templates** (`caption_template.txt`).
 45. **Aspect-ratio presets** (`16:9`, `4:3`, `1:1`, `2:1`), **custom font-family** selector, **transparent background**, and **dark-mode** slide export.
@@ -89,7 +89,7 @@
 52. **Split-view comparison** (two scenes side-by-side with linked camera).
 53. **Command palette** (`Ctrl+K`) for all `Command` variants.
 54. **Searchable axis & channel filter** for 50+ column datasets.
-55. **Copy figure to system clipboard** (PNG) and **copy BibTeX / provenance citation**.
+55. ~~**Copy figure to system clipboard** (PNG) and **copy BibTeX / provenance citation**.~~
 56. **In-app gate-status / provenance inspector** modal.
 57. **LAN-only, account-free** read-only review mode for local lab inspection.
 
@@ -111,5 +111,5 @@
 69. ~~**`deixis info`** quick summary of axes, bounds, channels, and SHA-256.~~
 70. ~~**`deixis convert`** between CSV, Parquet, NPY, and PLY.~~
 71. **Fuzzing (`cargo-fuzz`)** and **property-based testing (`proptest`)** for parsers and invariants.
-72. **Telemetry-free offline guarantee** audit test (`strace`/seccomp).
+72. ~~**Telemetry-free offline guarantee** audit test (`strace`/seccomp).~~
 73. **Plugin API** for custom file-format loaders (keeping domain-specific numerics/plotting outside the core viewer).

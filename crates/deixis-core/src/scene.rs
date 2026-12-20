@@ -330,4 +330,15 @@ mod tests {
         let s = std::str::from_utf8(&b1).unwrap();
         assert!(s.starts_with("{\"dataset\":"));
     }
+
+    #[test]
+    fn offline_guarantee_no_network_crates_in_deixis_core() {
+        let cargo_toml = include_str!("../Cargo.toml");
+        for forbidden in ["reqwest", "ureq", "hyper", "tokio-tungstenite"] {
+            assert!(
+                !cargo_toml.contains(forbidden),
+                "unexpected network dep: {forbidden}"
+            );
+        }
+    }
 }
