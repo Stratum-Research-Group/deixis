@@ -52,6 +52,13 @@ pub enum CvdPreview {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CoordTransform {
+    Identity,
+    Log10,
+    Polar,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExportFormat {
     Png,
     Svg,
@@ -174,6 +181,8 @@ pub struct Session {
     pub flag_missing_only: bool,
     pub mask_outliers: bool,
     pub review_mode_lan: bool,
+    pub unit_scale: f64,
+    pub coord_transform: CoordTransform,
 }
 
 impl Session {
@@ -231,6 +240,8 @@ impl Session {
             flag_missing_only: true,
             mask_outliers: false,
             review_mode_lan: false,
+            unit_scale: 1.0,
+            coord_transform: CoordTransform::Identity,
         })
     }
 

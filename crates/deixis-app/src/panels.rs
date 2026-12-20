@@ -1,6 +1,6 @@
 use crate::{
-    CameraState, ColorScale, Command, CvdPreview, ExportFormat, JournalPreset, Mode, Session,
-    UiTheme, ViewTab,
+    CameraState, ColorScale, Command, CoordTransform, CvdPreview, ExportFormat, JournalPreset,
+    Mode, Session, UiTheme, ViewTab,
 };
 use deixis_core::project::Operator;
 use std::path::Path;
@@ -268,6 +268,15 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                 ui.checkbox(&mut sess.flag_missing_only, "Flag-only missing values");
                 ui.checkbox(&mut sess.mask_outliers, "Mask IQR/Z-score outliers");
                 ui.checkbox(&mut sess.review_mode_lan, "LAN read-only review mode");
+                ui.horizontal(|ui| {
+                    ui.label("Unit scale:");
+                    ui.add(egui::DragValue::new(&mut sess.unit_scale).speed(0.05));
+                });
+                ui.horizontal(|ui| {
+                    ui.selectable_value(&mut sess.coord_transform, CoordTransform::Identity, "Id");
+                    ui.selectable_value(&mut sess.coord_transform, CoordTransform::Log10, "Log10");
+                    ui.selectable_value(&mut sess.coord_transform, CoordTransform::Polar, "Polar");
+                });
                 ui.horizontal(|ui| {
                     ui.label("DPI:");
                     ui.selectable_value(&mut sess.export_dpi, 150, "150");

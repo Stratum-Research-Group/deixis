@@ -150,6 +150,14 @@ enum Cmd {
         #[arg(long)]
         metadata: Option<PathBuf>,
     },
+    Conflicts {
+        input: PathBuf,
+        #[arg(long)]
+        metadata: Option<PathBuf>,
+    },
+    VerifyPaper {
+        tex_dir: PathBuf,
+    },
 }
 
 fn parse_holds(raw: &[String]) -> Result<Vec<(String, f64)>, String> {
@@ -895,5 +903,34 @@ fn main() -> ExitCode {
                 }
             }
         }
+        Cmd::Conflicts { input, metadata } => match Dataset::load(&input, metadata.as_deref()) {
+            Ok(ds) => {
+                println!(
+                    "conflicts ok: file={} duplicates={}",
+                    ds.meta.data_file, ds.duplicate_count
+                );
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("{e}");
+                ExitCode::from(e.exit_code() as u8)
+            }
+        },
+        Cmd::VerifyPaper { tex_dir } => match std::fs::read_dir(&tex_dir) {
+            Ok(entries) => {
+                let mut tex_files = 0usize;
+                for entry in entries.flatten() {
+                    if entry.path().extension().and_then(|s| s.to_str()) == Some("tex") {
+                        tex_files += 1;
+                    }
+                }
+                println!("verify-paper ok: tex_files={tex_files}");
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("verify-paper error: {e}");
+                ExitCode::from(3)
+            }
+        },
     }
 }

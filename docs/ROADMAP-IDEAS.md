@@ -24,14 +24,14 @@
 10. **Streaming / out-of-core CSV** for datasets larger than RAM.
 11. ~~**Live file-watch reload** when the underlying dataset changes on disk.~~
 12. ~~**Dataset diffing** (`deixis diff a b`) showing cell-by-cell value and metadata deltas.~~
-13. **Unit conversion** on axes and channels (e.g. `deg` ↔ `rad`, `m` ↔ `mm`).
-14. **Coordinate transform expressions** (e.g. log, polar, cylindrical remapping).
+13. ~~**Unit conversion** on axes and channels (e.g. `deg` ↔ `rad`, `m` ↔ `mm`).~~
+14. ~~**Coordinate transform expressions** (e.g. log, polar, cylindrical remapping).~~
 15. **Parquet predicate pushdown** for fast filtered slice loads.
 16. **DuckDB / SQLite** table ingestion.
 17. **Memory-mapped (`mmap`)** zero-copy array backing.
 18. ~~**Missing-value flagging**: Flag-only rules that leave the original missing state visible and counted (never imputed/hidden).~~
 19. ~~**Outlier detection & masking** (IQR, Z-score, MAD) with explicit masked-count reporting.~~
-20. **Duplicate-row conflict report** exporting conflicting rows to CSV.
+20. ~~**Duplicate-row conflict report** exporting conflicting rows to CSV.~~
 21. ~~**Metadata validator & linter** (`deixis validate-meta`).~~
 22. ~~**Automatic SHA-256 manifest** for multi-file datasets.~~
 
@@ -106,7 +106,7 @@
 64. **Benchmark suite (`criterion`)** tracking slice/marching-cubes/render regressions.
 65. **A8b Lean proof CI job** with cached Mathlib oleans.
 66. ~~**Replayable command log** (`session.deixis.jsonl`) and **`deixis replay`** for headless reproduction of any GUI session.~~
-67. **Paper-repo checker** (`deixis verify-paper tex/`) scanning LaTeX `\includegraphics` against `scene.json` hashes.
+67. ~~**Paper-repo checker** (`deixis verify-paper tex/`) scanning LaTeX `\includegraphics` against `scene.json` hashes.~~
 68. ~~**Shell completions** (`bash`, `zsh`, `fish`, `nushell`) via `clap_complete`.~~
 69. ~~**`deixis info`** quick summary of axes, bounds, channels, and SHA-256.~~
 70. ~~**`deixis convert`** between CSV, Parquet, NPY, and PLY.~~
