@@ -41,18 +41,18 @@
 
 23. **Error-bar / uncertainty-band overlays** on 1D/2D cuts.
 24. ~~**Small-multiples / trellis grid** across a 3rd or 4th axis.~~
-25. **Logarithmic & symlog color scales** with matching tick formatters.
+25. ~~**Logarithmic & symlog color scales** with matching tick formatters.~~
 26. ~~**Interactive color-range clamping** (`vmin` / `vmax` sliders) within figure-family bounds.~~
 27. **Bivariate / 2-channel colour mixing** only when the caption names both variables and the legend shows both axes of the mix.
 28. ~~**Split-axis** (raw index + physical unit): two scales for one quantity, both labelled (unlike dual Y-axes, which are banned).~~
 29. ~~**3D wireframe + surface normal shading** toggle in `Mode::Levelset`.~~
-30. **3D bounding-box & axis-triad gizmo** in `CentralPanel`.
+30. ~~**3D bounding-box & axis-triad gizmo** in `CentralPanel`.~~
 31. **Depth-peeling / order-independent transparency** for overlapping shells.
 32. **High-DPI / 300–600 DPI raster export** option for print figures.
 33. **LaTeX / PGFPlots** vector export backend.
 34. ~~**glTF / OBJ / STL** 3D mesh export from `Mode::Levelset`.~~
 35. ~~**Publication journal presets** (Nature, IEEE, APS column widths).~~
-36. **Colorblindness simulator** (Deuteranopia, Protanopia, Tritanopia preview).
+36. ~~**Colorblindness simulator** (Deuteranopia, Protanopia, Tritanopia preview).~~
 37. ~~**Grayscale print preview** toggle.~~
 38. ~~**Value-suppressing uncertainty palette (VSUP)** encoding value + σ together.~~
 39. **Stippling / hatching** pattern overlay for high-uncertainty regions.
@@ -78,7 +78,7 @@
 ## 4. GUI & Interaction
 
 43. **Native OS file-open / save-as dialogs** (`rfd`).
-44. **Drag-and-drop** dataset files onto the window.
+44. ~~**Drag-and-drop** dataset files onto the window.~~
 45. ~~**Undo / Redo stack** for `Session` commands.~~
 46. ~~**Keyboard shortcuts** (`R` reset, `E` export, `1-4` mode switch, arrow keys for slice stepping).~~
 47. **Animation / sweep playback** (play/pause stepping along a held axis).

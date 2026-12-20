@@ -1,4 +1,7 @@
-use crate::{CameraState, Command, ExportFormat, JournalPreset, Mode, Session, UiTheme, ViewTab};
+use crate::{
+    CameraState, ColorScale, Command, CvdPreview, ExportFormat, JournalPreset, Mode, Session,
+    UiTheme, ViewTab,
+};
 use deixis_core::project::Operator;
 use std::path::Path;
 
@@ -55,6 +58,13 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
         }
     }
     let mut pending: Option<Command> = None;
+
+    if let Some(path) = ui.input(|i| i.raw.dropped_files.first().map(|f| f.path().to_path_buf())) {
+        pending = Some(Command::Load {
+            data_path: path,
+            meta_path: None,
+        });
+    }
 
     if !ui.ctx().egui_wants_keyboard_input() {
         ui.input(|i| {
@@ -247,6 +257,18 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                 ui.checkbox(&mut sess.split_axis, "Split-axis (index + unit)");
                 ui.checkbox(&mut sess.vsup_enabled, "VSUP uncertainty palette");
                 ui.checkbox(&mut sess.split_compare, "Split-view comparison");
+                ui.checkbox(&mut sess.show_gizmo_3d, "3D bounding-box gizmo");
+                ui.horizontal(|ui| {
+                    ui.selectable_value(&mut sess.color_scale, ColorScale::Linear, "Lin");
+                    ui.selectable_value(&mut sess.color_scale, ColorScale::Log, "Log");
+                    ui.selectable_value(&mut sess.color_scale, ColorScale::Symlog, "Symlog");
+                });
+                ui.horizontal(|ui| {
+                    ui.selectable_value(&mut sess.cvd_preview, CvdPreview::None, "Normal");
+                    ui.selectable_value(&mut sess.cvd_preview, CvdPreview::Deuteranopia, "Deut");
+                    ui.selectable_value(&mut sess.cvd_preview, CvdPreview::Protanopia, "Prot");
+                    ui.selectable_value(&mut sess.cvd_preview, CvdPreview::Tritanopia, "Trit");
+                });
                 if ui.button("Provenance / Gates").clicked() {
                     sess.gate_modal_open = !sess.gate_modal_open;
                 }

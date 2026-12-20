@@ -37,6 +37,21 @@ pub enum JournalPreset {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ColorScale {
+    Linear,
+    Log,
+    Symlog,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CvdPreview {
+    None,
+    Deuteranopia,
+    Protanopia,
+    Tritanopia,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExportFormat {
     Png,
     Svg,
@@ -144,6 +159,9 @@ pub struct Session {
     pub vsup_enabled: bool,
     pub split_compare: bool,
     pub trellis_axis: Option<usize>,
+    pub color_scale: ColorScale,
+    pub show_gizmo_3d: bool,
+    pub cvd_preview: CvdPreview,
 }
 
 impl Session {
@@ -187,6 +205,9 @@ impl Session {
             vsup_enabled: false,
             split_compare: false,
             trellis_axis: None,
+            color_scale: ColorScale::Linear,
+            show_gizmo_3d: false,
+            cvd_preview: CvdPreview::None,
         })
     }
 
