@@ -410,7 +410,17 @@ fn main() -> ExitCode {
                 },
             ) {
                 Ok(view) => {
-                    let _ = ingest_to_scene(&ds, &parsed_holds, &out);
+                    if let Err(e) = deixis_core::export::project_to_scene(
+                        &ds,
+                        &view,
+                        &reduce,
+                        op,
+                        &parsed_holds,
+                        &out,
+                    ) {
+                        eprintln!("{e}");
+                        return ExitCode::from(e.exit_code() as u8);
+                    }
                     println!(
                         "project ok: cells={} title=\"{}\"",
                         view.cells.len(),

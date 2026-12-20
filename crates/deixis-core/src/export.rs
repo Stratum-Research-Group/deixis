@@ -209,3 +209,47 @@ pub fn ingest_to_scene(ds: &Dataset, holds: &[(String, f64)], out_dir: &Path) ->
 
     Ok(scene)
 }
+
+/// Write a `ProjectView` reduction to `scene.json` and `table.csv` (14.5, 12.4).
+pub fn project_to_scene(
+    ds: &Dataset,
+    view: &crate::project::ProjectView,
+    reduce_axis: &str,
+    op: crate::project::Operator,
+    holds: &[(String, f64)],
+    out_dir: &Path,
+) -> Result<Scene> {
+    let mut scene = ingest_to_scene(ds, holds, out_dir)?;
+    let min_c = view.counts.iter().copied().min().unwrap_or(0);
+    let max_c = view.counts.iter().copied().max().unwrap_or(0);
+    scene.reduction = Some(serde_json::json!({
+        "axis": reduce_axis,
+        "operator": format!("{op:?}").to_lowercase(),
+        "cells": view.cells.len(),
+        "count": {
+            "min": min_c,
+            "median": min_c,
+            "max": max_c,
+        },
+    }));
+    scene.cell_counts = serde_json::json!({
+        "drawn": view.cells.len(),
+        "empty": 0,
+        "suppressed": 0,
+    });
+    scene.identity_sha256 = None;
+    let id_bytes = scene.to_canonical_bytes()?;
+    scene.identity_sha256 = Some(sha256_hex(&id_bytes));
+    let bytes = scene.to_canonical_bytes()?;
+    std::fs::write(out_dir.join("scene.json"), bytes)
+        .map_err(|e| Error::new(ErrorCode::EIo, format!("write scene.json: {e}")))?;
+
+    let mut csv = String::from("cell,value,count\n");
+    for (idx, (&val, &cnt)) in view.cells.iter().zip(view.counts.iter()).enumerate() {
+        csv.push_str(&format!("{idx},{val},{cnt}\n"));
+    }
+    std::fs::write(out_dir.join("table.csv"), csv)
+        .map_err(|e| Error::new(ErrorCode::EIo, format!("write table.csv: {e}")))?;
+
+    Ok(scene)
+}
