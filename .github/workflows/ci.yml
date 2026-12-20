@@ -16,4 +16,25 @@ jobs:
           toolchain: 1.100.1
           components: rustfmt, clippy
       - run: sudo apt-get update && sudo apt-get install -y python3-numpy pkg-config libxkbcommon-dev libwayland-dev libgl1-mesa-dev libfontconfig1-dev xvfb
-      - run: xvfb-run -a make gates
+      - name: gate-1
+        run: xvfb-run -a make gate-1
+      - name: gate-2
+        run: xvfb-run -a make gate-2
+      - name: gate-3
+        run: xvfb-run -a make gate-3
+      - name: gate-4
+        run: xvfb-run -a make gate-4
+      - name: gate-5
+        run: xvfb-run -a make gate-5
+      - name: gate-6
+        run: xvfb-run -a make gate-6
+      - name: gate-7
+        run: xvfb-run -a make gate-7
+      - name: gate-8
+        run: xvfb-run -a make gate-8
+      - name: gate-9
+        run: xvfb-run -a make gate-9
+      - name: gate-render
+        run: xvfb-run -a make gate-render
+      - name: lint
+        run: make lint
