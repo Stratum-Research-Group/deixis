@@ -1,0 +1,317 @@
+DEIXIS — THE 260 REMOVED ITEMS, REVIEWED AND GROUPED
+
+Grouped by what each item is FOR, not by which library it resembles. A through E are the
+first layer and its thesis. F is safe once a declaration field exists. G is neutral. H is
+the next layer wearing layer one's clothes.
+
+Read A first. If the app is the first layer and it has a thesis, A is the layer's spine and
+everything else is what the spine holds up.
+
+================================================================================
+A. THE THESIS ITSELF — the record and the chain   (23 items)
+================================================================================
+Without these it is another viewer. Every one of them is about the declaration being complete, checkable, or able to be re-executed.
+
+#20  Principal component / SVD projection for >3D parameter spaces.
+#71  Precision-preserving `f64` → `f32` quantization audit .
+#94  Confidence-interval contour bands (mean ± k·σ).
+#95  Bootstrap resampling for non-parametric uncertainty bounds.
+#100  Monotonicity & convexity verification checks on slices.
+#105  Unit-aware dimensional analysis checks on derived expressions.
+#183  Pre-commit hook verifying `scene.json` / `render.*` hashes in paper repos.
+#193  Deterministic floating-point cross-arch (`x86_64` vs `aarch64`) parity test.
+#194  GPU vs CPU renderer parity gate (when GPU path is added).
+#277  QR-code provenance badge optional in figure margin linking to `scene.json`.
+#281  Deterministic PRNG seed persisted in `scene.json` for every Monte-Carlo run.
+#287  Provenance graph (DOT / Mermaid) export showing dataset → slice → project → render.
+#294  Crossref / DataCite DOI metadata lookup & embedding.
+#295  ORCID author attribution field in `metadata.json`.
+#296  SPDX license enforcement & propagation into exported figure metadata.
+#298  Bitwise-identical render regression archive across releases.
+#299  Automated bisection helper (`deixis bisect`) for finding which commit changed a hash.
+#300  Tamper-evident audit log for regulated lab/clinical workflows.
+#370  Visual regression diffing (pixel-diff PNG generator on `R1`–`R17` failure).
+#381  User-defined derived-channel formula bar (`chi_sub * cos(alpha)`).
+#395  Live `scene.json` JSON-tree inspector tab in GUI.
+#396  Built-in diff viewer comparing two `scene.json` files.
+#399  Automated dataset citation checker against `metadata.json`.
+#288  SLSA / in-toto attestation generation for figure builds.
+#293  BibTeX `@misc` / `@dataset` generator with SHA-256 and tool version.
+
+================================================================================
+B. LAYER ONE — ingest and data hygiene   (19 items)
+================================================================================
+Getting real measurements in without silently changing them.
+
+#3  Zarr chunked array store support.
+#4  NumPy `.npz` multi-array archive support.
+#53  Apache Iceberg / Delta Lake versioned table reading.
+#54  FITS astronomical image/table ingestion.
+#55  VTK / VTU / VTI scientific mesh/grid ingestion.
+#56  CGNS CFD dataset ingestion.
+#57  OpenFOAM field directory ingestion.
+#58  DICOM / NIfTI volumetric medical imaging ingestion.
+#59  GeoTIFF / Shapefile geospatial raster/vector ingestion.
+#60  LAS / LAZ LiDAR point-cloud ingestion.
+#61  ROS2 bag (`.mcap`) time-series/spatial ingestion.
+#63  LZ4 / Zstd transparent compression for scene caches.
+#64  S3 / GCS / HTTP remote dataset streaming with local cache.
+#65  Schema inference wizard for headerless or messy CSVs.
+#66  Missing-value imputation strategies (linear, nearest, flag-only).
+#69  Multi-dataset join / merge on shared coordinate axes.
+#70  Axis-order normalization (C-order vs Fortran-order).
+#72  Synthetic dataset generator (analytic test functions for benchmarks).
+#73  Dataset anonymizer / subsampler for sharing repros.
+
+================================================================================
+C. LAYER ONE — analysis   (89 items)
+================================================================================
+The work itself. This is the largest block and the one that makes it a workbench rather than a viewer.
+
+#11  2D/3D gradient & curl vector fields computed from scalar grids.
+#12  Streamlines & particle advection through vector fields.
+#13  Multi-isovalue nested level sets with per-shell opacity.
+#14  Topological persistence / Morse-Smale critical points (minima, maxima, saddles).
+#15  Histogram & quantile distribution panel for the active slice/projection.
+#16  Spatial autocorrelation / variogram diagnostics.
+#17  Uncertainty-weighted regression / kriging interpolation.
+#18  Anisotropic grid resampling with user-specified kernel width.
+#19  Difference-of-slices (`slice(A) - slice(B)`) comparison mode.
+#76  Laplacian & Hessian second-order differential operators.
+#77  Divergence & vorticity diagnostics on 2D/3D vector fields.
+#78  FTLE / LCS (Lagrangian Coherent Structures) ridges.
+#79  Proper Orthogonal Decomposition (POD) mode extraction.
+#80  Dynamic Mode Decomposition (DMD) for time-varying grids.
+#81  FFT / 2D-3D power spectrum view.
+#82  Wavelet decomposition & multi-scale filtering.
+#83  Radial basis function (RBF) scattered-to-grid interpolation.
+#84  Delaunay triangulation / Voronoi cell tessellation for scattered points.
+#85  Convex hull & alpha-shape boundary extraction.
+#86  Signed distance field (SDF) computation from arbitrary meshes.
+#87  Boolean CSG operations on level-set meshes (union, intersection, diff).
+#88  Mesh decimation / quadric edge collapse for large isosurfaces.
+#89  Taubin / Laplacian mesh smoothing (non-shrinking).
+#90  Surface curvature (Gaussian & mean) coloring on 3D meshes.
+#91  Geodesic distance computation on extracted level-set surfaces.
+#92  Volume & enclosed-mass integration inside closed level sets.
+#93  Flux integral across arbitrary slice planes.
+#96  Sobol / Morris sensitivity indices across parameter axes.
+#97  Pareto-front extraction for multi-objective channel trade-offs.
+#98  K-means / DBSCAN clustering in parameter+value space.
+#99  Change-point detection along ordered axes.
+#102  Symbolic regression / polynomial fit overlay on 1D/2D cuts.
+#103  Residual plot (`observed - fitted`) mode.
+#104  Numerical differentiation with Savitzky-Golay smoothing.
+#201  WGPU compute-shader marching cubes for 512³+ grids at 60 FPS.
+#202  GPU-accelerated bicubic / Lanczos grid resampling.
+#205  Sparse octree / VDB storage for mostly-empty 3D/4D volumes.
+#206  Adaptive Mesh Refinement (AMR) grid support.
+#207  Unstructured tetrahedral / hexahedral finite-element mesh support.
+#208  Curvilinear / structured-block CFD grid support.
+#209  Spherical & healpix grid support for climate/astrophysics.
+#210  Tensor-train / Tucker compressed N-D array representation.
+#211  Automatic differentiation (forward-mode dual numbers) on derived channels.
+#212  Interval arithmetic rigorous error-bound propagation through `project` and `slice`.
+#213  Arbitrary-precision (`rug` / `dashu`) reference oracle mode.
+#214  GPU histogram & quantile sketch (DDSketch / t-digest) for billion-row tables.
+#215  Out-of-core external merge-sort for deduplicating huge point clouds.
+#216  Spatial R-tree / KD-tree index persisted alongside `dataset.json`.
+#217  Morton / Z-order curve cache-oblivious grid layout.
+#225  Skeletonization / medial-axis extraction from 3D level sets.
+#227  Betti-number (β₀, β₁, β₂) topological summary of extracted meshes.
+#228  Ray-mesh intersection picking on 3D level sets in `CentralPanel`.
+#229  2D/3D Poisson equation solver for field reconstruction.
+#230  Helmholtz-Hodge decomposition (curl-free + divergence-free) for vector fields.
+#231  Optimal transport / Wasserstein distance between two slices.
+#232  Kullback-Leibler / Jensen-Shannon divergence between channel distributions.
+#233  Mutual information matrix across all axes and channels.
+#234  Partial correlation heatmaps.
+#235  Autoregressive / ARIMA forecasting overlay on time axes.
+#236  Kalman filter smoothing along noisy trajectory axes.
+#237  Peak-finding (prominence, FWHM) on 1D/2D slices.
+#238  Baseline-subtraction (rubberband, asymmetric least squares) for spectra.
+#239  Deconvolution (Richardson-Lucy / Wiener) for blurred 2D grids.
+#240  Morphological operations (erode, dilate, open, close) on thresholded masks.
+#321  Acoustics / aeroacoustics dB / SPL weighting (A, C, Z) and 1/3-octave band aggregation.
+#322  CFD Mach / Reynolds / Cp dimensionless normalizations.
+#324  Electrochemistry Nyquist / Bode / Tafel plot presets.
+#325  Spectroscopy Lorentzian / Gaussian / Voigt peak fitting.
+#326  Chromatography retention-time alignment & peak-area integration.
+#327  Mass spectrometry m/z isotope-pattern overlay.
+#328  Genomics / Hi-C contact-matrix triangular heatmap view.
+#329  Neuroscience EEG/MEG topographic scalp-map projection.
+#330  Climate / Meteorology wind-barb & pressure-isobar overlays.
+#331  Oceanography T-S (Temperature-Salinity) density-contour diagram.
+#332  Astrophysics Hertzsprung-Russell & Aitoff all-sky projection.
+#333  Materials science XRD 2θ peak-indexing & pole-figure projection.
+#334  Optics / Photonics Zemax-style spot-diagram & MTF curve view.
+#335  Robotics workspace reachability & manipulability ellipsoid view.
+#336  Control theory Bode, root-locus, and Lyapunov-levelset views.
+#337  Finance / Econometrics implied-volatility surface & Greeks slice view.
+#338  ML / Hyperparameter sweeps loss-landscape 2D/3D slice & contour view.
+#339  Calibration observed-vs-predicted reliability diagram.
+#340  Uncertainty Quantification (UQ) polynomial-chaos expansion surrogate view.
+#389  Phase-space `(x, dx/dt)` trajectory mode.
+#390  Poincaré section slicer for periodic/oscillatory datasets.
+#391  Recurrence plot generator for 1D/2D series.
+#392  Bifurcation diagram sweep renderer.
+#393  phase-portrait vector-field + nullcline overlay.
+#394  Sensitivity-ellipse overlay at selected points.
+
+================================================================================
+D. LAYER ONE — explore and interact   (31 items)
+================================================================================
+The loop you look through. Cheap individually, and collectively the difference between a tool you use and one you open once.
+
+#136  Multi-tab / multi-document workspace.
+#137  Dockable / detachable floating panels.
+#140  Slider + fine-tune step buttons (`-` / `+`) on held axes.
+#141  Log-scale drag option on sliders.
+#142  Range-slider for tolerance windows.
+#143  Lasso / box selection of points in `CentralPanel` to inspect or export subset.
+#144  Distance & angle measurement ruler tool on `plot_rect`.
+#145  Annotation pins (text callouts anchored to data coordinates).
+#146  Pin-to-compare ghost overlay of a previous slice.
+#147  Live FPS & render-time profiler overlay.
+#148  HiDPI / fractional scaling crispness test & toggle.
+#149  Touchpad pinch-to-zoom & two-finger pan gestures.
+#150  Gamepad / 3Dconnexion SpaceMouse orbit support.
+#152  Customizable keybindings config file (`~/.config/deixis/keys.toml`).
+#153  Recent datasets menu with pinned favorites.
+#154  Crash-recovery autosave of `Session` state.
+#158  Side-by-side diff slider (wipe between two renders).
+#159  Status-bar progress bar for long 256³ marching cubes runs.
+#160  Toast notifications for background export completion.
+#161  Collapsible sections in the left control panel.
+#162  Preset layout profiles (Compact, Presentation, Inspection).
+#163  Auto-fit camera button (`F`) to frame active data.
+#164  Axis-lock modifier (`Shift+drag` for horizontal/vertical-only pan).
+#165  Snap-to-grid cursor readout toggle.
+#265  Braille-dot high-res terminal preview.
+#266  Sixel / Kitty graphics protocol inline terminal rendering.
+#372  Internationalization (i18n) for GUI labels (`fluent-rs`).
+#374  Wayland fractional-scaling & X11 automated smoke test (`xvfb-run`).
+#385  Automatic outlier-exclusion provenance note in caption.
+#386  Interactive legend (click to toggle channel visibility).
+#387  Interactive tick-density slider in GUI.
+
+================================================================================
+E. LAYER ONE — render and export   (32 items)
+================================================================================
+Turning a view into something a reader sees. Everything here has to carry the declaration out with it.
+
+#21  Contour lines (`isolines`) overlaid on 2D slices and projections.
+#106  Anti-aliased MSAA for 3D mesh rasterization.
+#107  Ambient occlusion (SSAO) on 3D level-set surfaces.
+#108  Shadow mapping for 3D depth perception.
+#109  MatCap / PBR material options for 3D meshes.
+#110  Clip-plane / cutaway rendering on 3D meshes.
+#113  Glyph / quiver arrows for vector fields.
+#114  Line Integral Convolution (LIC) texture for flow fields.
+#115  Hexbin / 2D density aggregation for dense point clouds.
+#116  Violin / box-plot overlays along discrete axes.
+#117  Ternary / simplex plot mode for 3-component mixtures.
+#118  Polar / radar plot projection.
+#119  Smith chart / Nyquist complex-plane projections.
+#121  Inset zoom-box (magnified region inside `plot_rect`).
+#123  Minor ticks & subtle gridlines toggle.
+#125  Multi-language / UTF-8 font fallback in PNG/SVG/PDF.
+#126  CMYK / print-safe PDF color profile export.
+#127  EPS / PostScript legacy journal export.
+#128  WebP / AVIF lossless raster export.
+#129  MP4 / GIF / WebM sweep animation export.
+#131  X3D / USDZ 3D scene export.
+#135  Watermark / draft-stamp overlay option.
+#256  North-arrow / orientation triad for spatial/directional datasets.
+#268  Anaglyph (red/cyan) 3D stereo mode.
+#269  Turntable auto-rotate toggle for 3D demos.
+#270  Camera-path keyframe editor for scripted flythroughs.
+#271  Depth-cueing / fog in 3D mesh rasterizer.
+#272  Silhouette / crease-edge ink outlines on 3D meshes.
+#274  Pattern-fill accessibility mode for monochrome printing.
+#383  Batch PDF-to-multi-page booklet exporter.
+#397  Quick-export hotkey (`Ctrl+S`) to last-used format and directory.
+#398  Portable workspace bundle (`.deixis` zip containing data, metadata, and scene).
+#241  Ridgeline (joyplot) stacked 1D slices across a 2nd axis.
+#242  Horizon graph compact multi-band time-series view.
+#243  Parallel coordinates plot for 5+ dimensional parameter sweeps.
+#244  Scatterplot matrix (SPLOM) for pairwise axis/channel inspection.
+#245  Alluvial / Sankey flow diagram for categorical/discrete transitions.
+#246  Chord diagram for symmetric correlation/interaction matrices.
+#247  Treemap / sunburst for hierarchical metadata/coverage summaries.
+
+================================================================================
+F. STRENGTHENS THE DECLARATION, but needs a field to exist first   (10 items)
+================================================================================
+These are not banned and they are not wrong. Each one is only safe once the declaration can carry it.
+
+#24  Custom colormap editor + diverging/cyclic colormap presets.
+#101  Dimensionality-reduction (UMAP / t-SNE) 2D embedding view.
+#111  Volumetric raymarching mode for 3D scalar fields.
+#112  Maximum Intensity Projection (MIP) volume rendering.
+#120  Dual Y-axis comparison mode.
+#130  Interactive HTML/WebGL self-contained single-file export.
+#196  Plugin API for custom colormaps and projections.
+#251  Broken-axis / scale-break indicator for outlier-dominated ranges.
+#267  VR / OpenXR stereoscopic inspection of 3D level sets.
+#382  Custom colormaps loaded from `.cpt` / `.lut` / JSON files.
+
+================================================================================
+G. NEUTRAL — packaging, tooling, distribution   (26 items)
+================================================================================
+Fine to have. None of it makes the app better at its job and none of it makes it worse.
+
+#167  Man-page generation (`deixis --man`).
+#168  JSON / NDJSON structured output mode for every CLI verb.
+#170  `deixis check` strict pre-flight dataset & metadata verification.
+#172  `deixis bench` built-in microbenchmark runner on user hardware.
+#184  Git LFS / DVC integration for large dataset pointers.
+#185  Zenodo / Figshare direct deposit bundle exporter.
+#186  RO-Crate research-object packaging.
+#187  Fuzzing (`cargo-fuzz`) targets for CSV, Parquet, PLY, and metadata parsers.
+#189  Mutation testing (`cargo-mutants`) on `deixis-core`.
+#190  ASAN / MSAN / TSAN sanitizer CI matrix.
+#191  Code coverage (`llvm-cov`) gate with per-crate thresholds.
+#192  Binary size & startup-time tracking in CI.
+#198  Automated changelog generation from conventional commits.
+#199  Release signing (Cosign / GPG) for prebuilt binaries.
+#200  Interactive tutorial / built-in sample gallery on first launch.
+#366  Configurable memory-limit guard (`--max-memory-mb`) failing cleanly before OOM.
+#367  Configurable thread-count (`--threads`) with deterministic reduction order.
+#368  Zero-copy `rkyv` / `bincode` scene cache serialization.
+#369  Watch-mode incremental `xtask` gate runner (`cargo watch`).
+#371  Automated screenshotter for docs & README gallery.
+#375  macOS `.app` bundle & `.dmg` notarized build.
+#376  Windows `.msi` / `.exe` signed installer with Scoop manifest.
+#377  Linux `.AppImage` & Flatpak manifest.
+#378  Cargo-binstall metadata for fast binary installs.
+#379  Crate-level `docs.rs` examples with embedded SVG previews.
+#380  Architecture Decision Records (`docs/adr/`) documenting key design choices.
+
+================================================================================
+H. ABOVE THE FIRST LAYER — services, collaboration, multi-user   (21 items)
+================================================================================
+Real work, but it is the next layer. Putting it in layer one delays the layer.
+
+#173  Lua / Rhai embedded scripting for custom derived channels.
+#174  WASM build target for browser-based preview.
+#175  Jupyter / IPython magic & inline widget.
+#176  R package wrapper (`deixisR`).
+#177  Julia package wrapper (`Deixis.jl`).
+#178  MCP server mode so AI agents can query/render datasets directly.
+#179  gRPC / REST headless render microservice.
+#180  Docker / OCI minimal distroless container image.
+#181  Nix flake for bit-reproducible builds.
+#182  Homebrew / Scoop / AUR packaging recipes.
+#284  Collaborative live-cursor / shared-session over WebRTC/WebSocket.
+#285  Read-only "review mode" locking edits while allowing inspection & comments.
+#286  Inline figure review comments anchored to `(x, y)` coordinates.
+#289  Content-addressed local cache (`~/.cache/deixis/cas/`) deduplicating scenes.
+#290  IPFS / OCI artifact push/pull for large datasets.
+#361  Stable `deixis-core` C ABI (`deixis.h`) with `cbindgen`.
+#362  WebAssembly + WebGPU browser demo hosted on GitHub Pages.
+#363  Headless `deixis-server` with Prometheus `/metrics` endpoint.
+#364  OpenTelemetry tracing spans for ingest, slice, marching cubes, and render.
+#365  Structured `tracing` logs with `--log-format json`.
+#400  Self-updating CLI (`deixis self-update`) with checksum verification.
+
