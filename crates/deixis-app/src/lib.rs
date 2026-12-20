@@ -22,6 +22,13 @@ pub enum ViewTab {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UiTheme {
+    Dark,
+    Light,
+    HighContrast,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExportFormat {
     Png,
     Svg,
@@ -113,6 +120,10 @@ pub struct Session {
     pub chosen_by: ChosenBy,
     pub search_path: Vec<SelectionStep>,
     pub view_tab: ViewTab,
+    pub vmin: f64,
+    pub vmax: f64,
+    pub grayscale_preview: bool,
+    pub ui_theme: UiTheme,
 }
 
 impl Session {
@@ -140,6 +151,10 @@ impl Session {
             chosen_by: ChosenBy::Hand,
             search_path: Vec::new(),
             view_tab: ViewTab::Figure,
+            vmin: 0.0,
+            vmax: 1.0,
+            grayscale_preview: false,
+            ui_theme: UiTheme::Dark,
         })
     }
 

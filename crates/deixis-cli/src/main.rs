@@ -132,6 +132,11 @@ enum Cmd {
     ValidateMeta {
         metadata: PathBuf,
     },
+    Peek {
+        input: PathBuf,
+        #[arg(long)]
+        metadata: Option<PathBuf>,
+    },
 }
 
 fn parse_holds(raw: &[String]) -> Result<Vec<(String, f64)>, String> {
@@ -774,6 +779,24 @@ fn main() -> ExitCode {
                     ExitCode::from(e.exit_code() as u8)
                 }
             }
+        }
+        Cmd::Peek { input, metadata } => {
+            let ds = match Dataset::load(&input, metadata.as_deref()) {
+                Ok(d) => d,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::from(e.exit_code() as u8);
+                }
+            };
+            let bars = ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
+            let n = ds.rows().min(40) as usize;
+            let spark: String = (0..n).map(|i| bars[(i * bars.len()) / n.max(1)]).collect();
+            println!(
+                "peek: file={} rows={} [{spark}]",
+                ds.meta.data_file,
+                ds.rows()
+            );
+            ExitCode::SUCCESS
         }
     }
 }

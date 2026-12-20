@@ -42,7 +42,7 @@
 23. **Error-bar / uncertainty-band overlays** on 1D/2D cuts.
 24. **Small-multiples / trellis grid** across a 3rd or 4th axis.
 25. **Logarithmic & symlog color scales** with matching tick formatters.
-26. **Interactive color-range clamping** (`vmin` / `vmax` sliders) within figure-family bounds.
+26. ~~**Interactive color-range clamping** (`vmin` / `vmax` sliders) within figure-family bounds.~~
 27. **Bivariate / 2-channel colour mixing** only when the caption names both variables and the legend shows both axes of the mix.
 28. **Split-axis** (raw index + physical unit): two scales for one quantity, both labelled (unlike dual Y-axes, which are banned).
 29. **3D wireframe + surface normal shading** toggle in `Mode::Levelset`.
@@ -53,7 +53,7 @@
 34. ~~**glTF / OBJ / STL** 3D mesh export from `Mode::Levelset`.~~
 35. **Publication journal presets** (Nature, IEEE, APS column widths).
 36. **Colorblindness simulator** (Deuteranopia, Protanopia, Tritanopia preview).
-37. **Grayscale print preview** toggle.
+37. ~~**Grayscale print preview** toggle.~~
 38. **Value-suppressing uncertainty palette (VSUP)** encoding value + σ together.
 39. **Stippling / hatching** pattern overlay for high-uncertainty regions.
 40. **Embeddable `scene.json` PNG-tEXt** metadata chunk inside exported PNGs.
@@ -63,7 +63,7 @@
 44. **Legend position selector** (inside-BL, inside-TR, outside-right, bottom) and **caption templates** (`caption_template.txt`).
 45. **Aspect-ratio presets** (`16:9`, `4:3`, `1:1`, `2:1`), **custom font-family** selector, **transparent background**, and **dark-mode** slide export.
 46. **Rug plot** ticks, **marginal histograms / KDE**, **min/max callout arrows**, and physical **scale bar** inside `plot_rect`.
-47. **Bézier contour smoothing** in SVG/PDF and **terminal plot** (`deixis peek`) for SSH sessions.
+47. ~~**Bézier contour smoothing** in SVG/PDF and **terminal plot** (`deixis peek`) for SSH sessions.~~
 
 ---
 
@@ -85,7 +85,7 @@
 48. **Cross-section line-profile tool** (drag a line across `plot_rect` to plot a 1D cut).
 49. **Point/cell inspector tooltip** showing exact row index, raw values, and uncertainty.
 50. **Bookmarkable camera & hold presets** saved to `scene.json`.
-51. **Dark / Light / High-Contrast UI themes** independent of figure canvas.
+51. ~~**Dark / Light / High-Contrast UI themes** independent of figure canvas.~~
 52. **Split-view comparison** (two scenes side-by-side with linked camera).
 53. **Command palette** (`Ctrl+K`) for all `Command` variants.
 54. **Searchable axis & channel filter** for 50+ column datasets.

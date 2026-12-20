@@ -1,4 +1,4 @@
-use crate::{CameraState, Command, ExportFormat, Mode, Session, ViewTab};
+use crate::{CameraState, Command, ExportFormat, Mode, Session, UiTheme, ViewTab};
 use deixis_core::project::Operator;
 use std::path::Path;
 
@@ -45,6 +45,15 @@ pub fn egui_plot_placement(avail: egui::Rect) -> [egui::Rect; 5] {
 /// Draw the egui left Panel (320 wide, 260..=420), bottom StatusPanel (24 high),
 /// and empty CentralPanel reserving the plot-area rectangle (15.1, 15.2).
 pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
+    match sess.ui_theme {
+        UiTheme::Dark => ui.ctx().set_visuals(egui::Visuals::dark()),
+        UiTheme::Light => ui.ctx().set_visuals(egui::Visuals::light()),
+        UiTheme::HighContrast => {
+            let mut v = egui::Visuals::dark();
+            v.override_text_color = Some(egui::Color32::WHITE);
+            ui.ctx().set_visuals(v);
+        }
+    }
     let mut pending: Option<Command> = None;
 
     if !ui.ctx().egui_wants_keyboard_input() {
@@ -173,6 +182,22 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                     {
                         pending = Some(Command::Support { threshold: sup });
                     }
+                });
+                ui.add_space(4.0);
+
+                ui.separator();
+                ui.label("Display & Color Range");
+                ui.horizontal(|ui| {
+                    ui.label("vmin:");
+                    ui.add(egui::DragValue::new(&mut sess.vmin).speed(0.05));
+                    ui.label("vmax:");
+                    ui.add(egui::DragValue::new(&mut sess.vmax).speed(0.05));
+                });
+                ui.checkbox(&mut sess.grayscale_preview, "Grayscale print preview");
+                ui.horizontal(|ui| {
+                    ui.selectable_value(&mut sess.ui_theme, UiTheme::Dark, "Dark");
+                    ui.selectable_value(&mut sess.ui_theme, UiTheme::Light, "Light");
+                    ui.selectable_value(&mut sess.ui_theme, UiTheme::HighContrast, "HiCon");
                 });
                 ui.add_space(4.0);
 
@@ -345,6 +370,16 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
                         sess.camera.orbit[0] as f64,
                         sess.camera.orbit[1] as f64,
                     );
+                }
+                if sess.grayscale_preview {
+                    for px in rgba.as_chunks_mut::<4>().0 {
+                        let l =
+                            (0.2126 * px[0] as f32 + 0.7152 * px[1] as f32 + 0.0722 * px[2] as f32)
+                                .round() as u8;
+                        px[0] = l;
+                        px[1] = l;
+                        px[2] = l;
+                    }
                 }
                 let img = egui::ColorImage::from_rgba_unmultiplied([1600, 1000], &rgba);
                 let tex = ui
