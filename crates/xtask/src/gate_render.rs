@@ -311,6 +311,38 @@ pub fn run_gate_render(_root: &Path) -> i32 {
         if c16 { "PASS" } else { "FAIL" }
     );
 
+    // R17: Pan/zoom/orbit do not move layout or change exported PDF
+    let r17_ds_dir = tick_dir.join("r17_ds");
+    crate::fixtures::generate_fixture_a(&r17_ds_dir, false).unwrap();
+    let mut sess = deixis_app::Session::new(
+        deixis_core::dataset::load::Dataset::load(
+            &r17_ds_dir.join("fixtures/a/data.csv"),
+            Some(&r17_ds_dir.join("fixtures/a/dataset.json")),
+        )
+        .unwrap(),
+        &tick_dir,
+    )
+    .unwrap();
+    let pdf_before = export_pdf(&sess.scene, &tick_dir, &tick_dir.join("r17_before.pdf")).unwrap();
+    let _ = sess.apply(
+        deixis_app::Command::Pan {
+            dx: 120.0,
+            dy: -45.0,
+        },
+        &tick_dir,
+    );
+    let _ = sess.apply(deixis_app::Command::Zoom { factor: 2.5 }, &tick_dir);
+    let _ = sess.apply(deixis_app::Command::Orbit { dx: 0.4, dy: 0.2 }, &tick_dir);
+    let pdf_after = export_pdf(&sess.scene, &tick_dir, &tick_dir.join("r17_after.pdf")).unwrap();
+    let c17 = pdf_before == pdf_after
+        && std::fs::read(tick_dir.join("r17_before.pdf")).unwrap()
+            == std::fs::read(tick_dir.join("r17_after.pdf")).unwrap();
+    println!(
+        "  R17 pan/zoom/orbit -> PDF identical ({}..)          {}",
+        &pdf_after[..8],
+        if c17 { "PASS" } else { "FAIL" }
+    );
+
     let all_ok = c1
         && c2
         && c3a
@@ -327,10 +359,11 @@ pub fn run_gate_render(_root: &Path) -> i32 {
         && c13
         && c14
         && c15
-        && c16;
+        && c16
+        && c17;
     println!(
         "GATE RENDER: {}",
-        if all_ok { "PASS (17/17)" } else { "FAIL" }
+        if all_ok { "PASS (18/18)" } else { "FAIL" }
     );
     if all_ok { 0 } else { 1 }
 }
