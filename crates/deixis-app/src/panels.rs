@@ -1,4 +1,4 @@
-use crate::{CameraState, Command, ExportFormat, Mode, Session};
+use crate::{CameraState, Command, ExportFormat, Mode, Session, ViewTab};
 use deixis_core::project::Operator;
 use std::path::Path;
 
@@ -250,6 +250,27 @@ pub fn draw_ui(ui: &mut egui::Ui, sess: &mut Session, out_dir: &Path) {
     egui::CentralPanel::default()
         .frame(egui::Frame::NONE)
         .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.selectable_value(&mut sess.view_tab, ViewTab::Figure, "Figure");
+                ui.selectable_value(&mut sess.view_tab, ViewTab::Inspector, "scene.json");
+            });
+            if sess.view_tab == ViewTab::Inspector {
+                egui::ScrollArea::vertical().show(ui, |ui| {
+                    ui.heading("scene.json");
+                    if let Ok(bytes) = sess.scene.to_canonical_bytes()
+                        && let Ok(text) = std::str::from_utf8(&bytes)
+                    {
+                        ui.monospace(text);
+                    }
+                    ui.separator();
+                    ui.heading("Provenance Graph (Mermaid)");
+                    ui.monospace(sess.scene.to_mermaid());
+                    ui.separator();
+                    ui.heading("Provenance Graph (DOT)");
+                    ui.monospace(sess.scene.to_dot());
+                });
+                return;
+            }
             let avail = ui.available_rect_before_wrap();
             let fig_rect = letterboxed_figure_rect(avail);
             let plot_rect = letterboxed_plot_rect(avail);

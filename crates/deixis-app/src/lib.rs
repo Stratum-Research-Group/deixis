@@ -16,6 +16,12 @@ pub enum Mode {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ViewTab {
+    Figure,
+    Inspector,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExportFormat {
     Png,
     Svg,
@@ -106,6 +112,7 @@ pub struct Session {
     pub y_axis: usize,
     pub chosen_by: ChosenBy,
     pub search_path: Vec<SelectionStep>,
+    pub view_tab: ViewTab,
 }
 
 impl Session {
@@ -132,6 +139,7 @@ impl Session {
             y_axis: 1,
             chosen_by: ChosenBy::Hand,
             search_path: Vec::new(),
+            view_tab: ViewTab::Figure,
         })
     }
 

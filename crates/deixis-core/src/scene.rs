@@ -106,6 +106,8 @@ pub struct Scene {
     pub null_result: Option<DeclaredNullResult>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub upstream_provenance: Option<UpstreamProvenance>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prng_seed: Option<u64>,
 }
 
 fn canonicalize_value(v: serde_json::Value) -> serde_json::Value {
@@ -152,6 +154,44 @@ impl Scene {
             )
         })
     }
+
+    /// Export provenance graph in Graphviz DOT format (#287).
+    pub fn to_dot(&self) -> String {
+        let id = self
+            .identity_sha256
+            .as_deref()
+            .map(|s| &s[..8.min(s.len())])
+            .unwrap_or("none");
+        let seed = self
+            .prng_seed
+            .map(|s| format!("{s:#x}"))
+            .unwrap_or_else(|| "none".into());
+        format!(
+            "digraph deixis_provenance {{\n  dataset [label=\"{} ({} rows)\"];\n  scene [label=\"scene {id}\\nseed={seed}\\nviews={}\"];\n  dataset -> scene;\n}}\n",
+            self.dataset.name,
+            self.dataset.rows,
+            self.search_path.len()
+        )
+    }
+
+    /// Export provenance graph in Mermaid flowchart format (#287).
+    pub fn to_mermaid(&self) -> String {
+        let id = self
+            .identity_sha256
+            .as_deref()
+            .map(|s| &s[..8.min(s.len())])
+            .unwrap_or("none");
+        let seed = self
+            .prng_seed
+            .map(|s| format!("{s:#x}"))
+            .unwrap_or_else(|| "none".into());
+        format!(
+            "flowchart LR\n  dataset[\"{} ({} rows)\"] --> scene[\"scene {id} | seed={seed} | views={}\"]\n",
+            self.dataset.name,
+            self.dataset.rows,
+            self.search_path.len()
+        )
+    }
 }
 
 #[cfg(test)]
@@ -178,11 +218,14 @@ mod tests {
             figure_family: None,
             null_result: None,
             upstream_provenance: None,
+            prng_seed: Some(0xDEAD_BEEF_CAFE_BABE),
         };
         let b1 = scene.to_canonical_bytes().unwrap();
         let b2 = scene.to_canonical_bytes().unwrap();
         assert_eq!(b1, b2);
         assert!(b1.ends_with(b"\n"));
+        let decoded = Scene::from_bytes(&b1).unwrap();
+        assert_eq!(decoded.prng_seed, Some(0xDEAD_BEEF_CAFE_BABE));
         let s = std::str::from_utf8(&b1).unwrap();
         assert!(s.starts_with("{\"dataset\":"));
     }

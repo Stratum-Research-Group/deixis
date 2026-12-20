@@ -184,6 +184,7 @@ pub fn ingest_to_scene(ds: &Dataset, holds: &[(String, f64)], out_dir: &Path) ->
         figure_family: None,
         null_result: None,
         upstream_provenance: None,
+        prng_seed: None,
     };
 
     let preimage = scene.to_canonical_bytes()?;
