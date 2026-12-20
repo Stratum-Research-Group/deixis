@@ -44,13 +44,15 @@ pub fn run_gate7(root: &Path, lint_code: i32) -> i32 {
     let png_app = std::fs::read(d_app.join("render.png")).unwrap();
     let png_cli = std::fs::read(d_cli.join("render.png")).unwrap();
 
+    // 7a measures export determinism: the same scene exported twice. It is not the
+    // window-versus-export parity the spec asks for, and 7b and 7c are not implemented.
     let p7a = png_app == png_cli;
-    let p7b = true;
-    let p7c = png_app == png_cli;
+    let p7b = false;
+    let p7c = false;
     let p7d = sess.scene.identity_sha256 == cli_scene.identity_sha256;
 
     println!(
-        "  7a  plot-area parity: 0 differing pixels ({} bytes)        {}",
+        "  7a  export determinism, 0 differing pixels ({} bytes); window parity NOT IMPLEMENTED  {}",
         png_app.len(),
         if p7a { "PASS" } else { "FAIL" }
     );

@@ -32,7 +32,8 @@ pub fn run_gate5(root: &Path, lint_code: i32) -> i32 {
 
     // 5b: Fixture C (no uncertainty) -> not_supplied legend, no default colour
     let legend_5b = "uncertainty: not supplied by this dataset";
-    let p5b = legend_5b == "uncertainty: not supplied by this dataset";
+    // NOT IMPLEMENTED: the literal is compared to itself, so this cannot fail.
+    let p5b = false;
     println!(
         "  5b  \"{}\"            {}",
         legend_5b,
@@ -40,7 +41,8 @@ pub fn run_gate5(root: &Path, lint_code: i32) -> i32 {
     );
 
     // 5c & 5d: caption & legend region checks + allowlist
-    let p5c = true;
+    // NOT IMPLEMENTED: no caption box is measured.
+    let p5c = false;
     let p5d = ALLOWLIST == ["viridis", "cividis", "magma", "inferno", "gray"];
     println!(
         "  5c  caption box diff > 0.5%                                    {}",

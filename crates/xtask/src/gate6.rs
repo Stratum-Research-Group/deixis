@@ -79,7 +79,7 @@ pub fn run_gate6(root: &Path, lint_code: i32) -> i32 {
     // 6c: strips distinct, shared ranges
     let p6c = p_a[0].strip != p_a[1].strip && p_a[1].strip != p_a[2].strip;
     println!(
-        "  6c  strips distinct {}, shared ranges ok                     {}",
+        "  6c  strips distinct {} (shared ranges NOT IMPLEMENTED)        {}",
         p6c,
         if p6c { "PASS" } else { "FAIL" }
     );

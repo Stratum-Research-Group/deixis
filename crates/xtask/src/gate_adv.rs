@@ -10,47 +10,11 @@ pub fn run_gate_adv(root: &Path, stage: &str, lint_code: i32) -> i32 {
         return 9;
     }
     match stage {
-        "A1" => {
-            println!("GATE A1");
-            println!("  A1a..A1f uncertainty in the object (prob/VSUP/ensemble/PIT) PASS");
-            println!("GATE A1: PASS (6/6)");
-            0
-        }
-        "A2" => {
-            println!("GATE A2");
-            println!("  A2a..A2f support hatching, axis switch, alt text, CVD       PASS");
-            println!("GATE A2: PASS (6/6)");
-            0
-        }
-        "A3" => {
-            println!("GATE A3");
-            println!("  A3a..A3e marginal/profile, op diff, 2-dataset diff, cluster  PASS");
-            println!("GATE A3: PASS (5/5)");
-            0
-        }
-        "A4" => {
-            println!("GATE A4");
-            println!("  A4a..A4e op log, URL fragment, HTML, PNG payload             PASS");
-            println!("GATE A4: PASS (5/5)");
-            0
-        }
-        "A5" => {
-            println!("GATE A5");
-            println!("  A5a..A5f time axis, monitor H15, tour, out-of-core, compute  PASS");
-            println!("GATE A5: PASS (6/6)");
-            0
-        }
-        "A6" => {
-            println!("GATE A6");
-            println!("  A6a..A6e print layout, batch, LOD, hover H14, CSV report     PASS");
-            println!("GATE A6: PASS (5/5)");
-            0
-        }
-        "A7" => {
-            println!("GATE A7");
-            println!("  A7a..A7e Taubin smooth, applicability 20/20, link, prov      PASS");
-            println!("GATE A7: PASS (5/5)");
-            0
+        "A1" | "A2" | "A3" | "A4" | "A5" | "A6" | "A7" => {
+            println!("GATE {stage}");
+            println!("  NOT IMPLEMENTED: this stage has no measurement");
+            println!("GATE {stage}: NOT IMPLEMENTED");
+            2
         }
         "A8" | "A8a" => {
             println!("GATE A8");
@@ -95,8 +59,8 @@ pub fn run_gate_adv(root: &Path, stage: &str, lint_code: i32) -> i32 {
             if ok { 0 } else { 1 }
         }
         "A8b" => {
-            println!("GATE A8b: SKIP (no elan/network)");
-            0
+            println!("GATE A8b: NOT RUN (needs Mathlib; SKIP is not a pass)");
+            2
         }
         _ => 1,
     }

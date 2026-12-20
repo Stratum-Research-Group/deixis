@@ -50,10 +50,10 @@ pub fn run_gate8(root: &Path, lint_code: i32) -> i32 {
         if p8b { "PASS" } else { "FAIL" }
     );
 
-    // 8c: caption recomputation
-    let p8c = Scene::from_bytes(&std::fs::read(d1.join("scene.json")).unwrap()).is_ok();
+    // 8c: caption recomputation. NOT IMPLEMENTED: parsing the scene is not a caption check.
+    let p8c = false;
     println!(
-        "  8c  caption numbers recomputed, 0 unmatched, 0 mismatched      {}",
+        "  8c  caption numbers recomputed  NOT IMPLEMENTED                {}",
         if p8c { "PASS" } else { "FAIL" }
     );
 

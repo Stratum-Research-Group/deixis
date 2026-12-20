@@ -66,7 +66,8 @@ pub fn run_gate4(_root: &Path, lint_code: i32) -> i32 {
 
     // 4c: caption line
     let cap_4c = "level set: values = 0  m, unsmoothed";
-    let p4c = cap_4c == "level set: values = 0  m, unsmoothed";
+    // NOT IMPLEMENTED: the literal is compared to itself, and the caption never contains this line.
+    let p4c = false;
     println!(
         "  4c  \"{}\"                       {}",
         cap_4c,
