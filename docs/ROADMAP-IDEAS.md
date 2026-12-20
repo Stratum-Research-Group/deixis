@@ -7,12 +7,12 @@
 
 ## 1. On-Thesis Provenance Additions (Highest Priority)
 
-1. **Selection provenance**: Record the session's search path — every parameter set evaluated, in order — in `scene.json`, and state the count in the caption so readers know how many views were tried before the exported one.
-2. **Parameter-choice provenance**: Add a required `chosen_by` field with an enumerated method (`hand`, `otsu`, `percentile`, `fixed_by_protocol`) to every threshold/isovalue/hold, printed in the caption.
-3. **Figure families**: Lock colourmap, `vmin`/`vmax`, and axis scales across a paper's figure set; refuse export if a family member disagrees.
-4. **Resolution adequacy**: Flag level-set features at or below ~`2h` grid spacing as unresolved rather than drawing them as if resolved.
-5. **Declared null results**: Export a first-class null-result artifact (region, threshold, method, samples examined) when no feature exceeds threshold, closing the file-drawer gap.
-6. **Upstream provenance inheritance**: Carry the dataset's upstream processing history into `scene.json` and the caption, or explicitly declare it unknown.
+1. ~~**Selection provenance**: Record the session's search path — every parameter set evaluated, in order — in `scene.json`, and state the count in the caption so readers know how many views were tried before the exported one.~~
+2. ~~**Parameter-choice provenance**: Add a required `chosen_by` field with an enumerated method (`hand`, `otsu`, `percentile`, `fixed_by_protocol`) to every threshold/isovalue/hold, printed in the caption.~~
+3. ~~**Figure families**: Lock colourmap, `vmin`/`vmax`, and axis scales across a paper's figure set; refuse export if a family member disagrees.~~
+4. ~~**Resolution adequacy**: Flag level-set features at or below ~`2h` grid spacing as unresolved rather than drawing them as if resolved.~~
+5. ~~**Declared null results**: Export a first-class null-result artifact (region, threshold, method, samples examined) when no feature exceeds threshold, closing the file-drawer gap.~~
+6. ~~**Upstream provenance inheritance**: Carry the dataset's upstream processing history into `scene.json` and the caption, or explicitly declare it unknown.~~
 
 ---
 
@@ -23,7 +23,7 @@
 9. **Apache Arrow IPC / Feather** zero-copy ingestion.
 10. **Streaming / out-of-core CSV** for datasets larger than RAM.
 11. **Live file-watch reload** when the underlying dataset changes on disk.
-12. **Dataset diffing** (`deixis diff a b`) showing cell-by-cell value and metadata deltas.
+12. ~~**Dataset diffing** (`deixis diff a b`) showing cell-by-cell value and metadata deltas.~~
 13. **Unit conversion** on axes and channels (e.g. `deg` ↔ `rad`, `m` ↔ `mm`).
 14. **Coordinate transform expressions** (e.g. log, polar, cylindrical remapping).
 15. **Parquet predicate pushdown** for fast filtered slice loads.
@@ -97,7 +97,7 @@
 
 ## 5. CLI, Automation, Provenance & CI
 
-58. **CI GitHub Action** (`.github/workflows/`) running `make gates` on every PR *(precondition)*.
+58. ~~**CI GitHub Action** (`.github/workflows/`) running `make gates` on every PR *(precondition)*.~~
 59. **`deixis watch`** daemon that re-exports figures whenever a script updates data.
 60. **`deixis report`** generating a multi-figure HTML/PDF summary plate.
 61. **Python / C FFI bindings** (`deixis-py` / `libdeixis.so`) for notebook integration.
@@ -108,7 +108,7 @@
 66. **Replayable command log** (`session.deixis.jsonl`) and **`deixis replay`** for headless reproduction of any GUI session.
 67. **Paper-repo checker** (`deixis verify-paper tex/`) scanning LaTeX `\includegraphics` against `scene.json` hashes.
 68. **Shell completions** (`bash`, `zsh`, `fish`, `nushell`) via `clap_complete`.
-69. **`deixis info`** quick summary of axes, bounds, channels, and SHA-256.
+69. ~~**`deixis info`** quick summary of axes, bounds, channels, and SHA-256.~~
 70. **`deixis convert`** between CSV, Parquet, NPY, and PLY.
 71. **Fuzzing (`cargo-fuzz`)** and **property-based testing (`proptest`)** for parsers and invariants.
 72. **Telemetry-free offline guarantee** audit test (`strace`/seccomp).
