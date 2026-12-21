@@ -96,6 +96,19 @@ A dataset is a directory holding one data file and one `dataset.json` (`format: 
 
 Channels: `value` is required, `uncertainty` and `support` are optional and must be declared to be used. If a dataset declares no uncertainty, propagation is refused and the caption says positions are nominal only. No sigma is ever invented.
 
+## Architecture
+
+Deixis is a Rust (`1.100.1`) workspace organized into five crates plus an offline Python reference oracle:
+
+| Crate / Dir | Role |
+|---|---|
+| `crates/deixis-core` | Dataset ingestion, `slice`, `project`, `levelset` (marching cubes), `colormap`, `cvd`, `caption`, `scene` (`12.2` manifest + canonical SHA-256), `export` (`ingest_to_scene`, `project_to_scene`), and `lean` export. |
+| `crates/deixis-render` | Deterministic PNG rasterizer, SVG vector exporter (with RDF/Dublin-Core `<metadata>`), PDF vector exporter, and 3D level-set mesh/contour rasterizer (`mesh3d`). |
+| `crates/deixis-app` | Native `winit` + `wgpu` + `egui` GUI (`Session`, `Command`, `draw_ui`, `run_window`, `letterboxed_plot_rect`, `Settings`, `About`, `scene.json` Inspector). |
+| `crates/deixis-cli` | Standalone `deixis` binary exposing all pipeline, export, verification, and inspection verbs. |
+| `crates/xtask` | Gate runner (`gate-report 1..9`, `gate-report render`, `gate-report A8`, `lint` + `CL-15` matrix recount). |
+| `tools/oracle/` | Offline Python + NumPy reference oracles used only by `xtask` gates (`make oracle`). |
+
 ## The scene
 
 A scene is a directory, zipped as `.deixis`, holding a JSON manifest, glTF 2.0 meshes, the raw arrays and the table. `identity_sha256` names what was requested, `render_sha256` names what was drawn, and the two together let a reader tell a data change from a renderer change.
