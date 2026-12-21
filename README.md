@@ -125,24 +125,8 @@ Deixis is a Rust (`1.100.1`) workspace organized into five crates plus an offlin
 
 ## Feature Matrix (`docs/FEATURE-MATRIX.txt`)
 
-### Core (`T1-01` – `T1-24`)
-
-| Area | Features |
-|---|---|
-| **Reduction & Slicing** | `T1-01` Named reduction operator · `T1-02` Named slice with held-fixed coordinates · `T1-21` Refusal of duplicate coordinates and colliding cells |
-| **Channels & Uncertainty** | `T1-03` Support channel (samples per cell) · `T1-04` Uncertainty channel, independently mapped · `T1-05` Uncertainty propagated through reduction · `T1-10` Refusal to draw an unsupported cell |
-| **Colour & Display** | `T1-12` Perceptually uniform, colour-vision-safe colormaps only · `T1-13` Second and third legends with their own scales · `T1-14` Level set with level named on figure · `T1-17` Small multiples over a parameter · `T1-18` Panel strip stating fixed value and N · `T1-19` Value and operator named in colour bar title |
-| **Provenance & Verification** | `T1-06` Caption block printed on figure · `T1-07` CSV export of reduced grid · `T1-08` Deterministic scene hash · `T1-09` Scene file reproducing view · `T1-11` Units on every axis and caption · `T1-20` Dataset metadata validated on load · `T1-22` Triple output (image, CSV, scene, one hash) · `T1-23` Read-back verification verb · `T1-24` Generated figure text |
-| **Interface** | `T1-15` Headless export and native window from one scene · `T1-16` CLI with explicit flags and explicit refusals |
-
-### Advanced (`T2-01` – `T2-40`)
-
-| Area | Features |
-|---|---|
-| **Level Sets & Uncertainty** | `T2-01` Probabilistic level set · `T2-02` Uncertainty-suppressing colour budget · `T2-03` Support-suppressed rendering · `T2-06` Uncertainty-propagating dimension reduction · `T2-07` Ensemble representations · `T2-08` Vector-field uncertainty glyphs · `T2-09` Calibration of stated uncertainty · `T2-38` Uncertainty of the reduction itself · `T2-39` Support-aware scaling |
-| **Analysis & Comparison** | `T2-04` Marginal and profile side by side · `T2-05` Operator comparison panel · `T2-10` Axis switcher regenerating caption · `T2-11` Selection in structure space · `T2-12` Linked selection across panels · `T2-21` Scrubbable time axis · `T2-22` Tour over >3 axes · `T2-30` Difference field between two datasets · `T2-31` Per-object measurement channel |
-| **Provenance & Declaration** | `T2-13` Interaction provenance · `T2-14` Operation log of reductions · `T2-15` Scene as a link · `T2-17` Data embedded in image file · `T2-18` Machine-readable figure object · `T2-19` Frozen data snapshot · `T2-20` Live view freezing on export · `T2-33` Text alternative from scene · `T2-34` Declared smoothing · `T2-35` Declared level of detail · `T2-36` Refusal when operator undefined · `T2-37` Line saying what the figure is not · `T2-40` Provenance manifest with input hashes |
-| **Rendering, Layout & Scale** | `T2-16` Self-contained HTML export · `T2-23` Out-of-core read · `T2-24` GPU compute for reduction · `T2-25` Per-layer shader · `T2-26` Colour-vision simulation gate · `T2-27` Print layout document · `T2-28` Batch figure farm · `T2-29` Run report · `T2-32` Detail on demand keeping overview |
+- **Core (`T1-01` – `T1-24`, 24 features)**: Named reduction operators and slices with held-fixed coordinates; independent `value`, `uncertainty`, and `support` channels; uncertainty propagation and refusal of unsupported cells; perceptually uniform CVD-safe colormaps; level sets with named isovalues and shells; small multiples and panel strips; generated captions with units; deterministic `scene.json` + CSV + image triple output; read-back verification (`deixis verify`).
+- **Advanced (`T2-01` – `T2-40`, 40 features)**: Probabilistic level sets and uncertainty-suppressing colour budgets; operator comparison and marginal/profile views; axis switching with caption regeneration; interaction provenance and operation logs; HTML/PDF/SVG/OBJ exports; batch figure farms and run reports; CVD simulation gates; declared smoothing, LoD, and data-type refusals.
 
 ## The scene
 
