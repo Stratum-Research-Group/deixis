@@ -102,12 +102,26 @@ Deixis is a Rust (`1.100.1`) workspace organized into five crates plus an offlin
 
 | Crate / Dir | Role |
 |---|---|
-| `crates/deixis-core` | Dataset ingestion, `slice`, `project`, `levelset` (marching cubes), `colormap`, `cvd`, `caption`, `scene` (`12.2` manifest + canonical SHA-256), `export` (`ingest_to_scene`, `project_to_scene`), and `lean` export. |
-| `crates/deixis-render` | Deterministic PNG rasterizer, SVG vector exporter (with RDF/Dublin-Core `<metadata>`), PDF vector exporter, and 3D level-set mesh/contour rasterizer (`mesh3d`). |
+| `crates/deixis-core` | Dataset ingestion (CSV, Parquet, NPY, ASCII PLY), `slice`, `project`, `levelset` (marching cubes + `Mesh::to_obj`), `colormap`, `cvd`, `caption`, `scene` (`12.2` manifest, canonical SHA-256, DOT/Mermaid/BibTeX), `export` (`ingest_to_scene`, `project_to_scene`), and `lean` export. |
+| `crates/deixis-render` | Deterministic PNG rasterizer, SVG vector exporter (with RDF/Dublin-Core `<metadata>`), PDF vector exporter, and 3D level-set mesh/contour rasterizer (`mesh3d` + `rasterize_mesh_3d_orbit`). |
 | `crates/deixis-app` | Native `winit` + `wgpu` + `egui` GUI (`Session`, `Command`, `draw_ui`, `run_window`, `letterboxed_plot_rect`, `Settings`, `About`, `scene.json` Inspector). |
 | `crates/deixis-cli` | Standalone `deixis` binary exposing all pipeline, export, verification, and inspection verbs. |
 | `crates/xtask` | Gate runner (`gate-report 1..9`, `gate-report render`, `gate-report A8`, `lint` + `CL-15` matrix recount). |
 | `tools/oracle/` | Offline Python + NumPy reference oracles used only by `xtask` gates (`make oracle`). |
+
+## Provenance, CLI & GUI Features
+
+- **Provenance & Verification (`deixis-core`)**:
+  - `12.2` `scene.json` schema (`24` fields) with canonical sorted-key serialization, `identity_sha256`, `render_sha256`, and `arrays.table_sha256` (3-state `deixis verify`: `verified | skipped | absent`, `E_VERIFY_TABLE_MISMATCH` exit `8`).
+  - `prng_seed` + explicit `stochastic` / `stochastic_declared_by` gate (refuses seedless stochastic export; distinguishes attributed vs unattributed non-stochastic declarations).
+  - `SelectionStep` (`search_path`), `ChosenBy` (`Hand`, `Otsu`, `Percentile`, `FixedByProtocol`), `FigureFamily::validate_member`, `DeclaredNullResult`, `UpstreamProvenance`, and `is_feature_resolved` (`> 2h`).
+  - `Scene::to_dot()`, `Scene::to_mermaid()`, `Scene::to_bibtex()`, and `Mesh::to_obj()`.
+- **Additional CLI Verbs (`deixis-cli`)**:
+  - `info`, `check`, `validate-meta`, `diff`, `manifest`, `report`, `sign`, `bench`, `peek`, `conflicts`, `verify-paper`, `convert`, `replay`, and `completions`.
+- **GUI (`deixis-app`)**:
+  - Fixed `1600×1000` letterboxed `CentralPanel` (pan, zoom, 3D orbit, hover coordinate readout + tooltip, `R` reset, `E` export, `1`–`4` mode switch, `Ctrl+K` command palette).
+  - Top menu bar (**File**, **View**, **Help → About Deixis**), **Settings** window (`vmin`/`vmax`, `grayscale_preview`, `cvd_preview`, Dark/Light/High-Contrast themes), and **Provenance & Gate Inspector** modal.
+  - Live `scene.json` Inspector tab (canonical JSON, Mermaid/DOT provenance graphs, **Copy BibTeX**), **Open Dataset**, **Save Preset** (`preset.json`), **Undo / Redo**, and `session.deixis.jsonl` command logging.
 
 ## The scene
 
