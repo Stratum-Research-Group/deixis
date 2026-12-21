@@ -2689,3 +2689,80 @@ caption grammar, a crate list or a gate. Those belong to spec v3, which takes
 sections 5 and 6 as its input and is not written yet.
 
 End of document.
+
+
+=============================================================================
+9. REPOSITORY AUDIT — ITEMS PRESENT IN CODE NOT LISTED ABOVE
+=============================================================================
+
+Audit baseline: main @ 625aa95 (sections 0-8 kept untouched to preserve all
+163-tool family totals, M01-M54 n/163 counts, and T1/T2/T3 ids).
+
+9.1 Provenance & Verification Additions
+  - Dual-hash provenance: separate identity_sha256 (scene request) and
+    render_sha256 (rendered bytes) to distinguish data changes from renderer
+    changes (crates/deixis-core/src/export.rs, crates/deixis-render/src/lib.rs).
+  - Table SHA-256 verification: arrays.table_sha256 recorded in both
+    ingest_to_scene and project_to_scene, with 3-state `deixis verify` output
+    (verified | skipped | absent) and E_VERIFY_TABLE_MISMATCH (exit 8)
+    (crates/deixis-core/src/export.rs, crates/deixis-cli/src/main.rs,
+    crates/xtask/src/gate8.rs).
+  - Explicit stochasticity declaration & seed gate: `stochastic: bool`,
+    `stochastic_declared_by: Option<String>`, and `prng_seed: Option<u64>`
+    refusing seedless stochastic provenance export and distinguishing
+    attributed vs unattributed non-stochastic declarations
+    (crates/deixis-core/src/scene.rs).
+  - On-thesis provenance types in `scene.json` (12.2 schema + extensions):
+    SelectionStep (`search_path`), ChosenBy (hand | otsu | percentile |
+    fixed_by_protocol), FigureFamily::validate_member, DeclaredNullResult,
+    UpstreamProvenance (Known | Unknown), and is_feature_resolved (> 2h)
+    (crates/deixis-core/src/scene.rs).
+  - Provenance graph & citation export: Scene::to_dot() (Graphviz DOT),
+    Scene::to_mermaid() (Mermaid flowchart), and Scene::to_bibtex()
+    (`@dataset` snippet with hashes and tool version)
+    (crates/deixis-core/src/scene.rs).
+  - Lean audit module export: `deixis lean` and oracle_lean.py (CL-13 / A8a;
+    A8b `lake build` skipped when Mathlib is offline)
+    (crates/deixis-core/src/lean/mod.rs, tools/oracle/oracle_lean.py).
+
+9.2 Export & Format Additions
+  - SVG vector export with embedded RDF/Dublin-Core `<metadata>` block
+    (crates/deixis-render/src/svg.rs).
+  - PDF vector export (crates/deixis-render/src/pdf.rs).
+  - Wavefront OBJ 3D mesh export via Mesh::to_obj()
+    (crates/deixis-core/src/levelset/mod.rs).
+  - LaTeX / PGFPlots export (`ExportFormat::PgfPlots` -> render.tex)
+    (crates/deixis-app/src/lib.rs).
+  - ASCII PLY point-set reader (crates/deixis-core/src/dataset/load.rs).
+  - Interactive 3D orbit mesh rasterizer: rasterize_mesh_3d_orbit()
+    (crates/deixis-render/src/mesh3d.rs).
+
+9.3 CLI Utility Verbs (crates/deixis-cli/src/main.rs)
+  - info, check, validate-meta, diff, manifest, report, sign, bench, peek,
+    conflicts, verify-paper, convert, replay, watch, completions.
+
+9.4 Native GUI Additions (crates/deixis-app/src/)
+  - Top menu bar (File, View, Help -> About Deixis) and About modal.
+  - Settings window exposing wired controls only: vmin/vmax,
+    grayscale_preview, cvd_preview (Deuteranopia/Protanopia/Tritanopia via
+    apply_preview_filters), and ui_theme (Dark/Light/High-Contrast).
+  - Provenance & Gate Inspector modal.
+  - Live `scene.json` Inspector tab (canonical JSON, Mermaid/DOT graphs,
+    Copy BibTeX button).
+  - Fixed 1600x1000 letterboxed CentralPanel with pan, zoom, 3D orbit,
+    hover coordinate readout/tooltip, keyboard shortcuts (R, E, 1-4,
+    Ctrl+K command palette), Undo/Redo stack, Save Preset (preset.json),
+    Open Dataset inputs + drag-and-drop, and session.deixis.jsonl logging.
+  - System sans-serif TTF font loading for egui FontDefinitions.
+
+9.5 Testing, Gates & CI Infrastructure
+  - Multi-backend render & layout gate suite R1-R17 including PNG/PDF/egui
+    inventory + placement parity, box disjointness, and pan/zoom/orbit PDF
+    invariance (crates/xtask/src/gate_render.rs).
+  - Offline / telemetry-free dependency test
+    (`offline_guarantee_no_network_crates_in_deixis_core`,
+    crates/deixis-core/src/scene.rs).
+  - GitHub Actions CI workflow running `make oracle` and individual steps
+    for gate-1..gate-9, gate-render, and lint (.github/workflows/ci.yml).
+  - Note on `8.5`: references spec v3 as "not written yet"; the codebase is
+    now implemented and docs/BUILD-SPEC-v{1,2,3}.txt were removed at 625aa95.
