@@ -26,7 +26,9 @@ gate-A1 gate-A2 gate-A3 gate-A4 gate-A5 gate-A6 gate-A7 gate-A8:
 gate-render:
 	cargo run -p xtask -- gate-report render
 
-gates: gate-1 gate-2 gate-3 gate-4 gate-5 gate-6 gate-7 gate-8 gate-9 gate-render lint
+gate-1 gate-3 gate-9: oracle
+
+gates: oracle gate-1 gate-2 gate-3 gate-4 gate-5 gate-6 gate-7 gate-8 gate-9 gate-render lint
 
 claims:
 	cargo run -p xtask -- claims
