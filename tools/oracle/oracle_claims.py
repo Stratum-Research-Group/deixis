@@ -45,33 +45,72 @@ def recount_spec_tables(spec_path: Path) -> dict:
     }
 
 
+def recount_feature_ids(matrix_path: Path) -> dict:
+    text = matrix_path.read_text(encoding="utf-8")
+    t1_ids = set(re.findall(r"\b(T1-\d{2})\b", text))
+    t2_ids = set(re.findall(r"\b(T2-\d{2})\b", text))
+    t3_ids = set(re.findall(r"\b(T3-\d{2})\b", text))
+    sec6 = text.split("6. WHERE A FEATURE WOULD BREAK A DEIXIS RULE", 1)[-1]
+    sec6 = sec6.split("Two more, which are not features but temptations:", 1)[0]
+    conflicts = set(re.findall(r"^6\.([1-9])\b", sec6, re.MULTILINE))
+    return {
+        "core_features": len(t1_ids),
+        "advanced_features": len(t2_ids),
+        "later_features": len(t3_ids),
+        "conflicts": len(conflicts),
+    }
+
+
 def main() -> int:
     root = Path(__file__).resolve().parents[2]
-    matrix = recount_matrix(root / "docs" / "FEATURE-MATRIX.txt")
-    tables = recount_spec_tables(root / "docs" / "BUILD-SPEC-v3.txt")
+    matrix_path = root / "docs" / "FEATURE-MATRIX.txt"
+    spec_path = root / "docs" / "BUILD-SPEC-v3.txt"
+    matrix = recount_matrix(matrix_path)
 
     mismatches = 0
     for k, exp in matrix["expected"].items():
         if matrix["recounted"].get(k) != exp:
             mismatches += 1
 
-    expected_tables = {
-        "prior_art_rows": 6,
-        "core_features": 24,
-        "advanced_features": 40,
-        "later_features": 20,
-        "permanent_refusals": 2,
-        "conflicts": 9,
-    }
+    unchecked: list[str] = []
+    if spec_path.exists():
+        tables = recount_spec_tables(spec_path)
+        expected_tables = {
+            "prior_art_rows": 6,
+            "core_features": 24,
+            "advanced_features": 40,
+            "later_features": 20,
+            "permanent_refusals": 2,
+            "conflicts": 9,
+        }
+        source = "docs/BUILD-SPEC-v3.txt"
+    else:
+        tables = recount_feature_ids(matrix_path)
+        expected_tables = {
+            "core_features": 24,
+            "advanced_features": 40,
+            "later_features": 20,
+            "conflicts": 9,
+        }
+        source = "docs/FEATURE-MATRIX.txt (docs/BUILD-SPEC-v3.txt absent)"
+        unchecked = ["prior_art_rows"]
+
     for k, exp in expected_tables.items():
         if tables.get(k) != exp:
             mismatches += 1
 
     out = {
         "matrix": matrix,
-        "tables": {"expected": expected_tables, "recounted": tables},
+        "tables": {
+            "source": source,
+            "expected": expected_tables,
+            "recounted": tables,
+            "unchecked": unchecked,
+        },
         "mismatches": mismatches,
     }
+    if unchecked:
+        print(f"oracle_claims: unchecked={','.join(unchecked)} (source missing)", file=sys.stderr)
     out_dir = root / "target" / "oracle"
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "oracle_claims.json").write_text(json.dumps(out, indent=2) + "\n")

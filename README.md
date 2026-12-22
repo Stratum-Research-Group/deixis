@@ -466,7 +466,7 @@ make clean        # cargo clean + remove target/oracle and fixtures/generated
 - `gate-8` (`8a` / `8b`) verifies `arrays.table_sha256` against `table.csv` and runs `deixis verify` against a tampered `table.csv`, asserting exit `8` with `E_VERIFY_TABLE_MISMATCH`.
 - `gate-4b` (`256^3` marching cubes) can exceed its timing threshold under debug builds on loaded machines (observed `13.489 s` at `4d3378f`).
 - `A8b` (`lake build`) reports `SKIP (offline)` when Mathlib is unreachable.
-- `tools/oracle/oracle_claims.py` still reads `docs/BUILD-SPEC-v3.txt`, which was removed at `625aa95`.
+- `tools/oracle/oracle_claims.py` recounts `T1`/`T2`/`T3` from `docs/FEATURE-MATRIX.txt` when `docs/BUILD-SPEC-v3.txt` (removed at `625aa95`) is absent.
 
 ---
 

@@ -50,3 +50,8 @@ pub fn caption_lines(
         ),
     ]
 }
+
+/// Format the level-set caption line declaring the channel, isovalue, unit, and unsmoothed state.
+pub fn levelset_caption_line(channel: &str, iso: f64, unit: &str) -> String {
+    format!("level set: {channel} = {iso}  {unit}, unsmoothed")
+}

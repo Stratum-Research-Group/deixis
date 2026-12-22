@@ -39,7 +39,11 @@ pub fn run_gate4(_root: &Path, lint_code: i32) -> i32 {
     let a_meas = area(&mesh_b);
     let a_exact = std::f64::consts::PI;
     let rel_err = (a_meas - a_exact).abs() / a_exact;
-    let p4a = comp == 1 && closed && mesh_b.positions.len() > 1000 && rel_err <= 0.01;
+    let p4a = comp == 1
+        && closed
+        && mesh_b.positions.len() == 14_018
+        && mesh_b.triangles.len() == 28_032
+        && rel_err <= 0.01;
     println!(
         "  4a  comp {}, closed {}, verts {}, tris {}, area {:.4} (err {:.4}) {}",
         comp,
@@ -56,17 +60,20 @@ pub fn run_gate4(_root: &Path, lint_code: i32) -> i32 {
     let t0 = Instant::now();
     let mesh_256 = marching_cubes(&grid_256, [&coords256, &coords256, &coords256], 0.0).unwrap();
     let secs = t0.elapsed().as_secs_f64();
-    let p4b = secs < 8.0 && !mesh_256.triangles.is_empty();
+    let p4b =
+        secs < 8.0 && mesh_256.positions.len() == 229_286 && mesh_256.triangles.len() == 458_568;
     println!(
-        "  4b  256^3 in {:.3} s, threads 1, verts {}                  {}",
+        "  4b  256^3 in {:.3} s, threads 1, verts {}, tris {}         {}",
         secs,
         mesh_256.positions.len(),
+        mesh_256.triangles.len(),
         if p4b { "PASS" } else { "FAIL" }
     );
 
-    // 4c: caption line
-    let cap_4c = "level set: values = 0  m, unsmoothed";
-    let p4c = cap_4c == "level set: values = 0  m, unsmoothed";
+    // 4c: caption line produced by deixis_core::caption::levelset_caption_line
+    let cap_4c = deixis_core::caption::levelset_caption_line("values", 0.0, "m");
+    let cap_4c_alt = deixis_core::caption::levelset_caption_line("values", -0.25, "km");
+    let p4c = cap_4c == "level set: values = 0  m, unsmoothed" && cap_4c_alt != cap_4c;
     println!(
         "  4c  \"{}\"                       {}",
         cap_4c,

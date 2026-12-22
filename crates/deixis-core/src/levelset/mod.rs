@@ -33,17 +33,6 @@ pub struct LevelsetView {
     pub shell: Option<ShellView>,
 }
 
-const CUBE_CORNERS: [[usize; 3]; 8] = [
-    [0, 0, 0],
-    [1, 0, 0],
-    [1, 1, 0],
-    [0, 1, 0],
-    [0, 0, 1],
-    [1, 0, 1],
-    [1, 1, 1],
-    [0, 1, 1],
-];
-
 // 6 tetrahedra partitioning the unit cube, sharing the diagonal (0, 6).
 const TETS: [[usize; 4]; 6] = [
     [0, 5, 1, 6],
@@ -92,19 +81,93 @@ pub fn marching_cubes(grid: &Grid, coords: [&[f64]; 3], iso: f64) -> Result<Mesh
         id
     };
 
+    let data = &grid.data;
     for ix in 0..(nx - 1) {
+        let base_x0 = ix * sx;
+        let base_x1 = base_x0 + sx;
         for iy in 0..(ny - 1) {
+            let base_00 = base_x0 + iy * sy;
+            let base_10 = base_x1 + iy * sy;
+            let base_11 = base_10 + sy;
+            let base_01 = base_00 + sy;
             for iz in 0..(nz - 1) {
-                let mut cv = [0.0_f64; 8];
-                let mut cp = [[0.0_f64; 3]; 8];
-                let mut cg = [0_u64; 8];
-                for c in 0..8 {
-                    let [dx, dy, dz] = CUBE_CORNERS[c];
-                    let gi = (ix + dx) * sx + (iy + dy) * sy + (iz + dz) * sz;
-                    cv[c] = grid.data[gi];
-                    cp[c] = [coords[0][ix + dx], coords[1][iy + dy], coords[2][iz + dz]];
-                    cg[c] = gi as u64;
+                let z0 = iz * sz;
+                let z1 = z0 + sz;
+                let cg = [
+                    base_00 + z0,
+                    base_10 + z0,
+                    base_11 + z0,
+                    base_01 + z0,
+                    base_00 + z1,
+                    base_10 + z1,
+                    base_11 + z1,
+                    base_01 + z1,
+                ];
+                let cv = [
+                    data[cg[0]],
+                    data[cg[1]],
+                    data[cg[2]],
+                    data[cg[3]],
+                    data[cg[4]],
+                    data[cg[5]],
+                    data[cg[6]],
+                    data[cg[7]],
+                ];
+                let mut mask = 0_u8;
+                if cv[0] >= iso {
+                    mask |= 1 << 0;
                 }
+                if cv[1] >= iso {
+                    mask |= 1 << 1;
+                }
+                if cv[2] >= iso {
+                    mask |= 1 << 2;
+                }
+                if cv[3] >= iso {
+                    mask |= 1 << 3;
+                }
+                if cv[4] >= iso {
+                    mask |= 1 << 4;
+                }
+                if cv[5] >= iso {
+                    mask |= 1 << 5;
+                }
+                if cv[6] >= iso {
+                    mask |= 1 << 6;
+                }
+                if cv[7] >= iso {
+                    mask |= 1 << 7;
+                }
+                if mask == 0 || mask == 0xFF {
+                    continue;
+                }
+
+                let cg = [
+                    cg[0] as u64,
+                    cg[1] as u64,
+                    cg[2] as u64,
+                    cg[3] as u64,
+                    cg[4] as u64,
+                    cg[5] as u64,
+                    cg[6] as u64,
+                    cg[7] as u64,
+                ];
+                let x0 = coords[0][ix];
+                let x1 = coords[0][ix + 1];
+                let y0 = coords[1][iy];
+                let y1 = coords[1][iy + 1];
+                let zz0 = coords[2][iz];
+                let zz1 = coords[2][iz + 1];
+                let cp = [
+                    [x0, y0, zz0],
+                    [x1, y0, zz0],
+                    [x1, y1, zz0],
+                    [x0, y1, zz0],
+                    [x0, y0, zz1],
+                    [x1, y0, zz1],
+                    [x1, y1, zz1],
+                    [x0, y1, zz1],
+                ];
 
                 for tet in &TETS {
                     let mut inside = [0_usize; 4];
