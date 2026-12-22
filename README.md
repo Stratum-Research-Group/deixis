@@ -462,11 +462,15 @@ make clean        # cargo clean + remove target/oracle and fixtures/generated
 
 ### Current Verification Notes
 
-- `make lint` checks formatting, Clippy (`-D warnings`), forbidden JS/TS files, and claims count (`15` claims in `crates/deixis-core/src/claims.rs`).
-- `gate-8` (`8a` / `8b`) verifies `arrays.table_sha256` against `table.csv` and runs `deixis verify` against a tampered `table.csv`, asserting exit `8` with `E_VERIFY_TABLE_MISMATCH`.
-- `gate-4b` (`256^3` marching cubes) can exceed its timing threshold under debug builds on loaded machines (observed `13.489 s` at `4d3378f`).
-- `A8b` (`lake build`) reports `SKIP (offline)` when Mathlib is unreachable.
-- `tools/oracle/oracle_claims.py` recounts `T1`/`T2`/`T3` from `docs/FEATURE-MATRIX.txt` when `docs/BUILD-SPEC-v3.txt` (removed at `625aa95`) is absent.
+Verified on a **clean tree** at `79fc9221377e401840e5f71645e35b847767bfd7` (code identical to `2458280`; `79fc922` only adds the `oracle` prerequisite in `Makefile`) via `rm -rf target/oracle && make test && make gates`:
+
+- **Binary SHA-256 (dev profile):**
+  - `target/debug/xtask`: `f7e0e993ab792eadebcfd175421def938a25d0ffee98abc2bab2fab0f4287aef`
+  - `target/debug/deixis`: `35e3c4936ceb529834655a818eab391c3c04f05ce44cb07d68cc9454fdb81ccb`
+- **`make test` (`cargo test --workspace`):** `12 passed; 0 failed` (`deixis-core`: `9`, `deixis-app`: `3`, others/doc-tests: `0`).
+- **`make gates`:** exit `0` — `oracle` (`mismatches: 0`, `M01..M54` exact, `T1=24, T2=40, T3=20, conflicts=9`, `unchecked=prior_art_rows`), `gate-1` (`10/10`), `gate-2` (`5/5`), `gate-3` (`5/5`), `gate-4` (`5/5`; `4a` `14018` verts / `28032` tris, `4b` `256^3` in `2.119 s` dev profile with `229286` verts / `458568` tris, `4c` wired to `deixis_core::caption::levelset_caption_line`), `gate-5` (`7/7`), `gate-6` (`3/3`), `gate-7` (`4/4`), `gate-8` (`5/5`; `arrays.table_sha256` verified and tampered `table.csv` exits `8` with `E_VERIFY_TABLE_MISMATCH`), `gate-9` (`2/2`), `gate-render` (`18/18`), and `lint` (`cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `xtask lint`: `files scanned: 74, hits: 0, claims checked: 15`).
+- **`A8b` (`lake build`):** not run in this environment (`SKIP (offline)` without `elan`/`lake` and Mathlib).
+- **`tools/oracle/oracle_claims.py`:** recounts `T1`/`T2`/`T3` and Section 6 `conflicts` from `docs/FEATURE-MATRIX.txt` when `docs/BUILD-SPEC-v3.txt` (removed at `625aa95`) is absent, and prints `prior_art_rows` as `unchecked`.
 
 ---
 
